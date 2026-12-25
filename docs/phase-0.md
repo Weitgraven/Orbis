@@ -97,3 +97,14 @@ The building height check was not repeated on the Mac.
 - **Colour jump at the border:** PDOK 8 cm photos next to Sentinel-2 at 10 m.
 - **Stutters while new areas load:** single frames up to about 175 ms near the border.
 - **The world terrain flattens everything below sea level** outside the Netherlands to sea level.
+
+## Recommendation: stay with Tauri
+
+Both systems meet the frame-rate and stability pass marks, so the condition for proposing Electron (unstable or clearly not smooth on macOS) is not met. Electron was not built or measured.
+
+Open points:
+
+- **Retina resolution is untested.** The Mac run rendered 1440 x 872 on a 2x screen, so a quarter of the physical pixels (CesiumJS default). Rendering at full resolution will cost frame time; measure it in phase 1 before choosing a default.
+- **Border stutters are worse on the Mac:** 276 - 641 ms on every lap, against 236 ms worst on Windows. Probably our own border-tile work; not verified. To fix in phase 1.
+- **Memory on the Mac** is about 2.5 GB across the web content and GPU processes. Stable, but heavy for a Mac with 8 GB.
+- **Not tested:** Intel Macs, older macOS versions.
