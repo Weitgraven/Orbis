@@ -7,6 +7,19 @@ export const nlPolygons = boundary as [number, number][][][];
 
 const rings = nlPolygons.flat();
 
+/** Bounding boxes of runs of segments, so a rectangle only tests the piece of border near it. */
+const chunks = rings.flatMap((ring) => {
+  const out: { ring: [number, number][]; from: number; to: number; w: number; s: number; e: number; n: number }[] = [];
+  for (let from = 0; from < ring.length; from += 32) {
+    const to = Math.min(from + 32, ring.length);
+    const points = [...ring.slice(from, to), ring[(from + ring.length - 1) % ring.length]!];
+    const xs = points.map((p) => p[0]);
+    const ys = points.map((p) => p[1]);
+    out.push({ ring, from, to, w: Math.min(...xs), s: Math.min(...ys), e: Math.max(...xs), n: Math.max(...ys) });
+  }
+  return out;
+});
+
 /** Even-odd rule over all rings, so holes (e.g. Baarle) count as outside. */
 export function isInNetherlands(lon: number, lat: number): boolean {
   if (lon < 3.3 || lon > 7.3 || lat < 50.7 || lat > 53.6) return false;
@@ -50,8 +63,11 @@ function segmentHitsRect(
 
 export function classifyRect(west: number, south: number, east: number, north: number): RectClass {
   if (east < 3.3 || west > 7.3 || north < 50.7 || south > 53.6) return 'outside';
-  for (const ring of rings) {
-    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+  for (const chunk of chunks) {
+    if (chunk.e < west || chunk.w > east || chunk.n < south || chunk.s > north) continue;
+    const { ring } = chunk;
+    for (let i = chunk.from; i < chunk.to; i++) {
+      const j = (i + ring.length - 1) % ring.length;
       if (segmentHitsRect(ring[j]!, ring[i]!, west, south, east, north)) return 'border';
     }
   }

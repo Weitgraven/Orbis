@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyRect, createRowMask, isInNetherlands } from './nlMask';
+import { classifyRect, createRowMask, isInNetherlands, nlPolygons } from './nlMask';
 
 describe('isInNetherlands', () => {
   it.each([
@@ -30,6 +30,36 @@ describe('createRowMask', () => {
       for (let col = 0; col < 40; col++) {
         const lon = 3.3 + col * 0.1;
         expect(inNl(lon, lat)).toBe(isInNetherlands(lon, lat));
+      }
+    }
+  });
+});
+
+/** Slow reference: any border segment crossing or lying in the rectangle. */
+function bruteForce(west: number, south: number, east: number, north: number) {
+  for (const ring of nlPolygons.flat()) {
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [ax, ay] = ring[j]!;
+      const [bx, by] = ring[i]!;
+      for (let k = 0; k <= 200; k++) {
+        const x = ax + ((bx - ax) * k) / 200;
+        const y = ay + ((by - ay) * k) / 200;
+        if (x >= west && x <= east && y >= south && y <= north) return true;
+      }
+    }
+  }
+  return false;
+}
+
+describe('classifyRect against a brute force check', () => {
+  it('finds every rectangle that holds part of the border', () => {
+    for (let row = 0; row < 12; row++) {
+      for (let col = 0; col < 12; col++) {
+        const west = 3.3 + col * 0.34;
+        const south = 50.7 + row * 0.24;
+        if (bruteForce(west, south, west + 0.05, south + 0.05)) {
+          expect(classifyRect(west, south, west + 0.05, south + 0.05)).toBe('border');
+        }
       }
     }
   });

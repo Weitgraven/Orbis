@@ -5,8 +5,6 @@ import {
   Event,
   GeographicTilingScheme,
   HeightmapTerrainData,
-  Math as CesiumMath,
-  Rectangle,
   TerrainProvider,
   type Request,
   type TerrainData,
@@ -14,6 +12,7 @@ import {
 import { compositeGrid } from '../geo/composite';
 import { worldHeightToEllipsoid } from '../geo/heights';
 import { classifyRect, createRowMask } from '../geo/nlMask';
+import { rasterizeMesh } from '../geo/rasterize';
 import { decodeTerrarium, geographicRect, mercatorPixel, type Rect } from '../geo/tiles';
 import { strings } from '../strings';
 import type { TerrainSource } from './types';
@@ -54,6 +53,32 @@ function terrariumTile(zoom: number, tx: number, ty: number) {
     if (cache.size > 200) cache.delete(cache.keys().next().value!);
   }
   return tile;
+}
+
+/** The PDOK tile on our grid. These are private Cesium fields: its public lookup is far too slow here. */
+function dutchGrid(data: TerrainData) {
+  const mesh = data as unknown as {
+    _uValues?: Uint16Array;
+    _vValues?: Uint16Array;
+    _heightValues?: Uint16Array;
+    _indices?: Uint16Array | Uint32Array;
+    _minimumHeight: number;
+    _maximumHeight: number;
+  };
+  if (!mesh._uValues || !mesh._vValues || !mesh._heightValues || !mesh._indices) {
+    throw new Error('unexpected Cesium terrain data layout');
+  }
+  return rasterizeMesh(
+    {
+      u: mesh._uValues,
+      v: mesh._vValues,
+      height: mesh._heightValues,
+      indices: mesh._indices,
+      min: mesh._minimumHeight,
+      max: mesh._maximumHeight,
+    },
+    SIZE,
+  );
 }
 
 /** Fetches every elevation tile under the rectangle and returns a height lookup in ellipsoidal metres. */
@@ -116,22 +141,15 @@ export const combinedTerrain: TerrainSource = {
 
       const dutch = pdok!.requestTileGeometry(x, y, level, req);
       if (!dutch) return undefined; // throttled, Cesium asks again
-      const rectangle = Rectangle.fromDegrees(rect.west, rect.south, rect.east, rect.north);
-      return Promise.all([worldSampler(rect, level), dutch.catch(() => undefined)]).then(([world, data]) =>
-        heightmap(
-          compositeGrid(
-            rect,
-            SIZE,
-            createRowMask(),
-            (lon, lat) => {
-              const h = data?.interpolateHeight(rectangle, CesiumMath.toRadians(lon), CesiumMath.toRadians(lat));
-              return h !== undefined && h > NL_NO_DATA_BELOW ? h : undefined;
-            },
-            world,
-          ),
-          level < NL_MAX_LEVEL,
-        ),
-      );
+      return Promise.all([worldSampler(rect, level), dutch.catch(() => undefined)]).then(([world, data]) => {
+        const nl = data && dutchGrid(data);
+        const step = (SIZE - 1) / (rect.east - rect.west);
+        const dutchHeight = (lon: number, lat: number) => {
+          const h = nl?.[Math.round((rect.north - lat) * step) * SIZE + Math.round((lon - rect.west) * step)];
+          return h !== undefined && h > NL_NO_DATA_BELOW ? h : undefined; // NaN fails the comparison too
+        };
+        return heightmap(compositeGrid(rect, SIZE, createRowMask(), dutchHeight, world), level < NL_MAX_LEVEL);
+      });
     };
 
     const errorEvent = new Event<TerrainProvider.ErrorEvent>();
