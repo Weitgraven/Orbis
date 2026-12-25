@@ -53,11 +53,13 @@ Fails or looks wrong:
 - **Coordinate search in high mountains shows a blank, single-colour view.** `46.5763, 7.9904` ends with eye altitude 3,046 m over ground of 3,041 m, and stays blank. With terrain off the photos show. Likely cause (from reading `flyTo` in `src/globe/globe.ts`, not tested): the target height is fixed at 45 m.
 - **White patches along the Wadden Sea and IJsselmeer** at 600 km altitude are large and obvious, more than small edges.
 
-Not tested: trackpad and mouse gestures, `N`, saving and removing a key (automation cannot type in password fields), foreign place names, light mode.
+Checked by the owner afterwards: trackpad and mouse navigation, and saving and removing a dummy key in the macOS keychain, all work.
+
+Not tested: `N`, foreign place names, light mode.
 
 ## Not verified
 
-- macOS: gestures and the keychain (see the macOS results above).
+- macOS: `N`, foreign place names and light mode.
 - Esri imagery and Cesium World Terrain: only tried with a wrong key (clear message, fallback works). Needs real keys.
 - Sharpness above standard: the Windows screen has one pixel per point, so it changes nothing there.
 - The licence of PDOK Locatieserver. PDOK's newer Location API is CC BY 4.0; no statement for Locatieserver was found.
