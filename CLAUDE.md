@@ -48,3 +48,5 @@ Phases: 0 spike, 1 viewer, 2 KML viewing, 3 KML editing, 4 measuring, 5 time sli
 After each phase: run tests and the app, commit, give a short summary with what to try, and **wait for the go-ahead**.
 
 Out of scope: Street View (offer an "Open in Google Maps" link), accounts, cloud sync, mobile, telemetry.
+
+Two chats (PC and Mac) work on this repo: read `docs/overdracht.md` before starting and update it when done.
