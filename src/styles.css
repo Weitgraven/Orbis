@@ -121,3 +121,14 @@ dialog pre {
 .error {
   color: #e5484d;
 }
+.notices button {
+  margin-left: 8px;
+}
+/* Always dark: the Cesium ion logo and credit links are made for a dark background. */
+footer {
+  background: #111;
+  color: #ddd;
+}
+footer a {
+  color: #9cc8ff !important;
+}

@@ -78,7 +78,6 @@ export function App() {
     const next = { ...settings, ...patch };
     setSettings(next);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    setErrors([]);
     void globe.current?.apply(next);
   }
 
@@ -127,6 +126,9 @@ export function App() {
           {errors.map((message) => (
             <div key={message} className="error">
               {message}
+              <button aria-label={strings.close} onClick={() => setErrors((all) => all.filter((m) => m !== message))}>
+                ×
+              </button>
             </div>
           ))}
         </div>
