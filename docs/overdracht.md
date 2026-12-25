@@ -19,6 +19,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
+- [ ] Check at 600 km and closer that no white areas remain over the Wadden Sea and IJsselmeer.
 - [ ] `git pull --rebase`, rebuild, and check that `46.5763, 7.9904` now shows the landscape.
 - [x] Phase 1: `git pull --rebase`, `npm ci`, `npm run tauri build -- --no-bundle`.
 - [x] Run `ORBIS_BENCH=10 ORBIS_SHARPNESS=1 ./src-tauri/target/release/orbis`, then the same with `ORBIS_SHARPNESS=2` (and 1.5 if 2 fails the pass marks). Commit the reports to `docs/benchmarks/` and add frame times and border stalls to `phase-1.md`.
@@ -39,3 +40,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-25, PC: phase 1 built and tested on Windows. Next: Mac test.
 - 2026-12-25, Mac: phase 1 passes both benchmarks on the M3 Pro, border stalls gone. The owner confirmed gestures and the keychain work. Open: one bug for the PC chat, and the owner's go-ahead for phase 2.
 - 2026-12-25, PC: fixed the blank view in high mountains; tested on Windows.
+- 2026-12-26, PC: removed the white areas over water; tested on Windows.

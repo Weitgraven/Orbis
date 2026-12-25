@@ -46,4 +46,43 @@ describe('clearNoData', () => {
     for (let i = 0; i < data.length; i += 4) if (data[i] === 255) data[i + 2] = 251;
     expect(clearNoData(data, SIZE)).toBe(true);
   });
+
+  it('also clears the off-white rim that JPEG leaves around a blank area', () => {
+    const data = tile([0, 0, 32]);
+    for (let row = 0; row < 32; row++) data.fill(236, (row * SIZE + 32) * 4, (row * SIZE + 35) * 4);
+    clearNoData(data, SIZE);
+    expect(alpha(data, 34, 10)).toBe(0);
+    expect(alpha(data, 37, 10)).toBe(255);
+  });
+
+  it('leaves light ground that touches no blank area', () => {
+    const data = tile();
+    data.fill(236, 0, 32 * SIZE * 4);
+    expect(clearNoData(data, SIZE)).toBe(false);
+  });
+
+  it('trims two more pixels of blurred edge around a blank area', () => {
+    const data = tile([0, 0, 32]);
+    clearNoData(data, SIZE);
+    expect(alpha(data, 33, 10)).toBe(0);
+    expect(alpha(data, 34, 10)).toBe(255);
+  });
+
+  it('takes black strips next to a blank area along', () => {
+    const data = tile([0, 0, 32]);
+    for (let row = 0; row < 32; row++) data.fill(2, (row * SIZE + 32) * 4, (row * SIZE + 40) * 4);
+    clearNoData(data, SIZE);
+    expect(alpha(data, 39, 10)).toBe(0);
+  });
+
+  it('zoomed out, clears the small tip of a lake that lies mostly in the next tile', () => {
+    const data = tile([10, 0, 5]);
+    expect(clearNoData(data, SIZE, true)).toBe(true);
+    expect(alpha(data, 12, 2)).toBe(0);
+  });
+
+  it('zoomed out, keeps a small white speck inside the tile', () => {
+    const data = tile([20, 20, 5]);
+    expect(clearNoData(data, SIZE, true)).toBe(false);
+  });
 });

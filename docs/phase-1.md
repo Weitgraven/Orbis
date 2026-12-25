@@ -59,6 +59,10 @@ Not tested: `N`, foreign place names, light mode.
 
 Fixed afterwards on the PC: flights now ask the ground height at the destination first. Checked on Windows at `46.5763, 7.9904` (ground 2,821 m under the cursor, eye at 4,172 m). Not yet checked on the Mac.
 
+## White areas over water
+
+PDOK sends JPEG only and paints places without a photo white, with a ragged almost-white rim and sometimes a black strip. The app now clears the whole of it. Checked on Windows at 600 km, 22 km and 7 km altitude over the IJsselmeer and Wadden Sea; not yet on the Mac. One benchmark lap afterwards: worst frame 27.8 ms, slowest 1% 7.1 ms.
+
 ## Not verified
 
 - macOS: `N`, foreign place names and light mode.
@@ -68,7 +72,7 @@ Fixed afterwards on the PC: flights now ask the ground height at the destination
 
 ## Known faults
 
-- White areas remain around open water when zoomed far out; on the Mac they are large and obvious along the Wadden Sea and IJsselmeer.
+- The edge of the PDOK photos over open water is visible as a staircase, because Sentinel-2 has a different colour.
 - A straight seam can show in the terrain at a tile edge just outside the border south of the Vaalserberg. It predates the offset; cause not investigated.
 - Colour difference between PDOK photos and Sentinel-2 at the border.
 - Thin black lines showed in the terrain in the Alps on Windows while looking at it at an angle; cause not investigated.
