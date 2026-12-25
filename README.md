@@ -2,10 +2,11 @@
 
 An open-source desktop 3D globe for macOS and Windows, built around opening, organising, editing and saving KML/KMZ files.
 
-**Status: early development (phase 1, the viewer).** **KML/KMZ support is not built yet.** The viewer has been tested on Windows; on macOS only the phase 0 spike has run.
+**Status: early development (phase 2).** KML/KMZ files can be opened and viewed; creating, editing and saving are not built yet. Phase 2 has been tested on Windows only.
 
 ## What works now
 
+- Opening and showing KML and KMZ files (see [phase 2](docs/phase-2.md) for what is covered)
 - 3D globe with terrain; Dutch aerial photos (8 cm), terrain and 3D buildings from PDOK
 - Sentinel-2 cloudless imagery (2016) and open terrain elsewhere, with no account or key
 - Optional own keys for Esri World Imagery and Cesium World Terrain (not yet tried with real keys)
@@ -56,7 +57,7 @@ npm run lint
 Built with [Tauri 2](https://tauri.app), TypeScript, React, Vite and [CesiumJS](https://cesium.com/platform/cesiumjs/).
 
 - [Data sources, terms and height references](docs/data-sources.md)
-- [Phase 0 measurements](docs/phase-0.md) and [phase 1 status and known faults](docs/phase-1.md)
+- [Phase 0 measurements](docs/phase-0.md) [phase 1 status and known faults](docs/phase-1.md) and [phase 2](docs/phase-2.md)
 
 ## Data and attribution
 

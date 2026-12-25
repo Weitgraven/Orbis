@@ -11,14 +11,16 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 5. The project rules in `CLAUDE.md` apply to both, including waiting for the owner's go-ahead between phases.
 6. Never commit keys, tokens or personal data.
 
-## Current state (2026-12-25)
+## Current state (2026-12-26)
 
 - Phase 0 passes on Windows (see `phase-0.md`). The macOS benchmark passes too; the recommendation is Tauri (see `phase-0.md`).
-- Phase 1 was approved and is built; see `phase-1.md`. It waits for the Mac test and the owner's go-ahead for phase 2.
+- Phase 1 was approved and is built; see `phase-1.md`. 
+- Phase 2 (opening KML/KMZ) is built and tested on Windows; see `phase-2.md`. It waits for the Mac test and the owner's go-ahead for phase 3.
 
 ## Tasks
 
 **Mac chat**
+- [ ] Phase 2: `git pull --rebase`, `npm ci`, `npm run tauri build` (the `.app`, so file association works). Open KML/KMZ with Open…, by dropping and by double-click in Finder; try a few real files of the owner's. Note what fails in `phase-2.md`.
 - [ ] Check at 600 km and closer that no white areas remain over the Wadden Sea and IJsselmeer.
 - [ ] `git pull --rebase`, rebuild, and check that `46.5763, 7.9904` now shows the landscape.
 - [x] Phase 1: `git pull --rebase`, `npm ci`, `npm run tauri build -- --no-bundle`.
@@ -41,3 +43,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-25, Mac: phase 1 passes both benchmarks on the M3 Pro, border stalls gone. The owner confirmed gestures and the keychain work. Open: one bug for the PC chat, and the owner's go-ahead for phase 2.
 - 2026-12-25, PC: fixed the blank view in high mountains; tested on Windows.
 - 2026-12-26, PC: removed the white areas over water; tested on Windows.
+- 2026-12-26, PC: phase 2 built and tested on Windows. Next: Mac test.

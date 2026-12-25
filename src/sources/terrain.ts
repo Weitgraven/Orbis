@@ -5,6 +5,8 @@ import {
   Event,
   GeographicTilingScheme,
   HeightmapTerrainData,
+  Math as CesiumMath,
+  Rectangle,
   TerrainProvider,
   type Request,
   type TerrainData,
@@ -115,6 +117,50 @@ async function worldSampler(rect: Rect, level: number) {
     // Near the Dutch border, lean towards the PDOK terrain so the two meet without a wall.
     return nearNl ? height + borderOffset(lon, lat) : height;
   };
+}
+
+const SAMPLE_LEVEL = 13;
+
+/** Ground heights (ellipsoidal metres) from the terrain on screen, loading each tile once. */
+export async function groundHeights(provider: TerrainProvider, points: [number, number][]): Promise<number[]> {
+  const size = 180 / 2 ** SAMPLE_LEVEL;
+  const tiles = new Map<string, number[]>();
+  points.forEach(([lon, lat], i) => {
+    const key = `${Math.floor((lon + 180) / size)}/${Math.floor((90 - lat) / size)}`;
+    const list = tiles.get(key);
+    if (list) list.push(i);
+    else tiles.set(key, [i]);
+  });
+  const result = new Array<number>(points.length).fill(0);
+  const queue = [...tiles];
+  const worker = async () => {
+    for (let next = queue.pop(); next; next = queue.pop()) {
+      const [key, indices] = next;
+      const [x, y] = key.split('/').map(Number) as [number, number];
+      const rect = geographicRect(x, y, SAMPLE_LEVEL);
+      let data: TerrainData | undefined;
+      for (let attempt = 0; attempt < 40 && !data; attempt++) {
+        const request = provider.requestTileGeometry(x, y, SAMPLE_LEVEL);
+        if (request) data = await request.catch(() => undefined);
+        if (!data) await new Promise((r) => setTimeout(r, 250)); // the provider was busy
+        if (request && !data) break;
+      }
+      if (!data) continue;
+      const rectangle = Rectangle.fromDegrees(rect.west, rect.south, rect.east, rect.north);
+      const isMesh = '_uValues' in data;
+      const grid = isMesh ? meshGrid(data) : undefined;
+      const step = (SIZE - 1) / (rect.east - rect.west);
+      for (const i of indices) {
+        const [lon, lat] = points[i]!;
+        const height = grid
+          ? grid[Math.round((rect.north - lat) * step) * SIZE + Math.round((lon - rect.west) * step)]
+          : data.interpolateHeight(rectangle, CesiumMath.toRadians(lon), CesiumMath.toRadians(lat));
+        if (height !== undefined && !Number.isNaN(height)) result[i] = height;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  return result;
 }
 
 /** Heights from a Cesium World Terrain tile; already ellipsoidal. */

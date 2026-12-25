@@ -132,3 +132,68 @@ footer {
 footer a {
   color: #9cc8ff !important;
 }
+.tree {
+  max-height: 45vh;
+  overflow: auto;
+  margin-top: 4px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  white-space: nowrap;
+}
+.row.selected {
+  background: color-mix(in srgb, Highlight 30%, Canvas);
+}
+.row button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  padding: 0 3px;
+}
+.row .name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+.row .twisty {
+  width: 18px;
+}
+.problems {
+  opacity: 0.75;
+  overflow-wrap: anywhere;
+}
+.screen-overlay {
+  position: absolute;
+  pointer-events: none;
+}
+.balloon {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 340px;
+  max-height: calc(100% - 16px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  background: Canvas;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+}
+.balloon-close {
+  align-self: flex-end;
+  margin: 4px 4px 0 0;
+}
+/* contain keeps content from a file inside its box, whatever its styles say. */
+.balloon-body {
+  contain: paint;
+  overflow: auto;
+  padding: 0 12px 12px;
+  overflow-wrap: anywhere;
+}
+.balloon-body img {
+  max-width: 100%;
+}

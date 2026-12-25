@@ -39,6 +39,8 @@ export interface Status {
 export class Globe {
   readonly viewer: CesiumWidget;
   buildings?: Cesium3DTileset;
+  /** Called with a feature id when something from a KML file is clicked. */
+  onPick: (id: string) => void = () => {};
   private photos?: ImageryLayer;
   private world?: ImageryLayer;
   private worldId?: string;
@@ -80,6 +82,10 @@ export class Globe {
     this.input.setInputAction((move: { endPosition: Cartesian2 }) => {
       pointer = Cartesian2.clone(move.endPosition);
     }, ScreenSpaceEventType.MOUSE_MOVE);
+    this.input.setInputAction((click: { position: Cartesian2 }) => {
+      const id: unknown = (this.viewer.scene.pick(click.position) as { id?: unknown } | undefined)?.id;
+      if (typeof id === 'string') this.onPick(id.split('#')[0]!);
+    }, ScreenSpaceEventType.LEFT_CLICK);
     this.viewer.scene.postRender.addEventListener(() => {
       const now = performance.now();
       if (now - last < 100) return;
@@ -176,6 +182,27 @@ export class Globe {
     this.viewer.camera.flyToBoundingSphere(
       { center: Cartesian3.fromDegrees(place.lon, place.lat, height), radius: 1 } as never,
       { offset: new HeadingPitchRange(0, CesiumMath.toRadians(-60), place.range), duration: 3 },
+    );
+  }
+
+  /** The part of the world on screen, in degrees. */
+  viewBounds() {
+    const r = this.viewer.camera.computeViewRectangle();
+    const degrees = CesiumMath.toDegrees;
+    return r
+      ? { west: degrees(r.west), south: degrees(r.south), east: degrees(r.east), north: degrees(r.north) }
+      : { west: -180, south: -90, east: 180, north: 90 };
+  }
+
+  /** A KML LookAt: the point, and where to look at it from. */
+  async lookAt(at: { lon: number; lat: number; alt: number; heading: number; tilt: number; range: number }) {
+    const request = ++this.flight;
+    const terrainOn = this.viewer.terrainProvider !== this.flat;
+    const ground = await viewTargetHeight(terrainOn, () => openGroundHeight(at.lon, at.lat));
+    if (request !== this.flight || this.viewer.isDestroyed()) return;
+    this.viewer.camera.flyToBoundingSphere(
+      { center: Cartesian3.fromDegrees(at.lon, at.lat, ground + at.alt), radius: 1 } as never,
+      { offset: new HeadingPitchRange(CesiumMath.toRadians(at.heading), CesiumMath.toRadians(at.tilt - 90), at.range), duration: 3 },
     );
   }
 

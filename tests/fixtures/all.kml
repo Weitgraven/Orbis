@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2" xmlns:x="urn:example">
+<Document>
+  <name>Everything</name>
+  <open>1</open>
+  <Style id="base">
+    <IconStyle><color>ff0000ff</color><scale>1.5</scale><Icon><href>files/pin.png</href></Icon></IconStyle>
+    <LineStyle><color>7f00ff00</color><width>4</width></LineStyle>
+    <PolyStyle><color>ffff0000</color><outline>0</outline></PolyStyle>
+    <BalloonStyle><text>$[name]: $[description] ($[owner])</text></BalloonStyle>
+  </Style>
+  <Style id="high"><LineStyle><width>8</width></LineStyle></Style>
+  <StyleMap id="map">
+    <Pair><key>normal</key><styleUrl>#base</styleUrl></Pair>
+    <Pair><key>highlight</key><styleUrl>#high</styleUrl></Pair>
+  </StyleMap>
+  <Folder>
+    <name>Shapes</name>
+    <Placemark id="p1">
+      <name>Point</name>
+      <description><![CDATA[<b>Hello</b>]]></description>
+      <styleUrl>#map</styleUrl>
+      <Style><LineStyle><width>2</width></LineStyle></Style>
+      <ExtendedData><Data name="owner"><displayName>Owner</displayName><value>Ann</value></Data></ExtendedData>
+      <TimeStamp><when>2020-05-01</when></TimeStamp>
+      <Point><extrude>1</extrude><altitudeMode>relativeToGround</altitudeMode><coordinates>5.1,52.1,30</coordinates></Point>
+      <x:custom keep="me"/>
+    </Placemark>
+    <Placemark>
+      <name>Line</name>
+      <TimeSpan><begin>2019</begin><end>2021</end></TimeSpan>
+      <LineString><tessellate>1</tessellate><coordinates>
+        5.0,52.0 5.1,52.1,10
+        5.2,52.0
+      </coordinates></LineString>
+    </Placemark>
+    <Placemark>
+      <name>Holes</name>
+      <Polygon><altitudeMode>absolute</altitudeMode>
+        <outerBoundaryIs><LinearRing><coordinates>5,52,100 5.1,52,100 5.1,52.1,100 5,52,100</coordinates></LinearRing></outerBoundaryIs>
+        <innerBoundaryIs><LinearRing><coordinates>5.02,52.01,100 5.04,52.01,100 5.04,52.03,100 5.02,52.01,100</coordinates></LinearRing></innerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Multi</name>
+      <MultiGeometry>
+        <Point><coordinates>4,51</coordinates></Point>
+        <LinearRing><coordinates>4,51 4.1,51 4.1,51.1 4,51</coordinates></LinearRing>
+      </MultiGeometry>
+    </Placemark>
+    <Placemark>
+      <name>Track</name>
+      <gx:Track>
+        <when>2020-01-01T00:00:00Z</when><when>2020-01-01T00:01:00Z</when>
+        <gx:coord>5 52 1</gx:coord><gx:coord>5.01 52.01 2</gx:coord>
+      </gx:Track>
+    </Placemark>
+    <Placemark><name>Model</name><Model/></Placemark>
+  </Folder>
+  <Folder>
+    <name>Hidden</name>
+    <visibility>0</visibility>
+    <Placemark><name>Inside hidden</name><Point><coordinates>5,52</coordinates></Point></Placemark>
+  </Folder>
+  <GroundOverlay>
+    <name>Ground</name>
+    <drawOrder>2</drawOrder>
+    <color>80ffffff</color>
+    <Icon><href>files/ground.png</href></Icon>
+    <LatLonBox><north>52.2</north><south>52</south><east>5.3</east><west>5</west><rotation>30</rotation></LatLonBox>
+  </GroundOverlay>
+  <ScreenOverlay>
+    <name>Legend</name>
+    <Icon><href>files/legend.png</href></Icon>
+    <overlayXY x="0" y="1" xunits="fraction" yunits="fraction"/>
+    <screenXY x="10" y="0.95" xunits="pixels" yunits="fraction"/>
+    <size x="0" y="100" xunits="pixels" yunits="pixels"/>
+  </ScreenOverlay>
+  <NetworkLink>
+    <name>Live</name>
+    <Region>
+      <LatLonAltBox><north>53</north><south>51</south><east>6</east><west>4</west></LatLonAltBox>
+      <Lod><minLodPixels>128</minLodPixels><maxLodPixels>1024</maxLodPixels></Lod>
+    </Region>
+    <Link><href>https://example.com/live.kml</href><refreshMode>onInterval</refreshMode><refreshInterval>60</refreshInterval></Link>
+  </NetworkLink>
+  <gx:Tour><name>A tour</name></gx:Tour>
+</Document>
+</kml>

@@ -1,10 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { parseCoordinates, formatLatLon } from '../geo/coords';
 import { openLink } from '../native';
 import type { Place } from '../search/results';
 import { searchNetherlands, searchWorld } from '../search/search';
 import type { Settings } from '../settings';
 import { strings } from '../strings';
+import { Places } from './Places';
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -119,13 +120,12 @@ export function Sidebar(props: {
   change: (patch: Partial<Settings>) => void;
   onGo: (place: Place) => void;
   onSettings: () => void;
+  places: ComponentProps<typeof Places>;
 }) {
   return (
     <aside>
       <Search settings={props.settings} onGo={props.onGo} />
-      <Panel title={strings.places}>
-        <p>{strings.placesEmpty}</p>
-      </Panel>
+      <Places {...props.places} />
       <Layers settings={props.settings} hasEsriKey={props.hasEsriKey} change={props.change} />
       <button className="settings-button" onClick={props.onSettings}>
         {strings.settings}
