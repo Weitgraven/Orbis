@@ -56,6 +56,33 @@ To just look around: run `./src-tauri/target/release/orbis`.
 
 This is a fast desktop GPU; it says nothing about the Mac.
 
+## macOS (MacBook Pro M3 Pro, WKWebView, macOS 27.2.1, 1440 x 872 at 2x)
+
+10-minute run on mains power, 6 laps, 41,767 frames ([data](benchmarks/orbis-benchmark-macos-1798234638.json)):
+
+| Measure | Result | Pass |
+|---|---|---|
+| Typical frame rate | 58.8 fps (at the 60 fps limit of the web view) | yes |
+| Slowest 5% / 1% of frames | 21 ms / 30 ms | yes |
+| Worst single frame | 825 ms (lap 1, zoomed out over Europe) | - |
+| Lost graphics context, render errors | 0, 0 | yes |
+| Building memory | rises to about 536 MB, then stays there | yes |
+| Process memory | levels off, see below | yes |
+
+Process memory, sampled with `footprint` every 30 seconds (WebKit does not report JavaScript memory):
+
+| Process | First sample | Peak | From minute 2 to the end |
+|---|---|---|---|
+| Web content | 1.2 GB | 1.7 GB | 1.5 - 1.6 GB, no climb |
+| GPU | 0.87 GB | 0.88 GB | 0.79 - 0.88 GB |
+| orbis | 25 MB | 25 MB | 24 MB |
+
+Stutters: the Vaalserberg border leg had a frame of 276 - 641 ms on every lap (slowest 1% there: 50 - 91 ms). Lap 1 also had single frames of 732 ms (Utrecht) and 825 ms (Europe) while data loaded for the first time.
+
+What the owner noticed (stutter, fan): not recorded yet.
+
+The building height check was not repeated on the Mac.
+
 ## Heights
 
 `npm run height-check`: lowest point of each building against the PDOK terrain under it, 794 buildings at 20 places.

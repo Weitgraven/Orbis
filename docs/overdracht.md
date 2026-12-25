@@ -13,14 +13,14 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 
 ## Current state (2026-12-25)
 
-- Phase 0 passes on Windows (see `phase-0.md`). macOS is untested, so Tauri or Electron is undecided.
+- Phase 0 passes on Windows (see `phase-0.md`). The macOS benchmark passes too; Tauri or Electron is still to be recommended.
 - Phase 1 has not been approved.
 
 ## Tasks
 
 **Mac chat**
-- [ ] Follow "Run it on a Mac" in `phase-0.md`.
-- [ ] Copy `orbis-benchmark-macos-*.json` from Downloads to `docs/benchmarks/` and commit it.
+- [x] Follow "Run it on a Mac" in `phase-0.md`.
+- [x] Copy `orbis-benchmark-macos-*.json` from Downloads to `docs/benchmarks/` and commit it.
 - [ ] Add a macOS results section to `phase-0.md` next to the Windows one, including what the owner noticed (stutter, fan, memory).
 
 **PC chat**
@@ -29,3 +29,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Log
 
 - 2026-12-25, PC: phase 0 done on Windows; repo uploaded for the Mac test.
+- 2026-12-25, Mac: 10-minute benchmark passes on an M3 Pro; results in `phase-0.md`. The owner's own observations (stutter, fan) are still to be added.
