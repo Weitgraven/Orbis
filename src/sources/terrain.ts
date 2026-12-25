@@ -59,6 +59,12 @@ function terrariumTile(zoom: number, tx: number, ty: number) {
   return tile;
 }
 
+/** Ground height at one point from the open elevation data, in ellipsoidal metres. */
+export async function openGroundHeight(lon: number, lat: number) {
+  const rect = { west: lon, south: lat, east: lon + 1e-6, north: lat + 1e-6 };
+  return (await worldSampler(rect, 13))(lon, lat);
+}
+
 /** A quantized-mesh tile (PDOK or Cesium ion, both ellipsoidal) on our grid. These are private Cesium fields: its public lookup is far too slow here. */
 function meshGrid(data: TerrainData) {
   const mesh = data as unknown as {

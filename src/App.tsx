@@ -109,7 +109,7 @@ export function App() {
         settings={settings}
         hasEsriKey={hasEsriKey}
         change={change}
-        onGo={(place) => globe.current?.flyTo(place)}
+        onGo={(place) => void globe.current?.flyTo(place)}
         onSettings={() => setDialog(true)}
       />
       <nav>

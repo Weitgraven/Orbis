@@ -57,6 +57,8 @@ Checked by the owner afterwards: trackpad and mouse navigation, and saving and r
 
 Not tested: `N`, foreign place names, light mode.
 
+Fixed afterwards on the PC: flights now ask the ground height at the destination first. Checked on Windows at `46.5763, 7.9904` (ground 2,821 m under the cursor, eye at 4,172 m). Not yet checked on the Mac.
+
 ## Not verified
 
 - macOS: `N`, foreign place names and light mode.
@@ -66,8 +68,9 @@ Not tested: `N`, foreign place names, light mode.
 
 ## Known faults
 
-- Small white edges remain around open water when zoomed far out.
+- White areas remain around open water when zoomed far out; on the Mac they are large and obvious along the Wadden Sea and IJsselmeer.
 - A straight seam can show in the terrain at a tile edge just outside the border south of the Vaalserberg. It predates the offset; cause not investigated.
 - Colour difference between PDOK photos and Sentinel-2 at the border.
+- Thin black lines showed in the terrain in the Alps on Windows while looking at it at an angle; cause not investigated.
 - Imagery date is not shown: the current sources give none.
 - The toolbar buttons are placeholders for later phases.

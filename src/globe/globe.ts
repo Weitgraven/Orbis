@@ -18,12 +18,13 @@ import {
   type TerrainProvider,
 } from 'cesium';
 import { ellipsoidToSeaLevel } from '../geo/heights';
+import { viewTargetHeight } from '../geo/viewTarget';
 import { getKey } from '../native';
 import type { Place } from '../search/results';
 import { resolutionScaleFor, type Settings } from '../settings';
 import { pdokBuildings } from '../sources/buildings';
 import { eoxImagery, esriImagery, pdokImagery } from '../sources/imagery';
-import { combinedTerrain } from '../sources/terrain';
+import { combinedTerrain, openGroundHeight } from '../sources/terrain';
 import type { ReportError } from '../sources/types';
 import { strings } from '../strings';
 
@@ -45,6 +46,7 @@ export class Globe {
   private terrainKey?: string | null;
   private readonly flat = new EllipsoidTerrainProvider();
   private queue = Promise.resolve();
+  private flight = 0;
   private readonly input: ScreenSpaceEventHandler;
   private readonly onError: ReportError;
 
@@ -165,9 +167,14 @@ export class Globe {
     if (this.buildings) this.buildings.show = showBuildings;
   }
 
-  flyTo(place: Place) {
+  async flyTo(place: Place) {
+    const request = ++this.flight;
+    const terrainOn = this.viewer.terrainProvider !== this.flat;
+    const height = await viewTargetHeight(terrainOn, () => openGroundHeight(place.lon, place.lat));
+    // A newer search wins over a slow height lookup.
+    if (request !== this.flight || this.viewer.isDestroyed()) return;
     this.viewer.camera.flyToBoundingSphere(
-      { center: Cartesian3.fromDegrees(place.lon, place.lat, 45), radius: 1 } as never,
+      { center: Cartesian3.fromDegrees(place.lon, place.lat, height), radius: 1 } as never,
       { offset: new HeadingPitchRange(0, CesiumMath.toRadians(-60), place.range), duration: 3 },
     );
   }
