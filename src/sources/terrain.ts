@@ -1,0 +1,157 @@
+import {
+  CesiumTerrainProvider,
+  Credit,
+  Ellipsoid,
+  Event,
+  GeographicTilingScheme,
+  HeightmapTerrainData,
+  Math as CesiumMath,
+  Rectangle,
+  TerrainProvider,
+  type Request,
+  type TerrainData,
+} from 'cesium';
+import { compositeGrid } from '../geo/composite';
+import { worldHeightToEllipsoid } from '../geo/heights';
+import { classifyRect, createRowMask } from '../geo/nlMask';
+import { decodeTerrarium, geographicRect, mercatorPixel, type Rect } from '../geo/tiles';
+import { strings } from '../strings';
+import type { TerrainSource } from './types';
+
+const PDOK_URL =
+  'https://api.pdok.nl/kadaster/3d-basisvoorziening/ogc/v1/collections/digitaalterreinmodel/quantized-mesh';
+const TERRARIUM_URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
+const CREDIT =
+  '3D Basisvoorziening © Kadaster, CC BY 4.0 | Terrain Tiles by Mapzen: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">sources</a>';
+
+const SIZE = 65;
+const NL_MIN_LEVEL = 9; // below this the Netherlands is too small to see any relief
+const NL_MAX_LEVEL = 15;
+const WORLD_MAX_LEVEL = 14;
+/** PDOK fills areas without data with 0. Real Dutch ground is never below about 30 m ellipsoidal. */
+const NL_NO_DATA_BELOW = 20;
+
+const cache = new Map<string, Promise<Uint8ClampedArray>>();
+
+function terrariumTile(zoom: number, tx: number, ty: number) {
+  const key = `${zoom}/${tx}/${ty}`;
+  let tile = cache.get(key);
+  if (!tile) {
+    tile = fetch(`${TERRARIUM_URL}/${key}.png`).then(async (response) => {
+      if (!response.ok) throw new Error(`terrarium ${response.status}`);
+      const bitmap = await createImageBitmap(await response.blob(), {
+        colorSpaceConversion: 'none',
+        premultiplyAlpha: 'none',
+      });
+      const canvas = new OffscreenCanvas(256, 256);
+      const g = canvas.getContext('2d', { willReadFrequently: true })!;
+      g.drawImage(bitmap, 0, 0);
+      bitmap.close();
+      return g.getImageData(0, 0, 256, 256).data;
+    });
+    cache.set(key, tile);
+    tile.catch(() => cache.delete(key));
+    if (cache.size > 200) cache.delete(cache.keys().next().value!);
+  }
+  return tile;
+}
+
+/** Fetches every elevation tile under the rectangle and returns a height lookup in ellipsoidal metres. */
+async function worldSampler(rect: Rect, level: number) {
+  const zoom = Math.max(0, Math.min(WORLD_MAX_LEVEL, level - 1));
+  const nw = mercatorPixel(rect.west, rect.north, zoom);
+  const se = mercatorPixel(rect.east - 1e-9, rect.south + 1e-9, zoom);
+  const tiles = new Map<string, Uint8ClampedArray>();
+  const loads: Promise<void>[] = [];
+  for (let tx = nw.tx; tx <= se.tx; tx++) {
+    for (let ty = nw.ty; ty <= se.ty; ty++) {
+      loads.push(terrariumTile(zoom, tx, ty).then((data) => void tiles.set(`${tx}/${ty}`, data)));
+    }
+  }
+  await Promise.all(loads);
+  return (lon: number, lat: number) => {
+    const p = mercatorPixel(lon, lat, zoom);
+    const tx = Math.max(nw.tx, Math.min(se.tx, p.tx));
+    const ty = Math.max(nw.ty, Math.min(se.ty, p.ty));
+    const data = tiles.get(`${tx}/${ty}`)!;
+    const k = (p.py * 256 + p.px) * 4;
+    return worldHeightToEllipsoid(decodeTerrarium(data[k]!, data[k + 1]!, data[k + 2]!), lon, lat);
+  };
+}
+
+/** PDOK terrain inside the Netherlands, open world elevation outside, stitched per vertex at the border. */
+export const combinedTerrain: TerrainSource = {
+  id: 'pdok-dtm+terrarium',
+  attribution: CREDIT,
+  create: async (onError) => {
+    const pdok = await CesiumTerrainProvider.fromUrl(PDOK_URL).catch(() => {
+      onError(`${strings.terrainFailed} PDOK`);
+      return undefined;
+    });
+    const tilingScheme = new GeographicTilingScheme();
+    const levelZeroError = TerrainProvider.getEstimatedLevelZeroGeometricErrorForAHeightmap(
+      Ellipsoid.WGS84,
+      SIZE,
+      tilingScheme.getNumberOfXTilesAtLevel(0),
+    );
+
+    const heightmap = (buffer: Float32Array, hasChildren: boolean) =>
+      new HeightmapTerrainData({ buffer, width: SIZE, height: SIZE, childTileMask: hasChildren ? 15 : 0 });
+
+    const request = (x: number, y: number, level: number, req?: Request): Promise<TerrainData> | undefined => {
+      const rect = geographicRect(x, y, level);
+      const kind =
+        !pdok || level < NL_MIN_LEVEL ? 'outside' : classifyRect(rect.west, rect.south, rect.east, rect.north);
+
+      if (kind === 'inside') return pdok!.requestTileGeometry(x, y, level, req);
+
+      if (kind === 'outside') {
+        // The low-level tiles that contain the Netherlands must keep refining towards PDOK.
+        const nearNl = classifyRect(rect.west, rect.south, rect.east, rect.north) !== 'outside';
+        const hasChildren = level < (nearNl ? NL_MAX_LEVEL : WORLD_MAX_LEVEL);
+        return worldSampler(rect, level).then((world) =>
+          heightmap(compositeGrid(rect, SIZE, () => false, () => undefined, world), hasChildren),
+        );
+      }
+
+      const dutch = pdok!.requestTileGeometry(x, y, level, req);
+      if (!dutch) return undefined; // throttled, Cesium asks again
+      const rectangle = Rectangle.fromDegrees(rect.west, rect.south, rect.east, rect.north);
+      return Promise.all([worldSampler(rect, level), dutch.catch(() => undefined)]).then(([world, data]) =>
+        heightmap(
+          compositeGrid(
+            rect,
+            SIZE,
+            createRowMask(),
+            (lon, lat) => {
+              const h = data?.interpolateHeight(rectangle, CesiumMath.toRadians(lon), CesiumMath.toRadians(lat));
+              return h !== undefined && h > NL_NO_DATA_BELOW ? h : undefined;
+            },
+            world,
+          ),
+          level < NL_MAX_LEVEL,
+        ),
+      );
+    };
+
+    const errorEvent = new Event<TerrainProvider.ErrorEvent>();
+    errorEvent.addEventListener(() => onError(`${strings.terrainFailed} PDOK / AWS`));
+
+    return {
+      tilingScheme,
+      errorEvent,
+      credit: new Credit(CREDIT, true),
+      hasWaterMask: false,
+      hasVertexNormals: false,
+      availability: undefined,
+      getLevelMaximumGeometricError: (level: number) => levelZeroError / 2 ** level,
+      getTileDataAvailable: (_x: number, _y: number, level: number) => level <= NL_MAX_LEVEL,
+      loadTileDataAvailability: () => undefined,
+      requestTileGeometry: (x: number, y: number, level: number, req?: Request) =>
+        request(x, y, level, req)?.catch((error: unknown) => {
+          onError(`${strings.terrainFailed} PDOK / AWS`);
+          throw error;
+        }),
+    } as TerrainProvider;
+  },
+};
