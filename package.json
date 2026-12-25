@@ -11,7 +11,8 @@
     "test": "vitest run",
     "lint": "eslint .",
     "tauri": "tauri",
-    "height-check": "node scripts/height-check.mjs"
+    "height-check": "node scripts/height-check.mjs",
+    "border-offsets": "node scripts/make-border-offsets.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",

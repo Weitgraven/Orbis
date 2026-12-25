@@ -2,15 +2,15 @@
 
 An open-source desktop 3D globe for macOS and Windows, built around opening, organising, editing and saving KML/KMZ files.
 
-**Status: early development (phase 0).** The app currently shows the globe with terrain, aerial photos and Dutch 3D buildings, and can run a benchmark. **KML/KMZ support is not built yet.** It has been tested on Windows only; macOS is next.
+**Status: early development (phase 1, the viewer).** **KML/KMZ support is not built yet.** The viewer has been tested on Windows; on macOS only the phase 0 spike has run.
 
 ## What works now
 
-- 3D globe with terrain
-- Netherlands: PDOK aerial photos (8 cm), terrain and 3D buildings
-- Elsewhere: Sentinel-2 cloudless imagery (2016) and open terrain tiles
-- No accounts or API keys needed
-- Built-in benchmark for frame rate and memory
+- 3D globe with terrain; Dutch aerial photos (8 cm), terrain and 3D buildings from PDOK
+- Sentinel-2 cloudless imagery (2016) and open terrain elsewhere, with no account or key
+- Optional own keys for Esri World Imagery and Cesium World Terrain (not yet tried with real keys)
+- Search for Dutch addresses, places worldwide and coordinates
+- Layers panel, status bar, light and dark mode, Earth Pro style navigation
 
 ## Planned
 
@@ -56,7 +56,7 @@ npm run lint
 Built with [Tauri 2](https://tauri.app), TypeScript, React, Vite and [CesiumJS](https://cesium.com/platform/cesiumjs/).
 
 - [Data sources, terms and height references](docs/data-sources.md)
-- [Phase 0 measurements and known faults](docs/phase-0.md)
+- [Phase 0 measurements](docs/phase-0.md) and [phase 1 status and known faults](docs/phase-1.md)
 
 ## Data and attribution
 
@@ -68,6 +68,7 @@ The app shows the required attribution on screen. The data is not covered by thi
 | Dutch terrain and buildings | Kadaster, 3D Basisvoorziening | CC BY 4.0 |
 | Dutch border (`src/geo/nl-boundary.json`) | PDOK bestuurlijke gebieden | CC BY 4.0 |
 | World imagery | [EOxCloudless](https://cloudless.eox.at) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016) | CC BY 4.0 |
+| Search | PDOK Locatieserver; OpenStreetMap Nominatim | not verified; ODbL |
 | World terrain | Terrain Tiles by Mapzen on AWS | [per source](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
 
 ## License

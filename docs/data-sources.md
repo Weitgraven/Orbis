@@ -58,7 +58,7 @@ Checked against the live services on 2026-12-25. "Not verified" means exactly th
 ## PDOK Locatieserver
 
 - `https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=...` (tested, returns `centroide_ll` and `centroide_rd`). OpenAPI at `.../openapi.json`.
-- Not verified: licence text, rate limits, required attribution. Check in phase 1.
+- Not verified: licence text, rate limits, required attribution. Searched again in phase 1: PDOK's newer Location API (`api.pdok.nl/kadaster/location-api/v1`) states CC BY 4.0, nothing was found for Locatieserver. Consider switching.
 
 ## Esri World Imagery
 

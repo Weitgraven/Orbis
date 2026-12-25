@@ -14,11 +14,14 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Current state (2026-12-25)
 
 - Phase 0 passes on Windows (see `phase-0.md`). The macOS benchmark passes too; the recommendation is Tauri (see `phase-0.md`).
-- Phase 1 has not been approved.
+- Phase 1 was approved and is built; see `phase-1.md`. It waits for the Mac test and the owner's go-ahead for phase 2.
 
 ## Tasks
 
 **Mac chat**
+- [ ] Phase 1: `git pull --rebase`, `npm ci`, `npm run tauri build -- --no-bundle`.
+- [ ] Run `ORBIS_BENCH=10 ORBIS_SHARPNESS=1 ./src-tauri/target/release/orbis`, then the same with `ORBIS_SHARPNESS=2` (and 1.5 if 2 fails the pass marks). Commit the reports to `docs/benchmarks/` and add frame times and border stalls to `phase-1.md`.
+- [ ] Try what `phase-1.md` lists with the trackpad and mouse, and save and remove a dummy key in Settings (macOS keychain). Note what fails.
 - [x] Follow "Run it on a Mac" in `phase-0.md`.
 - [x] Copy `orbis-benchmark-macos-*.json` from Downloads to `docs/benchmarks/` and commit it.
 - [x] Add a macOS results section to `phase-0.md` next to the Windows one, including what the owner noticed (stutter, fan, memory).
@@ -31,3 +34,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-25, PC: phase 0 done on Windows; repo uploaded for the Mac test.
 - 2026-12-25, Mac: 10-minute benchmark passes on an M3 Pro; results in `phase-0.md`. The owner noticed no stutter or fan noise. Next: PC chat recommends Tauri or Electron.
 - 2026-12-25, PC: recommended Tauri. Waiting for the owner to approve phase 1.
+- 2026-12-25, PC: phase 1 built and tested on Windows. Next: Mac test.
