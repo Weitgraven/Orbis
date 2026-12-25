@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { geoidUndulation, seaLevelToEllipsoid, worldHeightToEllipsoid } from './heights';
+import { geoidUndulation, seaLevelToEllipsoid, worldHeightToEllipsoid , ellipsoidToSeaLevel } from './heights';
 
 describe('heights', () => {
   it('puts the EGM96 geoid above the ellipsoid by 43-47 m in the Netherlands', () => {
@@ -23,5 +23,11 @@ describe('worldHeightToEllipsoid', () => {
   });
   it('keeps land heights', () => {
     expect(worldHeightToEllipsoid(200, 6, 50.6)).toBeCloseTo(200 + geoidUndulation(6, 50.6), 6);
+  });
+});
+
+describe('ellipsoidToSeaLevel', () => {
+  it('is the inverse of seaLevelToEllipsoid', () => {
+    expect(ellipsoidToSeaLevel(seaLevelToEllipsoid(12, 5.12, 52.09), 5.12, 52.09)).toBeCloseTo(12, 6);
   });
 });

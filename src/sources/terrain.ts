@@ -55,8 +55,8 @@ function terrariumTile(zoom: number, tx: number, ty: number) {
   return tile;
 }
 
-/** The PDOK tile on our grid. These are private Cesium fields: its public lookup is far too slow here. */
-function dutchGrid(data: TerrainData) {
+/** A quantized-mesh tile (PDOK or Cesium ion, both ellipsoidal) on our grid. These are private Cesium fields: its public lookup is far too slow here. */
+function meshGrid(data: TerrainData) {
   const mesh = data as unknown as {
     _uValues?: Uint16Array;
     _vValues?: Uint16Array;
@@ -104,9 +104,19 @@ async function worldSampler(rect: Rect, level: number) {
   };
 }
 
+/** Heights from a Cesium World Terrain tile; already ellipsoidal. */
+function meshSampler(rect: Rect, data: TerrainData, fallback: (lon: number, lat: number) => number) {
+  const grid = meshGrid(data);
+  const step = (SIZE - 1) / (rect.east - rect.west);
+  return (lon: number, lat: number) => {
+    const h = grid[Math.round((rect.north - lat) * step) * SIZE + Math.round((lon - rect.west) * step)];
+    return h === undefined || Number.isNaN(h) ? fallback(lon, lat) : h;
+  };
+}
+
 /** PDOK terrain inside the Netherlands, open world elevation outside, stitched per vertex at the border. */
-export const combinedTerrain: TerrainSource = {
-  id: 'pdok-dtm+terrarium',
+export const combinedTerrain = (ion?: CesiumTerrainProvider): TerrainSource => ({
+  id: ion ? 'pdok-dtm+cesium-world' : 'pdok-dtm+terrarium',
   attribution: CREDIT,
   create: async (onError) => {
     const pdok = await CesiumTerrainProvider.fromUrl(PDOK_URL).catch(() => {
@@ -130,6 +140,9 @@ export const combinedTerrain: TerrainSource = {
 
       if (kind === 'inside') return pdok!.requestTileGeometry(x, y, level, req);
 
+      const fromIon = ion?.getTileDataAvailable(x, y, level) === true;
+      if (kind === 'outside' && fromIon) return ion.requestTileGeometry(x, y, level, req);
+
       if (kind === 'outside') {
         // The low-level tiles that contain the Netherlands must keep refining towards PDOK.
         const nearNl = classifyRect(rect.west, rect.south, rect.east, rect.north) !== 'outside';
@@ -141,8 +154,10 @@ export const combinedTerrain: TerrainSource = {
 
       const dutch = pdok!.requestTileGeometry(x, y, level, req);
       if (!dutch) return undefined; // throttled, Cesium asks again
-      return Promise.all([worldSampler(rect, level), dutch.catch(() => undefined)]).then(([world, data]) => {
-        const nl = data && dutchGrid(data);
+      const worldTile = fromIon ? ion.requestTileGeometry(x, y, level) : undefined;
+      return Promise.all([worldSampler(rect, level), dutch.catch(() => undefined), worldTile]).then(([open, data, cwt]) => {
+        const world = cwt ? meshSampler(rect, cwt, open) : open;
+        const nl = data && meshGrid(data);
         const step = (SIZE - 1) / (rect.east - rect.west);
         const dutchHeight = (lon: number, lat: number) => {
           const h = nl?.[Math.round((rect.north - lat) * step) * SIZE + Math.round((lon - rect.west) * step)];
@@ -158,6 +173,7 @@ export const combinedTerrain: TerrainSource = {
     return {
       tilingScheme,
       errorEvent,
+      // Cesium ion's own credits come with its tiles.
       credit: new Credit(CREDIT, true),
       hasWaterMask: false,
       hasVertexNormals: false,
@@ -172,4 +188,4 @@ export const combinedTerrain: TerrainSource = {
         }),
     } as TerrainProvider;
   },
-};
+});

@@ -1,72 +1,96 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
-import { CesiumWidget, ImageryLayer, type Cesium3DTileset } from 'cesium';
 import { useEffect, useRef, useState } from 'react';
 import { APP_NAME } from './config';
-import { pdokBuildings } from './sources/buildings';
-import { eoxImagery, pdokImagery } from './sources/imagery';
-import { combinedTerrain } from './sources/terrain';
+import { formatLatLon } from './geo/coords';
+import { Globe, type Status } from './globe/globe';
+import { getKey, openLink } from './native';
+import { parseSettings, type Settings } from './settings';
 import { runBenchmark } from './spike/benchmark';
 import { strings } from './strings';
+import { SettingsDialog } from './ui/SettingsDialog';
+import { Sidebar } from './ui/Sidebar';
+
+const STORAGE_KEY = 'orbis.settings';
+const TOOLS = [strings.placemark, strings.path, strings.polygon, strings.overlay, strings.ruler, strings.timeSlider];
+
+const metres = (value: number) =>
+  Math.abs(value) >= 10_000 ? `${Math.round(value / 1000).toLocaleString('en')} km` : `${Math.round(value).toLocaleString('en')} m`;
 
 export function App() {
   const container = useRef<HTMLDivElement>(null);
-  const globe = useRef<{ viewer: CesiumWidget; buildings?: Cesium3DTileset }>(null);
+  const credits = useRef<HTMLDivElement>(null);
+  const globe = useRef<Globe>(null);
+  const [settings, setSettings] = useState(() => parseSettings(localStorage.getItem(STORAGE_KEY)));
+  const [hasEsriKey, setHasEsriKey] = useState(false);
+  const [status, setStatus] = useState<Status>({ eyeAltitude: 0 });
   const [errors, setErrors] = useState<string[]>([]);
+  const [dialog, setDialog] = useState(false);
   const [running, setRunning] = useState(false);
   const [report, setReport] = useState('');
   const [ready, setReady] = useState(false);
 
   const addError = (message: string) =>
     setErrors((previous) => (previous.includes(message) ? previous : [...previous, message]));
+  const checkKeys = () => getKey('esri').then((key) => setHasEsriKey(key !== null), () => setHasEsriKey(false));
 
   useEffect(() => {
     document.title = APP_NAME;
-    let viewer: CesiumWidget;
+    let current: Globe;
     try {
-      // CesiumWidget, not Viewer: Viewer's widgets need eval, which our CSP forbids.
-      viewer = new CesiumWidget(container.current!, {
-        baseLayer: false,
-        contextOptions: { webgl: { powerPreference: 'high-performance' } },
-      });
+      current = new Globe(container.current!, credits.current!, addError, setStatus);
     } catch (error) {
       addError(`${strings.globeFailed} ${String(error)}`);
       return;
     }
-    viewer.scene.globe.depthTestAgainstTerrain = true;
-    const current: NonNullable<typeof globe.current> = { viewer };
     globe.current = current;
     let disposed = false;
 
     void (async () => {
-      for (const source of [eoxImagery, pdokImagery]) {
-        viewer.imageryLayers.add(new ImageryLayer(await source.create(addError)));
-      }
-      const terrain = await combinedTerrain.create(addError);
+      await checkKeys();
+      const autorun = isTauri() ? await invoke<{ minutes: number; sharpness: number | null } | null>('autorun') : null;
+      const sharpness = autorun?.sharpness;
+      await current.apply(
+        sharpness === 1 || sharpness === 1.5 || sharpness === 2 ? { ...settings, sharpness } : settings,
+      );
       if (disposed) return;
-      viewer.terrainProvider = terrain;
-      try {
-        const buildings = await pdokBuildings.create(addError);
-        if (disposed) return;
-        current.buildings = viewer.scene.primitives.add(buildings) as Cesium3DTileset;
-      } catch {
-        addError(`${strings.buildingsFailed} PDOK`);
-      }
       setReady(true);
-      if (isTauri()) {
-        const minutes = await invoke<number | null>('autorun_minutes');
-        if (minutes !== null) await start(minutes, true);
-      }
+      if (autorun) await start(autorun.minutes, true);
     })();
+
+    // Links in the attribution must not navigate the app away.
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as HTMLElement).closest('a[href^="http"]') as HTMLAnchorElement | null;
+      if (!link) return;
+      event.preventDefault();
+      openLink(link.href);
+    };
+    document.addEventListener('click', onClick);
 
     return () => {
       disposed = true;
-      viewer.destroy();
+      document.removeEventListener('click', onClick);
+      current.destroy();
     };
-    // The viewer is created once.
+    // The globe is created once; later changes go through change().
   }, []);
+
+  function change(patch: Partial<Settings>) {
+    const next = { ...settings, ...patch };
+    setSettings(next);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    setErrors([]);
+    void globe.current?.apply(next);
+  }
+
+  function keysChanged() {
+    setErrors([]);
+    void checkKeys();
+    void globe.current?.apply(settings);
+  }
 
   async function start(minutes: number, quit = false) {
     const { viewer, buildings } = globe.current!;
+    setDialog(false);
     setRunning(true);
     const result = JSON.stringify(await runBenchmark(viewer, buildings, minutes), null, 2);
     setRunning(false);
@@ -77,31 +101,53 @@ export function App() {
     } catch {
       setReport(`${strings.notSaved}\n${result}`);
     }
+    if (!quit) setDialog(true);
   }
 
   return (
     <>
-      <div ref={container} className="globe" />
-      <div className="panel">
-        {running ? (
-          strings.running
-        ) : (
-          <>
-            <button disabled={!ready} onClick={() => void start(0)}>
-              {strings.runBenchmark}
-            </button>
-            <button disabled={!ready} onClick={() => void start(10)}>
-              {strings.runSoak}
-            </button>
-          </>
-        )}
-        {errors.map((message) => (
-          <div key={message} className="error">
-            {message}
-          </div>
+      <Sidebar
+        settings={settings}
+        hasEsriKey={hasEsriKey}
+        change={change}
+        onGo={(place) => globe.current?.flyTo(place)}
+        onSettings={() => setDialog(true)}
+      />
+      <nav>
+        {TOOLS.map((tool) => (
+          <button key={tool} disabled title={strings.laterPhase}>
+            {tool}
+          </button>
         ))}
-        {report && !running && <pre>{report}</pre>}
-      </div>
+      </nav>
+      <main>
+        <div ref={container} className="globe" />
+        <div className="notices">
+          {running && <div>{strings.running}</div>}
+          {errors.map((message) => (
+            <div key={message} className="error">
+              {message}
+            </div>
+          ))}
+        </div>
+      </main>
+      <footer>
+        <span className="coords">{status.lat !== undefined && formatLatLon(status.lat, status.lon!)}</span>
+        <span>{status.elevation !== undefined && `${strings.elevation} ${metres(status.elevation)}`}</span>
+        <span>{`${strings.eyeAltitude} ${metres(status.eyeAltitude)}`}</span>
+        <div ref={credits} className="credits" />
+      </footer>
+      {dialog && (
+        <SettingsDialog settings={settings} change={change} onKeys={keysChanged} onClose={() => setDialog(false)}>
+          <button disabled={!ready} onClick={() => void start(0)}>
+            {strings.runBenchmark}
+          </button>
+          <button disabled={!ready} onClick={() => void start(10)}>
+            {strings.runSoak}
+          </button>
+          {report && <pre>{report}</pre>}
+        </SettingsDialog>
+      )}
     </>
   );
 }

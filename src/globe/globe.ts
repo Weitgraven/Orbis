@@ -1,0 +1,202 @@
+import {
+  CameraEventType,
+  Cartesian2,
+  Cartesian3,
+  Cartographic,
+  CesiumTerrainProvider,
+  CesiumWidget,
+  EllipsoidTerrainProvider,
+  HeadingPitchRange,
+  ImageryLayer,
+  Ion,
+  KeyboardEventModifier,
+  Math as CesiumMath,
+  Matrix4,
+  ScreenSpaceEventHandler,
+  ScreenSpaceEventType,
+  type Cesium3DTileset,
+  type TerrainProvider,
+} from 'cesium';
+import { ellipsoidToSeaLevel } from '../geo/heights';
+import { getKey } from '../native';
+import type { Place } from '../search/results';
+import { resolutionScaleFor, type Settings } from '../settings';
+import { pdokBuildings } from '../sources/buildings';
+import { eoxImagery, esriImagery, pdokImagery } from '../sources/imagery';
+import { combinedTerrain } from '../sources/terrain';
+import type { ReportError } from '../sources/types';
+import { strings } from '../strings';
+
+export interface Status {
+  lat?: number;
+  lon?: number;
+  /** Metres above sea level. */
+  elevation?: number;
+  eyeAltitude: number;
+}
+
+export class Globe {
+  readonly viewer: CesiumWidget;
+  buildings?: Cesium3DTileset;
+  private photos?: ImageryLayer;
+  private world?: ImageryLayer;
+  private worldId?: string;
+  private terrain?: TerrainProvider;
+  private terrainKey?: string | null;
+  private readonly flat = new EllipsoidTerrainProvider();
+  private queue = Promise.resolve();
+  private readonly input: ScreenSpaceEventHandler;
+  private readonly onError: ReportError;
+
+  constructor(container: HTMLElement, credits: HTMLElement, onError: ReportError, onStatus: (status: Status) => void) {
+    this.onError = onError;
+    // CesiumWidget, not Viewer: Viewer's widgets need eval, which our CSP forbids.
+    this.viewer = new CesiumWidget(container, {
+      baseLayer: false,
+      creditContainer: credits,
+      useBrowserRecommendedResolution: false,
+      contextOptions: { webgl: { powerPreference: 'high-performance' } },
+    });
+    this.viewer.scene.globe.depthTestAgainstTerrain = true;
+
+    const controller = this.viewer.scene.screenSpaceCameraController;
+    controller.zoomEventTypes = [CameraEventType.RIGHT_DRAG, CameraEventType.WHEEL, CameraEventType.PINCH];
+    controller.tiltEventTypes = [
+      CameraEventType.MIDDLE_DRAG,
+      CameraEventType.PINCH,
+      { eventType: CameraEventType.LEFT_DRAG, modifier: KeyboardEventModifier.SHIFT },
+      { eventType: CameraEventType.LEFT_DRAG, modifier: KeyboardEventModifier.CTRL },
+    ];
+    controller.lookEventTypes = [{ eventType: CameraEventType.LEFT_DRAG, modifier: KeyboardEventModifier.ALT }];
+
+    this.viewer.camera.setView({ destination: Cartesian3.fromDegrees(5.3, 52.2, 600_000) });
+    window.addEventListener('keydown', this.onKey);
+
+    let pointer: Cartesian2 | undefined;
+    let last = 0;
+    this.input = new ScreenSpaceEventHandler(this.viewer.canvas);
+    this.input.setInputAction((move: { endPosition: Cartesian2 }) => {
+      pointer = Cartesian2.clone(move.endPosition);
+    }, ScreenSpaceEventType.MOUSE_MOVE);
+    this.viewer.scene.postRender.addEventListener(() => {
+      const now = performance.now();
+      if (now - last < 100) return;
+      last = now;
+      onStatus(this.status(pointer));
+    });
+  }
+
+  private status(pointer?: Cartesian2): Status {
+    const eye = this.viewer.camera.positionCartographic;
+    const lonLat = (c: Cartographic) => [CesiumMath.toDegrees(c.longitude), CesiumMath.toDegrees(c.latitude)] as const;
+    const status: Status = { eyeAltitude: ellipsoidToSeaLevel(eye.height, ...lonLat(eye)) };
+    const ray = pointer && this.viewer.camera.getPickRay(pointer);
+    const hit = ray && this.viewer.scene.globe.pick(ray, this.viewer.scene);
+    if (hit) {
+      const c = Cartographic.fromCartesian(hit);
+      const [lon, lat] = lonLat(c);
+      status.lon = lon;
+      status.lat = lat;
+      if (this.viewer.terrainProvider !== this.flat) status.elevation = ellipsoidToSeaLevel(c.height, lon, lat);
+    }
+    return status;
+  }
+
+  /** Brings the globe in line with the settings and stored keys. Calls run one after another. */
+  apply(settings: Settings) {
+    this.queue = this.queue.then(() => this.applyNow(settings)).catch((error: unknown) => this.onError(String(error)));
+    return this.queue;
+  }
+
+  private async applyNow(settings: Settings) {
+    if (this.viewer.isDestroyed()) return;
+    const [esriKey, ionKey] = await Promise.all([getKey('esri'), getKey('ion')]).catch((error: unknown) => {
+      this.onError(`${strings.keyFailed} ${String(error)}`);
+      return [null, null];
+    });
+    this.viewer.resolutionScale = resolutionScaleFor(settings.sharpness, window.devicePixelRatio);
+
+    const wanted = settings.worldImagery === 'esri' && esriKey ? `esri:${esriKey}` : 'eox';
+    if (wanted !== this.worldId) {
+      let provider;
+      try {
+        provider = await (wanted === 'eox' ? eoxImagery : esriImagery(esriKey!)).create(this.onError);
+      } catch (error) {
+        this.onError(`${strings.esriFailed} ${error instanceof Error ? error.message : String(error)}`);
+        provider = await eoxImagery.create(this.onError);
+      }
+      if (this.world) this.viewer.imageryLayers.remove(this.world);
+      this.world = new ImageryLayer(provider);
+      this.viewer.imageryLayers.add(this.world, 0);
+      this.worldId = wanted;
+    }
+
+    if (!this.photos) {
+      this.photos = new ImageryLayer(await pdokImagery.create(this.onError));
+      this.viewer.imageryLayers.add(this.photos);
+    }
+    this.photos.show = settings.showPhotos;
+
+    if (settings.showTerrain && (!this.terrain || this.terrainKey !== ionKey)) {
+      let ion: CesiumTerrainProvider | undefined;
+      if (ionKey) {
+        Ion.defaultAccessToken = ionKey;
+        ion = await CesiumTerrainProvider.fromIonAssetId(1).catch(() => {
+          this.onError(strings.ionFailed);
+          return undefined;
+        });
+      }
+      this.terrain = await combinedTerrain(ion).create(this.onError);
+      this.terrainKey = ionKey;
+    }
+    if (this.viewer.isDestroyed()) return;
+    this.viewer.terrainProvider = settings.showTerrain ? this.terrain! : this.flat;
+
+    const showBuildings = settings.showBuildings && settings.showTerrain;
+    if (showBuildings && !this.buildings) {
+      try {
+        const buildings = await pdokBuildings.create(this.onError);
+        if (this.viewer.isDestroyed()) return;
+        this.buildings = this.viewer.scene.primitives.add(buildings) as Cesium3DTileset;
+      } catch {
+        this.onError(`${strings.buildingsFailed} PDOK`);
+      }
+    }
+    if (this.buildings) this.buildings.show = showBuildings;
+  }
+
+  flyTo(place: Place) {
+    this.viewer.camera.flyToBoundingSphere(
+      { center: Cartesian3.fromDegrees(place.lon, place.lat, 45), radius: 1 } as never,
+      { offset: new HeadingPitchRange(0, CesiumMath.toRadians(-60), place.range), duration: 3 },
+    );
+  }
+
+  /** N: turn north up. R: also look straight down. Both keep the point in the middle of the screen. */
+  private orient(straightDown: boolean) {
+    const { camera, scene, canvas } = this.viewer;
+    const ray = camera.getPickRay(new Cartesian2(canvas.clientWidth / 2, canvas.clientHeight / 2));
+    const target = ray && scene.globe.pick(ray, scene);
+    if (!target) {
+      camera.setView({ orientation: { heading: 0, pitch: straightDown ? -CesiumMath.PI_OVER_TWO : camera.pitch } });
+      return;
+    }
+    const range = Cartesian3.distance(camera.position, target);
+    const pitch = straightDown ? -CesiumMath.PI_OVER_TWO : camera.pitch;
+    camera.lookAt(target, new HeadingPitchRange(0, pitch, range));
+    camera.lookAtTransform(Matrix4.IDENTITY);
+  }
+
+  private readonly onKey = (event: KeyboardEvent) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if ((event.target as HTMLElement).closest('input, textarea, select, dialog')) return;
+    if (event.key === 'n' || event.key === 'N') this.orient(false);
+    if (event.key === 'r' || event.key === 'R') this.orient(true);
+  };
+
+  destroy() {
+    window.removeEventListener('keydown', this.onKey);
+    this.input.destroy();
+    this.viewer.destroy();
+  }
+}

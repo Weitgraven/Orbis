@@ -57,6 +57,38 @@ function clipToNetherlands(image: CanvasImageSource, x: number, y: number, level
   return canvas;
 }
 
+const ESRI_SERVICE = 'https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer';
+
+/** Esri World Imagery through ArcGIS Location Platform, with the user's own key. */
+export function esriImagery(key: string): ImagerySource {
+  const token = encodeURIComponent(key);
+  return {
+    id: 'esri-world-imagery',
+    attribution: 'Powered by Esri',
+    create: async (onError) => {
+      // Ask the service first: it names a bad key or used-up quota, a failing image does not.
+      const info = (await (await fetch(`${ESRI_SERVICE}?f=json&token=${token}`)).json()) as {
+        copyrightText?: string;
+        error?: { code?: number };
+      };
+      if (info.error) {
+        const code = info.error.code;
+        throw new Error(code === 429 ? strings.quotaUsed : code === 403 || code === 498 || code === 499 ? strings.keyRejected : `${code}`);
+      }
+      const credit = `Powered by Esri | ${info.copyrightText ?? 'Esri, Vantor, Earthstar Geographics, and the GIS User Community'}`;
+      return watch(
+        new UrlTemplateImageryProvider({
+          url: `${ESRI_SERVICE}/tile/{z}/{y}/{x}?token=${token}`,
+          maximumLevel: 19,
+          credit: new Credit(credit, true),
+        }),
+        'Esri',
+        onError,
+      );
+    },
+  };
+}
+
 export const pdokImagery: ImagerySource = {
   id: 'pdok-luchtfoto',
   attribution: PDOK_CREDIT,

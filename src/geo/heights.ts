@@ -14,3 +14,7 @@ export function seaLevelToEllipsoid(height: number, lonDeg: number, latDeg: numb
 export function worldHeightToEllipsoid(height: number, lonDeg: number, latDeg: number): number {
   return seaLevelToEllipsoid(Math.max(0, height), lonDeg, latDeg);
 }
+
+export function ellipsoidToSeaLevel(height: number, lonDeg: number, latDeg: number): number {
+  return height - geoidUndulation(lonDeg, latDeg);
+}
