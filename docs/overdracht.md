@@ -19,14 +19,15 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
-- [ ] Phase 1: `git pull --rebase`, `npm ci`, `npm run tauri build -- --no-bundle`.
-- [ ] Run `ORBIS_BENCH=10 ORBIS_SHARPNESS=1 ./src-tauri/target/release/orbis`, then the same with `ORBIS_SHARPNESS=2` (and 1.5 if 2 fails the pass marks). Commit the reports to `docs/benchmarks/` and add frame times and border stalls to `phase-1.md`.
+- [x] Phase 1: `git pull --rebase`, `npm ci`, `npm run tauri build -- --no-bundle`.
+- [x] Run `ORBIS_BENCH=10 ORBIS_SHARPNESS=1 ./src-tauri/target/release/orbis`, then the same with `ORBIS_SHARPNESS=2` (and 1.5 if 2 fails the pass marks). Commit the reports to `docs/benchmarks/` and add frame times and border stalls to `phase-1.md`.
 - [ ] Try what `phase-1.md` lists with the trackpad and mouse, and save and remove a dummy key in Settings (macOS keychain). Note what fails.
 - [x] Follow "Run it on a Mac" in `phase-0.md`.
 - [x] Copy `orbis-benchmark-macos-*.json` from Downloads to `docs/benchmarks/` and commit it.
 - [x] Add a macOS results section to `phase-0.md` next to the Windows one, including what the owner noticed (stutter, fan, memory).
 
 **PC chat**
+- [ ] Fix the blank view after searching coordinates in high mountains (see the macOS results in `phase-1.md`).
 - [x] After the Mac results are pushed: recommend Tauri or Electron.
 
 ## Log
@@ -35,3 +36,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-25, Mac: 10-minute benchmark passes on an M3 Pro; results in `phase-0.md`. The owner noticed no stutter or fan noise. Next: PC chat recommends Tauri or Electron.
 - 2026-12-25, PC: recommended Tauri. Waiting for the owner to approve phase 1.
 - 2026-12-25, PC: phase 1 built and tested on Windows. Next: Mac test.
+- 2026-12-25, Mac: phase 1 passes both benchmarks on the M3 Pro, border stalls gone. Open: the owner tries gestures and the keychain; one bug for the PC chat.

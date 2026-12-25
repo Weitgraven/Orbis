@@ -24,9 +24,40 @@ PDOK minus world height is measured every 250 m along the border (`npm run borde
 | Zeeland, Brabant | 1.3 / 0.5 m | 10.2 / 3.4 m |
 | Twente, Gelderland | 1.0 / 0.5 m | 11.3 / 5.8 m |
 
+## macOS results (MacBook Pro M3 Pro, macOS 27.2.1, 2026-12-25)
+
+Built from commit 9c294a1; 59 tests and lint pass. 10-minute runs on mains power, window 1160 x 798 points:
+
+| Measure | Sharpness 1 ([data](benchmarks/orbis-benchmark-macos-1798237970.json)) | Sharpness 2, full Retina ([data](benchmarks/orbis-benchmark-macos-1798238693.json)) |
+|---|---|---|
+| Pixels rendered | 1160 x 798 | 2320 x 1596 |
+| Frames | 42,842 | 41,088 |
+| Typical frame rate | 58.8 fps (web view limit) | 58.8 fps |
+| Slowest 5% / 1% of frames | 22 / 28 ms | 20 / 25 ms |
+| Worst single frame | 70 ms | 73 ms |
+| Vaalserberg border: worst per lap | 42 - 48 ms | 43 - 71 ms |
+| Lost graphics context, render errors | 0, 0 | 0, 0 |
+| Web content memory, peak | 1.2 GB | 1.7 GB (stable at about 1.6 GB) |
+| GPU memory, peak | 0.87 GB | 0.88 GB |
+
+Both pass, so sharpness 1.5 was not run. The border stalls of phase 0 (276 - 641 ms per lap) did not return; that run used a larger window, so it is not an exact comparison.
+
+### Tried in the app on the Mac
+
+Driven by the Mac chat with synthetic clicks and keys, not a real trackpad or mouse.
+
+Works: Dutch address search and flying to a result (buildings and photos load), coordinate search, `R`, turning terrain off and on, the notice that buildings need terrain, the Settings dialog.
+
+Fails or looks wrong:
+
+- **Coordinate search in high mountains shows a blank, single-colour view.** `46.5763, 7.9904` ends with eye altitude 3,046 m over ground of 3,041 m, and stays blank. With terrain off the photos show. Likely cause (from reading `flyTo` in `src/globe/globe.ts`, not tested): the target height is fixed at 45 m.
+- **White patches along the Wadden Sea and IJsselmeer** at 600 km altitude are large and obvious, more than small edges.
+
+Not tested: trackpad and mouse gestures, `N`, saving and removing a key (automation cannot type in password fields), foreign place names, light mode.
+
 ## Not verified
 
-- macOS: none of phase 1 has been run there.
+- macOS: gestures and the keychain (see the macOS results above).
 - Esri imagery and Cesium World Terrain: only tried with a wrong key (clear message, fallback works). Needs real keys.
 - Sharpness above standard: the Windows screen has one pixel per point, so it changes nothing there.
 - The licence of PDOK Locatieserver. PDOK's newer Location API is CC BY 4.0; no statement for Locatieserver was found.
