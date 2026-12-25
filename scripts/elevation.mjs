@@ -12,6 +12,7 @@ async function loadMesh(z, x, y) {
   const response = await fetch(`${PDOK}/${z}/${x}/${y}.terrain?v=1.1.0`);
   if (!response.ok) return undefined;
   const b = Buffer.from(await response.arrayBuffer());
+  if (b.length < 92) return undefined; // some tiles without data come back empty
   const [min, max] = [b.readFloatLE(24), b.readFloatLE(28)];
   const n = b.readUInt32LE(88);
   const read = (k) => {

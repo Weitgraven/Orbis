@@ -1,5 +1,6 @@
 import { Credit, Math as CesiumMath, Rectangle, Resource, UrlTemplateImageryProvider, type Request, type TileProviderError } from 'cesium';
 import { classifyRect, nlPolygons } from '../geo/nlMask';
+import { clearNoData } from '../geo/noData';
 import { strings } from '../strings';
 import type { ImagerySource, ReportError } from './types';
 
@@ -89,6 +90,22 @@ export function esriImagery(key: string): ImagerySource {
   };
 }
 
+const reader = document.createElement('canvas');
+reader.width = reader.height = 256;
+const readerContext = reader.getContext('2d', { willReadFrequently: true })!;
+
+/** Lets the world imagery show through where PDOK has no photo. */
+function removeNoData<T extends CanvasImageSource>(image: T, level: number): T | HTMLCanvasElement {
+  readerContext.clearRect(0, 0, 256, 256);
+  readerContext.drawImage(image, 0, 0, 256, 256);
+  const pixels = readerContext.getImageData(0, 0, 256, 256);
+  if (!clearNoData(pixels.data, 256, level <= 13)) return image;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  canvas.getContext('2d')!.putImageData(pixels, 0, 0);
+  return canvas;
+}
+
 export const pdokImagery: ImagerySource = {
   id: 'pdok-luchtfoto',
   attribution: PDOK_CREDIT,
@@ -114,8 +131,10 @@ export const pdokImagery: ImagerySource = {
       const url = PDOK_URL.replace('{z}', `${level}`).replace('{x}', `${x}`).replace('{y}', `${y}`);
       // Plain <img>, not ImageBitmap: Cesium pre-flips bitmaps, which would break the canvas clip.
       const image = new Resource({ url, request }).fetchImage() as Promise<HTMLImageElement> | undefined;
-      if (!image || kind === 'inside') return image;
-      return image.then((img) => clipToNetherlands(img, x, y, level));
+      return image?.then((img) => {
+        const photo = removeNoData(img, level);
+        return kind === 'inside' ? photo : clipToNetherlands(photo, x, y, level);
+      });
     };
     return watch(provider, 'PDOK', onError);
   },

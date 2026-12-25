@@ -9,6 +9,8 @@ import {
   type Request,
   type TerrainData,
 } from 'cesium';
+import borderSamples from '../geo/border-offsets.json';
+import { createBorderOffset, type BorderSample } from '../geo/borderOffset';
 import { compositeGrid } from '../geo/composite';
 import { worldHeightToEllipsoid } from '../geo/heights';
 import { classifyRect, createRowMask } from '../geo/nlMask';
@@ -29,8 +31,10 @@ const NL_MAX_LEVEL = 15;
 const WORLD_MAX_LEVEL = 14;
 /** PDOK fills areas without data with 0. Real Dutch ground is never below about 30 m ellipsoidal. */
 const NL_NO_DATA_BELOW = 20;
+const BORDER_FADE_METRES = 500;
 
 const cache = new Map<string, Promise<Uint8ClampedArray>>();
+const borderOffset = createBorderOffset(borderSamples as BorderSample[], BORDER_FADE_METRES);
 
 function terrariumTile(zoom: number, tx: number, ty: number) {
   const key = `${zoom}/${tx}/${ty}`;
@@ -94,13 +98,16 @@ async function worldSampler(rect: Rect, level: number) {
     }
   }
   await Promise.all(loads);
+  const nearNl = level >= NL_MIN_LEVEL && rect.east > 3.3 && rect.west < 7.3 && rect.north > 50.7 && rect.south < 53.6;
   return (lon: number, lat: number) => {
     const p = mercatorPixel(lon, lat, zoom);
     const tx = Math.max(nw.tx, Math.min(se.tx, p.tx));
     const ty = Math.max(nw.ty, Math.min(se.ty, p.ty));
     const data = tiles.get(`${tx}/${ty}`)!;
     const k = (p.py * 256 + p.px) * 4;
-    return worldHeightToEllipsoid(decodeTerrarium(data[k]!, data[k + 1]!, data[k + 2]!), lon, lat);
+    const height = worldHeightToEllipsoid(decodeTerrarium(data[k]!, data[k + 1]!, data[k + 2]!), lon, lat);
+    // Near the Dutch border, lean towards the PDOK terrain so the two meet without a wall.
+    return nearNl ? height + borderOffset(lon, lat) : height;
   };
 }
 
