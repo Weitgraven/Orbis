@@ -79,7 +79,7 @@ Process memory, sampled with `footprint` every 30 seconds (WebKit does not repor
 
 Stutters: the Vaalserberg border leg had a frame of 276 - 641 ms on every lap (slowest 1% there: 50 - 91 ms). Lap 1 also had single frames of 732 ms (Utrecht) and 825 ms (Europe) while data loaded for the first time.
 
-What the owner noticed (stutter, fan): not recorded yet.
+What the owner noticed: no stutter and no fan noise. The single-frame spikes above were measured but not noticed.
 
 The building height check was not repeated on the Mac.
 
