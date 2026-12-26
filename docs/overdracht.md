@@ -87,3 +87,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-26, PC: phase 6 built (CI, release workflow, 0.1.0, README). The workflows have not been seen running. Next: run them, Mac check.
 - 2026-12-26, PC: release workflow removed; releases are built locally and uploaded by hand. Next: Mac build and check.
 - 2026-12-26, Mac: the universal .dmg builds, installs and runs. Next: the owner uploads it with the Windows installer to a GitHub release.
+- 2026-12-26, PC: draft release v0.1.0 made with both installers. The repository is public. Next: the owner publishes the draft.
