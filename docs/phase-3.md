@@ -42,3 +42,14 @@ Not tested: saving through the Save as dialog, path, polygon and image overlay, 
 - Cmd+Q and the menu's Quit Orbis now close the window, which asks about unsaved changes.
 - A host turned down with "Not now" is not asked about again until another file is opened.
 - Save as suggesting the item's name is intended: with an item or folder selected it saves only that. To save the whole file elsewhere, select the file's top row.
+
+## macOS check of the fix (commit c0ba1fd)
+
+151 tests and lint pass. Driven by the Mac chat.
+
+- Menu Quit Orbis with unsaved changes asks; Cancel keeps the app open; Discard quits.
+- Menu Quit Orbis with nothing unsaved quits at once.
+- After "Not now", an edit does not bring the `example.com` question back.
+
+Not tested: the Cmd+Q key itself (same menu item, but the key press was not sent), and Cmd+C / Cmd+V in text fields (automation may not touch the clipboard). The Edit menu is still there.
+
