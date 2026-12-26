@@ -18,3 +18,20 @@ PDOK years in Utrecht; Wayback releases and capture dates in Paris; the KML slid
 ## Not tested
 
 With a real Esri key; anything on macOS.
+
+## macOS results (2026-12-26, commit 776f664)
+
+189 tests and lint pass; built as `Orbis.app`. Driven by the Mac chat.
+
+- Netherlands: the time slider loads PDOK's years; 2016 and 2026 show over Utrecht and the status bar names the year. No sign that the CSP blocks PDOK imagery.
+- A year's photos load slowly: for a while the view shows the dark base imagery under the chosen year's label, with no sign that it is still loading.
+- Paris without a key: the message about the Esri key appears.
+- KML: "Places up to" filters a test file with two TimeStamps and one TimeSpan correctly (start, middle, end).
+
+Not tested: Esri Wayback (no key stored on this Mac), so its hosts in the new CSP are untried on macOS.
+
+Seen along the way:
+
+- The white patch on the water is still there when seen from about 95 km, at 52.5788, 5.4307. At 1.3 km it is gone; there the water shows hard rectangular edges between two shades.
+- A new placemark stays in the list after Cancel in its properties window (it had to be removed with Delete). Check whether that is intended.
+
