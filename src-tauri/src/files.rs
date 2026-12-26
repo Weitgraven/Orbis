@@ -20,10 +20,17 @@ pub struct Opened {
     waiting: Mutex<Vec<PathBuf>>,
 }
 
-fn is_kml(path: &Path) -> bool {
+pub(crate) fn is_kml(path: &Path) -> bool {
     path.extension()
         .and_then(|e| e.to_str())
         .is_some_and(|e| e.eq_ignore_ascii_case("kml") || e.eq_ignore_ascii_case("kmz"))
+}
+
+impl Opened {
+    /// A file the user chose, to read or to save over.
+    pub(crate) fn allow(&self, path: PathBuf) {
+        self.chosen.lock().unwrap().insert(path);
+    }
 }
 
 /// Records files the user asked to open and tells the page.
@@ -62,7 +69,7 @@ fn read(path: &Path) -> Result<Response, String> {
     fs::read(path).map(Response::new).map_err(|e| e.to_string())
 }
 
-fn chosen(state: &State<Opened>, path: &str) -> Result<PathBuf, String> {
+pub(crate) fn chosen(state: &State<Opened>, path: &str) -> Result<PathBuf, String> {
     let path = PathBuf::from(path);
     if state.chosen.lock().unwrap().contains(&path) {
         Ok(path)

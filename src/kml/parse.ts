@@ -143,7 +143,7 @@ const GEOMETRIES = new Set(['Point', 'LineString', 'LinearRing', 'Polygon', 'Mul
 
 interface Context {
   doc: KmlDocument;
-  next: () => string;
+  next: (element: Element) => string;
 }
 
 function readRegion(element: Element) {
@@ -183,7 +183,7 @@ function readFeature(element: Element, context: Context, parentVisible: boolean,
   const { doc } = context;
   const kind = KINDS[element.localName]!;
   const feature: Feature = {
-    id: context.next(),
+    id: context.next(element),
     kind,
     name: text(element, 'name') ?? '',
     description: text(element, 'description'),
@@ -293,6 +293,29 @@ function collectStyles(doc: KmlDocument) {
 
 let documents = 0;
 
+/** Reads the model again from the XML, after it was edited. */
+export function reread(doc: KmlDocument) {
+  doc.styles.clear();
+  doc.styleMaps.clear();
+  collectStyles(doc);
+  const context: Context = {
+    doc,
+    next: (element) => {
+      let id = doc.ids.get(element);
+      if (!id) doc.ids.set(element, (id = doc.nextId()));
+      return id;
+    },
+  };
+  const top = doc.xml.documentElement;
+  const features = top.localName === 'kml' ? Array.from(top.children).filter((c) => c.localName in KINDS) : [top];
+  if (features.length === 1) {
+    doc.root = readFeature(features[0]!, context, true, 0);
+  } else {
+    doc.root = { id: context.next(top), kind: 'document', name: '', visible: true, open: true, extendedData: [], source: top, children: [] };
+    doc.root.children = features.map((f) => readFeature(f, context, true, 1));
+  }
+}
+
 export function parseKml(source: string): KmlDocument {
   // A DOCTYPE is how XML entity attacks start, and KML never needs one.
   if (/<!DOCTYPE/i.test(source)) throw new Error('the file contains a DOCTYPE, which is not allowed');
@@ -303,16 +326,20 @@ export function parseKml(source: string): KmlDocument {
 
   const prefix = `d${++documents}`;
   let count = 0;
-  const doc = { styles: new Map(), styleMaps: new Map(), warnings: new Set<string>(), xml } as unknown as KmlDocument;
-  const context: Context = { doc, next: () => `${prefix}-${++count}` };
-  collectStyles(doc);
-
-  const features = top.localName === 'kml' ? Array.from(top.children).filter((c) => c.localName in KINDS) : [top];
-  if (features.length === 1) {
-    doc.root = readFeature(features[0]!, context, true, 0);
-  } else {
-    doc.root = { id: context.next(), kind: 'document', name: '', visible: true, open: true, extendedData: [], source: top, children: [] };
-    doc.root.children = features.map((f) => readFeature(f, context, true, 1));
-  }
+  const doc = {
+    styles: new Map(),
+    styleMaps: new Map(),
+    warnings: new Set<string>(),
+    xml,
+    ids: new WeakMap(),
+    nextId: () => `${prefix}-${++count}`,
+  } as unknown as KmlDocument;
+  reread(doc);
   return doc;
+}
+
+/** The document as KML text. Saved as UTF-8, whatever it was read from. */
+export function serialize(doc: KmlDocument) {
+  const body = new XMLSerializer().serializeToString(doc.xml).replace(/^<\?xml[^>]*\?>\s*/, '');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n${body}`;
 }

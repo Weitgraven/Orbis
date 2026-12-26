@@ -102,4 +102,7 @@ export interface KmlDocument {
   /** Names of things in the file that are kept but not shown. */
   warnings: Set<string>;
   xml: Document;
+  /** Ids stay with their element, also when the tree is read again. */
+  ids: WeakMap<Element, string>;
+  nextId(): string;
 }

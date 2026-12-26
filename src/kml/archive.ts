@@ -1,9 +1,15 @@
-import { strFromU8, unzipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 
 export interface KmlFile {
   text: string;
   /** The other files in a KMZ, by their path inside it. */
   files: Map<string, Uint8Array>;
+  /** Name of the KML inside a KMZ. */
+  main?: string;
+}
+
+export function writeKmz(text: string, files: Map<string, Uint8Array>, main = 'doc.kml') {
+  return zipSync({ [main]: strToU8(text), ...Object.fromEntries(files) });
 }
 
 export interface Limits {
@@ -37,7 +43,7 @@ export function readKmlFile(bytes: Uint8Array, limits: Limits = LIMITS): KmlFile
   const main = names.find((n) => n.toLowerCase() === 'doc.kml') ?? names.find((n) => n.toLowerCase().endsWith('.kml'));
   if (!main) throw new Error('the KMZ holds no KML file');
   const files = new Map(names.filter((n) => n !== main).map((n) => [n, unpacked[n]!]));
-  return { text: decode(unpacked[main]!), files };
+  return { text: decode(unpacked[main]!), files, main };
 }
 
 function decode(bytes: Uint8Array) {

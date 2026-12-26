@@ -18,6 +18,10 @@ function setup(files: Record<string, string | Uint8Array>, remote: Record<string
     readFile: (path) => read(files[path]),
     readSibling: (_path, relative) => read(files[relative]),
     fetch: (url) => (fetched.push(url), read(remote[url])),
+    loadPlaces: () => Promise.resolve(null),
+    savePlaces: async () => {},
+    pickSave: () => Promise.resolve(null),
+    writeFile: async () => {},
   };
   const layers: Layer[] = [];
   const library = new Library(io, () => {

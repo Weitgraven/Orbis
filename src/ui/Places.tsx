@@ -6,6 +6,7 @@ import { visibleRows } from '../library/rows';
 import { strings } from '../strings';
 
 const ROW = 22;
+const LABELS = { folder: strings.newFolder, save: strings.saveFile, saveAs: strings.saveAs, properties: strings.properties, copy: strings.copy, paste: strings.paste, delete: strings.delete };
 const ICONS: Partial<Record<Feature['kind'], string>> = {
   document: '🗎',
   folder: '📁',
@@ -30,17 +31,38 @@ function Check({ feature, onChange }: { feature: Feature; onChange: (visible: bo
   return <input ref={box} type="checkbox" aria-label={feature.name} checked={state === 'on'} onChange={() => onChange(state !== 'on')} />;
 }
 
+export type Action = 'folder' | 'save' | 'saveAs' | 'properties' | 'copy' | 'paste' | 'delete' | 'close';
+
+/** Where a row dragged to this height over another row would land. */
+function dropAt(y: number, row: DOMRect, container: boolean): 'into' | 'before' | 'after' {
+  const part = (y - row.top) / row.height;
+  if (container && part > 0.25 && part < 0.75) return 'into';
+  return part < 0.5 ? 'before' : 'after';
+}
+
 export function Places(props: {
   library: Library | undefined;
   selected?: string;
   onOpen: () => void;
   onSelect: (feature: Feature) => void;
   onGo: (feature: Feature) => void;
+  onAction: (action: Action, id?: string) => void;
+  onMove: (id: string, target: string, where: 'into' | 'before' | 'after') => void;
 }) {
   const { library } = props;
   const [open, setOpen] = useState(() => new Set<string>());
   const seen = useRef(new Set<string>());
   const [scroll, setScroll] = useState(0);
+  const [drop, setDrop] = useState<{ id: string; where: 'into' | 'before' | 'after' }>();
+  const drag = useRef<{ id: string; y: number; moved: boolean }>(undefined);
+
+  // Pointer events, not HTML drag and drop: the window takes those for dropped files.
+  const over = (x: number, y: number) => {
+    const row = document.elementFromPoint(x, y)?.closest<HTMLElement>('.row');
+    const id = row?.dataset.id;
+    if (!row || !id || id === drag.current?.id) return undefined;
+    return { id, where: dropAt(y, row.getBoundingClientRect(), row.dataset.container === 'true') };
+  };
   const roots = library?.roots ?? [];
 
   // Folders the file marks as open start open.
@@ -69,7 +91,14 @@ export function Places(props: {
   return (
     <details open className="places">
       <summary>{strings.places}</summary>
-      <button onClick={props.onOpen}>{strings.open}</button>
+      <div className="buttons">
+        <button onClick={props.onOpen}>{strings.open}</button>
+        {(['folder', 'save', 'saveAs', 'properties', 'copy', 'paste', 'delete'] as const).map((action) => (
+          <button key={action} disabled={!props.selected || (action === 'paste' && !library?.canPaste) || (!['save', 'saveAs', 'copy'].includes(action) && !library?.editable(props.selected))} onClick={() => props.onAction(action, props.selected)}>
+            {LABELS[action]}
+          </button>
+        ))}
+      </div>
       {!rows.length && <p>{strings.placesEmpty}</p>}
       {roots.map((root) => {
         const problems = library!.problems(root.id);
@@ -87,16 +116,51 @@ export function Places(props: {
           <div style={{ height: rows.length * ROW }}>
             <div style={{ transform: `translateY(${first * ROW}px)` }}>
               {rows.slice(first, first + 60).map(({ feature, depth }) => (
-                <div key={feature.id} className={feature.id === props.selected ? 'row selected' : 'row'} style={{ paddingLeft: depth * 14 }}>
+                <div
+                  key={feature.id}
+                  data-id={feature.id}
+                  data-container={feature.kind === 'folder' || feature.kind === 'document'}
+                  className={`row${feature.id === props.selected ? ' selected' : ''}${drop?.id === feature.id ? ` drop-${drop.where}` : ''}`}
+                  style={{ paddingLeft: depth * 14 }}
+                >
                   <button className="twisty" aria-label={strings.expand} style={{ visibility: feature.children.length ? 'visible' : 'hidden' }} onClick={() => toggle(feature.id)}>
                     {open.has(feature.id) ? '▾' : '▸'}
                   </button>
                   <Check feature={feature} onChange={(visible) => library!.setVisible(feature.id, visible)} />
-                  <button className="name" title={feature.snippet ?? feature.name} onClick={() => props.onSelect(feature)} onDoubleClick={() => props.onGo(feature)}>
+                  <button
+                    className="name"
+                    title={feature.snippet ?? feature.name}
+                    onClick={() => props.onSelect(feature)}
+                    onDoubleClick={() => props.onGo(feature)}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      props.onSelect(feature);
+                      if (library!.editable(feature.id)) props.onAction('properties', feature.id);
+                    }}
+                    onPointerDown={(e) => {
+                      if (e.button !== 0 || roots.includes(feature)) return;
+                      drag.current = { id: feature.id, y: e.clientY, moved: false };
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                    }}
+                    onPointerMove={(e) => {
+                      const held = drag.current;
+                      if (!held) return;
+                      held.moved ||= Math.abs(e.clientY - held.y) > 5;
+                      if (held.moved) setDrop(over(e.clientX, e.clientY));
+                    }}
+                    onPointerUp={(e) => {
+                      const held = drag.current;
+                      drag.current = undefined;
+                      setDrop(undefined);
+                      const target = held?.moved && over(e.clientX, e.clientY);
+                      if (held && target) props.onMove(held.id, target.id, target.where);
+                    }}
+                  >
                     <span aria-hidden>{icon(feature)}</span> {feature.name || strings.unnamed}
+                    {roots.includes(feature) && library!.dirty(feature.id) && feature !== roots[0] && <em> ({strings.unsavedMark})</em>}
                   </button>
-                  {roots.includes(feature) && (
-                    <button aria-label={strings.close} title={strings.closeFile} onClick={() => library!.close(feature.id)}>
+                  {roots.indexOf(feature) > 0 && (
+                    <button aria-label={strings.close} title={strings.closeFile} onClick={() => props.onAction('close', feature.id)}>
                       ×
                     </button>
                   )}

@@ -31,6 +31,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - [x] Add a macOS results section to `phase-0.md` next to the Windows one, including what the owner noticed (stutter, fan, memory).
 
 **PC chat**
+- [ ] Phase 3 (see `phase-3.md`): find why the map shifts after dragging a point, then test the items listed as not tested.
 - [x] Fix the blank view after searching coordinates in high mountains (see the macOS results in `phase-1.md`).
 - [x] After the Mac results are pushed: recommend Tauri or Electron.
 
@@ -44,3 +45,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-25, PC: fixed the blank view in high mountains; tested on Windows.
 - 2026-12-26, PC: removed the white areas over water; tested on Windows.
 - 2026-12-26, PC: phase 2 built and tested on Windows. Next: Mac test.
+- 2026-12-26, PC: phase 3 built, partly tested, stopped for the night. Mac: nothing to do for phase 3 yet.

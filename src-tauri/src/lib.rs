@@ -1,4 +1,5 @@
 mod files;
+mod places;
 mod remote;
 mod search;
 mod secrets;
@@ -84,6 +85,10 @@ pub fn run() {
             files::pick_files,
             files::read_file,
             files::read_sibling,
+            places::load_places,
+            places::save_places,
+            places::pick_save,
+            places::write_file,
             remote::fetch_url
         ])
         .setup(|app| {

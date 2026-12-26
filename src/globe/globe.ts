@@ -41,6 +41,8 @@ export class Globe {
   buildings?: Cesium3DTileset;
   /** Called with a feature id when something from a KML file is clicked. */
   onPick: (id: string) => void = () => {};
+  /** True while clicks belong to drawing. */
+  drawing: () => boolean = () => false;
   private photos?: ImageryLayer;
   private world?: ImageryLayer;
   private worldId?: string;
@@ -84,7 +86,7 @@ export class Globe {
     }, ScreenSpaceEventType.MOUSE_MOVE);
     this.input.setInputAction((click: { position: Cartesian2 }) => {
       const id: unknown = (this.viewer.scene.pick(click.position) as { id?: unknown } | undefined)?.id;
-      if (typeof id === 'string') this.onPick(id.split('#')[0]!);
+      if (typeof id === 'string' && !this.drawing()) this.onPick(id.split('#')[0]!);
     }, ScreenSpaceEventType.LEFT_CLICK);
     this.viewer.scene.postRender.addEventListener(() => {
       const now = performance.now();

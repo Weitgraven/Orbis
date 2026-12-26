@@ -1,11 +1,16 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 import { useEffect, useRef, useState } from 'react';
 import { APP_NAME } from './config';
 import { formatLatLon } from './geo/coords';
 import { Globe, type Status } from './globe/globe';
+import { Draw } from './draw/draw';
+import { isEditable } from './draw/shape';
+import * as edits from './kml/edit';
 import { extent } from './kml/extent';
-import type { Feature } from './kml/model';
+import type { Feature, Geometry, KmlDocument } from './kml/model';
+import { resolveStyle } from './kml/styles';
 import { screenOverlayStyle } from './kml/screenOverlay';
 import { desktopIO } from './library/io';
 import { Library } from './library/library';
@@ -14,12 +19,16 @@ import { getKey, openLink } from './native';
 import { parseSettings, type Settings } from './settings';
 import { runBenchmark } from './spike/benchmark';
 import { strings } from './strings';
+import { Ask, type Question } from './ui/Ask';
 import { Balloon } from './ui/Balloon';
 import { SettingsDialog } from './ui/SettingsDialog';
+import type { Action } from './ui/Places';
+import { Properties } from './ui/Properties';
 import { Sidebar } from './ui/Sidebar';
 
 const STORAGE_KEY = 'orbis.settings';
-const TOOLS = [strings.placemark, strings.path, strings.polygon, strings.overlay, strings.ruler, strings.timeSlider];
+const LATER = [strings.ruler, strings.timeSlider];
+const ground = { altitudeMode: 'clampToGround' as const, extrude: false };
 
 const metres = (value: number) =>
   Math.abs(value) >= 10_000 ? `${Math.round(value / 1000).toLocaleString('en')} km` : `${Math.round(value).toLocaleString('en')} m`;
@@ -40,6 +49,13 @@ export function App() {
   const [version, setVersion] = useState(0);
   const [selected, setSelected] = useState<string>();
   const [opening, setOpening] = useState(false);
+  const [editing, setEditing] = useState<string>();
+  const [hint, setHint] = useState('');
+  const [question, setQuestion] = useState<Question>();
+  const draw = useRef<Draw>(null);
+  /** What Enter or Done does with the current drawing. */
+  const keep = useRef<() => void>(() => {});
+  const imageInput = useRef<HTMLInputElement>(null);
 
   const addError = (message: string) =>
     setErrors((previous) => (previous.includes(message) ? previous : [...previous, message]));
@@ -51,6 +67,136 @@ export function App() {
     if (place) void globe.current?.flyTo({ ...place, name: feature.name });
   }
 
+  const failed = (what: string) => (error: unknown) => addError(`${what} ${error instanceof Error ? error.message : String(error)}`);
+
+  function stopDrawing() {
+    draw.current?.stop();
+    setHint('');
+  }
+
+  /** New items go into the selection, or into My Places when that cannot take them. */
+  const target = () => (selected && library!.editable(selected) ? selected : library!.roots[0]!.id);
+
+  async function add(create: (doc: KmlDocument) => Element) {
+    const id = await library!.insert(target(), create);
+    if (!id) return;
+    setSelected(id);
+    setEditing(id);
+  }
+
+  function newShape(type: 'point' | 'line' | 'polygon') {
+    if (!library || !draw.current) return;
+    setEditing(undefined);
+    setHint(type === 'point' ? strings.drawPoint : strings.drawShape);
+    keep.current = () => draw.current!.finish();
+    draw.current.start(type, (points) => {
+      setHint('');
+      const positions = points.map(([lon, lat]) => [lon, lat, 0] as [number, number, number]);
+      const geometry: Geometry =
+        type === 'point'
+          ? { type, position: positions[0]!, ...ground }
+          : type === 'line'
+            ? { type, positions, tessellate: true, ...ground }
+            : { type, outer: positions, holes: [], ...ground };
+      const name = type === 'point' ? strings.newPlacemark : type === 'line' ? strings.newPath : strings.newPolygon;
+      void add((doc) => edits.createPlacemark(doc, name, geometry));
+    });
+  }
+
+  async function newOverlay(file: File) {
+    const href = library!.addFile(target(), file.name, new Uint8Array(await file.arrayBuffer()));
+    if (!href) return;
+    const view = globe.current!.viewBounds();
+    // Half of what is on screen, around its middle.
+    const lon = (view.west + view.east) / 4;
+    const lat = (view.south + view.north) / 4;
+    const box = { west: lon * 2 - (view.east - view.west) / 4, east: lon * 2 + (view.east - view.west) / 4, south: lat * 2 - (view.north - view.south) / 4, north: lat * 2 + (view.north - view.south) / 4 };
+    await add((doc) => edits.createOverlay(doc, strings.newOverlay, href, box));
+  }
+
+  function editShape(feature: Feature) {
+    const tool = draw.current!;
+    setEditing(undefined);
+    const { geometry, ground: overlay } = feature;
+    if (overlay) {
+      tool.editOverlay(overlay, overlay.rotation);
+      setHint(strings.dragOverlay);
+    } else if (isEditable(geometry)) {
+      tool.editShape(geometry);
+      setHint(strings.dragShape);
+    } else return;
+    keep.current = () => {
+      const { geometry: shape, box } = tool.result;
+      stopDrawing();
+      const edges = box && { north: box.north, south: box.south, east: box.east, west: box.west };
+      void library!.change(feature.id, { ground: edges }, shape);
+    };
+  }
+
+  function act(action: Action, id = selected) {
+    if (!library || !id) return;
+    const found = library.find(id);
+    if (!found) return;
+    const { feature } = found;
+    const save = (promise: Promise<unknown>) => void promise.catch(failed(strings.saveFailed));
+    const remove = () => {
+      setSelected(undefined);
+      setEditing(undefined);
+      stopDrawing();
+    };
+    if (action === 'folder') void library.addFolder(id, strings.newFolder);
+    else if (action === 'save') save(library.save(id));
+    else if (action === 'saveAs') save(library.saveAs(id));
+    else if (action === 'properties') setEditing(id);
+    else if (action === 'copy') void library.copy(id);
+    else if (action === 'paste') void library.paste(id);
+    else if (action === 'delete') {
+      if (!library.editable(id) || library.roots.includes(feature)) return;
+      const yes = () => {
+        remove();
+        void library.remove(id);
+      };
+      if (feature.children.length) setQuestion({ text: strings.deleteQuestion, confirm: strings.delete, yes });
+      else yes();
+    } else {
+      const yes = () => {
+        remove();
+        library.close(id);
+      };
+      if (library.dirty(id)) setQuestion({ text: strings.discardOne, confirm: strings.discard, yes });
+      else yes();
+    }
+  }
+
+  // Keyboard shortcuts read the latest state through this.
+  const onKey = useRef<(event: KeyboardEvent) => void>(() => {});
+  onKey.current = (event) => {
+    const typing = !!(event.target as HTMLElement).closest('input:not([type=checkbox]), textarea, select, dialog');
+    const command = event.ctrlKey || event.metaKey;
+    const key = event.key.toLowerCase();
+    if (draw.current?.active) {
+      if (key === 'escape') stopDrawing();
+      else if (key === 'enter') keep.current();
+      else if (key === 'backspace' && !typing) draw.current.removeLast();
+      else return;
+    } else if (typing) return;
+    else if (key === 'escape') setEditing(undefined);
+    else if (command && key === 'z') void (event.shiftKey ? library?.redo() : library?.undo());
+    else if (command && key === 'y') void library?.redo();
+    else if (command && key === 's') act('save', selected ?? library?.roots[0]?.id);
+    else if (command && key === 'c' && selected) act('copy');
+    else if (command && key === 'v' && selected) act('paste');
+    else if (key === 'delete' || (key === 'backspace' && event.metaKey)) act('delete');
+    else if (key === 'f2') act('properties');
+    else return;
+    event.preventDefault();
+  };
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onKey.current(event);
+    window.addEventListener('keydown', listener);
+    return () => window.removeEventListener('keydown', listener);
+  }, []);
+
   // Files are opened once the globe stands, so that heights and layer order are right.
   useEffect(() => {
     const current = ready;
@@ -58,20 +204,38 @@ export function App() {
     const files = new Library(desktopIO, (doc, resolve, enabled, onLod) => new DocumentLayer(current.viewer, doc, resolve, enabled, onLod));
     files.onChange = () => setVersion((v) => v + 1);
     files.view = () => current.viewBounds();
-    current.onPick = (id) => setSelected(id);
+    files.onError = addError;
+    current.onPick = (id) => {
+      setSelected(id);
+      setEditing(undefined);
+    };
+    const tool = new Draw(current.viewer);
+    draw.current = tool;
+    current.drawing = () => tool.active;
     const stopped = current.viewer.camera.moveEnd.addEventListener(() => files.viewStopped());
     setLibrary(files);
 
+    // My Places comes first, so that it stands at the top.
+    const places = files.openPlaces().catch(failed(strings.placesFailed));
+    const closing = getCurrentWindow().onCloseRequested(async (event) => {
+      event.preventDefault();
+      const quit = async () => {
+        await files.flush().catch(failed(strings.saveFailed));
+        await getCurrentWindow().destroy();
+      };
+      if (files.unsaved().length) setQuestion({ text: strings.discardAll, confirm: strings.discard, yes: () => void quit() });
+      else await quit();
+    });
+
     const openWaiting = async () => {
+      await places;
       const paths = await invoke<string[]>('take_opened');
       if (!paths.length) return;
       setOpening(true);
       for (const path of paths) {
-        const before = files.roots.length;
         try {
-          await files.open(path);
-          const added = files.roots[before];
-          if (added && path === paths[paths.length - 1]) goTo(added);
+          const root = await files.open(path);
+          if (path === paths[paths.length - 1]) goTo(root);
         } catch (error) {
           addError(`${strings.openFailed} ${path}: ${error instanceof Error ? error.message : String(error)}`);
         }
@@ -83,6 +247,8 @@ export function App() {
 
     return () => {
       stopped();
+      tool.destroy();
+      void closing.then((stop) => stop());
       void listening.then((stop) => stop());
       files.destroy();
     };
@@ -172,7 +338,12 @@ export function App() {
           library,
           selected,
           onOpen: () => void invoke('pick_files'),
-          onSelect: (feature) => setSelected(feature.id),
+          onSelect: (feature) => {
+            setSelected(feature.id);
+            setEditing(undefined);
+          },
+          onAction: act,
+          onMove: (id, to, where) => void library?.move(id, to, where),
           onGo: (feature) => {
             setSelected(feature.id);
             goTo(feature);
@@ -180,7 +351,36 @@ export function App() {
         }}
       />
       <nav>
-        {TOOLS.map((tool) => (
+        {(
+          [
+            [strings.placemark, () => newShape('point')],
+            [strings.path, () => newShape('line')],
+            [strings.polygon, () => newShape('polygon')],
+            [strings.overlay, () => imageInput.current!.click()],
+          ] as const
+        ).map(([label, start]) => (
+          <button key={label} disabled={!library} onClick={start}>
+            {label}
+          </button>
+        ))}
+        <input
+          ref={imageInput}
+          type="file"
+          accept="image/png,image/jpeg,image/gif,image/webp"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (file) void newOverlay(file).catch(failed(strings.imageFailed));
+          }}
+        />
+        <button disabled={!library?.canUndo} onClick={() => void library?.undo()}>
+          {strings.undo}
+        </button>
+        <button disabled={!library?.canRedo} onClick={() => void library?.redo()}>
+          {strings.redo}
+        </button>
+        {LATER.map((tool) => (
           <button key={tool} disabled title={strings.laterPhase}>
             {tool}
           </button>
@@ -191,6 +391,13 @@ export function App() {
         {library?.screens().map((s) => <img key={s.id} className="screen-overlay" alt="" src={s.url} style={screenOverlayStyle(s.screen)} />)}
         <div className="notices">
           {opening && <div>{strings.opening}</div>}
+          {hint && (
+            <div>
+              {hint}
+              <button onClick={() => keep.current()}>{strings.done}</button>
+              <button onClick={stopDrawing}>{strings.cancel}</button>
+            </div>
+          )}
           {library?.pendingHosts.map((host) => (
             <div key={host}>
               {strings.wantsHost} <strong>{host}</strong>.
@@ -208,7 +415,22 @@ export function App() {
             </div>
           ))}
         </div>
-        {library && selected && <Balloon library={library} id={selected} version={version} onClose={() => setSelected(undefined)} />}
+        {library && editing && library.find(editing) ? (
+          <Properties
+            key={editing}
+            feature={library.find(editing)!.feature}
+            style={resolveStyle(library.find(editing)!.doc, library.find(editing)!.feature)}
+            onIcon={async (file) => library.addFile(editing, file.name, new Uint8Array(await file.arrayBuffer()))}
+            onApply={(changes, geometry) => {
+              setEditing(undefined);
+              if (Object.keys(changes).length || geometry) void library.change(editing, changes, geometry);
+            }}
+            onEditShape={library.find(editing)!.feature.ground || isEditable(library.find(editing)!.feature.geometry) ? () => editShape(library.find(editing)!.feature) : undefined}
+            onClose={() => setEditing(undefined)}
+          />
+        ) : (
+          library && selected && !hint && <Balloon library={library} id={selected} version={version} onClose={() => setSelected(undefined)} />
+        )}
       </main>
       <footer>
         <span className="coords">{status.lat !== undefined && formatLatLon(status.lat, status.lon!)}</span>
@@ -216,6 +438,7 @@ export function App() {
         <span>{`${strings.eyeAltitude} ${metres(status.eyeAltitude)}`}</span>
         <div ref={credits} className="credits" />
       </footer>
+      {question && <Ask question={question} onClose={() => setQuestion(undefined)} />}
       {dialog && (
         <SettingsDialog settings={settings} change={change} onKeys={keysChanged} onClose={() => setDialog(false)}>
           <button disabled={!ready} onClick={() => void start(0)}>
