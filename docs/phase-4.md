@@ -35,7 +35,9 @@ To check: a small white patch shows on the water near Flevoland at 73 km altitud
 
 Close by (1.3 km, Veluwemeer shore at Harderwijk) the photos and terrain look normal from above; a pit in the water would be hard to see from that angle.
 
-Not tested: nautical and imperial units (the list could not be opened by automation), light mode (the Mac is in dark mode), the profile from a saved path's properties.
+Not tested: nautical and imperial units (the list could not be opened by automation), 
+
+Checked by the owner: light mode works, and so does the profile from a saved path's properties. That path, 3.19 km across the Veluwemeer shore at Harderwijk, reads about 0 m on the water, so the -43 m is not everywhere.
 
 ## Limits
 
