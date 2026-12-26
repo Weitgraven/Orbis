@@ -20,8 +20,9 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
-- [ ] `git pull --rebase`, build, then: menu Settings… and Cmd+, open the settings; change units there, in the ruler and in a path's properties (all follow, also the status bar); profile over the IJsselmeer must read about 0 m, not -43 m. If the white patch near Flevoland shows again, note its coordinates. Zooming out must stop at 30,000 km (pinch and scroll).
-- [ ] Owner, by hand: units list and a tilted close look at the terrain (light mode works) (see the macOS results in `phase-4.md`).
+- [ ] Owner, by hand: Cmd+, opens Settings; choose other units (ruler, path, profile, status bar follow); zooming out stops at 30,000 km (pinch and scroll).
+- [x] `git pull --rebase`, build, then: menu Settings… and Cmd+, open the settings; change units there, in the ruler and in a path's properties (all follow, also the status bar); profile over the IJsselmeer must read about 0 m, not -43 m. If the white patch near Flevoland shows again, note its coordinates. Zooming out must stop at 30,000 km (pinch and scroll).
+- [ ] Owner, by hand: a tilted close look at the terrain (light mode works) (see the macOS results in `phase-4.md`).
 - [x] Phase 4 (see `phase-4.md`): `git pull --rebase`, `npm ci`, build; try the four ruler tools, the elevation profile (also light mode), and check the terrain in the Netherlands from 60 km and from close by.
 - [x] Owner: press the Cmd+Q key with unsaved work, and try Cmd+C / Cmd+V in a text field.
 - [x] `git pull --rebase`, `npm run tauri build`, then: change an opened file, press Cmd+Q and also use menu Quit Orbis (both must ask; Cancel keeps the app open); quit with nothing unsaved (must quit at once). Check that Cmd+C and Cmd+V still work in text fields.
@@ -72,3 +73,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-26, Mac: phase 4 tested in part. The profile reads -43 m over the IJsselmeer; fix on the PC chat.
 - 2026-12-26, PC: fixed -43 m over water, central units setting, Settings in the Mac menu. Next: Mac test, then the owner's go-ahead for phase 5.
 - 2026-12-26, PC: zooming out now stops at 30,000 km. Next: Mac test.
+- 2026-12-26, Mac: Settings menu, path length and the water profile work. Cmd+, key, unit switching and the zoom limit are left for the owner.
