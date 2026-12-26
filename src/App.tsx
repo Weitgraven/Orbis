@@ -58,6 +58,9 @@ export function App() {
   const [profile, setProfile] = useState<LonLat[]>();
   const draw = useRef<Draw>(null);
   const [slider, setSlider] = useState(false);
+  const [loading, setLoading] = useState(false);
+  /** A just made item: cancelling its properties takes it away again. */
+  const fresh = useRef<string>(undefined);
   const [time, setTime] = useState<string>();
   const [spot, setSpot] = useState<Spot>();
   const [imageryLabel, setImageryLabel] = useState('');
@@ -113,8 +116,18 @@ export function App() {
   async function add(create: (doc: KmlDocument) => Element, into = target()) {
     const id = await library!.insert(into, create);
     if (!id) return;
+    fresh.current = id;
     setSelected(id);
     setEditing(id);
+  }
+
+  function cancelEditing() {
+    const made = editing && editing === fresh.current ? editing : undefined;
+    fresh.current = undefined;
+    setEditing(undefined);
+    if (!made) return;
+    setSelected(undefined);
+    void library?.remove(made);
   }
 
   function newShape(type: 'point' | 'line' | 'polygon') {
@@ -184,7 +197,10 @@ export function App() {
     if (action === 'folder') show(library.addFolder(id, strings.newFolder));
     else if (action === 'save') save(library.save(id));
     else if (action === 'saveAs') save(library.saveAs(id));
-    else if (action === 'properties') setEditing(id);
+    else if (action === 'properties') {
+      fresh.current = undefined;
+      setEditing(id);
+    }
     else if (action === 'copy') void library.copy(id);
     else if (action === 'paste') show(library.paste(id));
     else if (action === 'delete') {
@@ -230,6 +246,24 @@ export function App() {
     return ready.viewer.camera.moveEnd.addEventListener(update);
   }, [slider, ready]);
 
+  // Says so when map tiles take more than a moment.
+  useEffect(() => {
+    if (!ready || ready.viewer.isDestroyed()) return;
+    let timer: number | undefined;
+    const stop = ready.viewer.scene.globe.tileLoadProgressEvent.addEventListener((waiting: number) => {
+      if (waiting) timer ??= window.setTimeout(() => setLoading(true), 500);
+      else {
+        window.clearTimeout(timer);
+        timer = undefined;
+        setLoading(false);
+      }
+    });
+    return () => {
+      window.clearTimeout(timer);
+      stop();
+    };
+  }, [ready]);
+
   // Keyboard shortcuts read the latest state through this.
   const onKey = useRef<(event: KeyboardEvent) => void>(() => {});
   onKey.current = (event) => {
@@ -242,7 +276,7 @@ export function App() {
       else if (key === 'backspace' && !typing) draw.current.removeLast();
       else return;
     } else if (typing) return;
-    else if (key === 'escape') setEditing(undefined);
+    else if (key === 'escape') cancelEditing();
     else if (command && key === 'z') void (event.shiftKey ? library?.redo() : library?.undo());
     else if (command && key === 'y') void library?.redo();
     else if (command && key === 's') act('save', selected ?? library?.roots[0]?.id);
@@ -484,6 +518,7 @@ export function App() {
         {slider && (
           <TimeSlider
             spot={spot}
+            busy={loading}
             hasEsriKey={hasEsriKey}
             time={time}
             onTime={chooseTime}
@@ -526,6 +561,7 @@ export function App() {
             style={resolveStyle(library.find(editing)!.doc, library.find(editing)!.feature)}
             onIcon={async (file) => library.addFile(editing, file.name, new Uint8Array(await file.arrayBuffer()))}
             onApply={(changes, geometry) => {
+              fresh.current = undefined;
               setEditing(undefined);
               if (Object.keys(changes).length || geometry) void library.change(editing, changes, geometry);
             }}
@@ -535,7 +571,7 @@ export function App() {
               if (shape?.type !== 'line') return undefined;
               return () => setProfile(shape.positions.map(([lon, lat]) => [lon, lat]));
             })()}
-            onClose={() => setEditing(undefined)}
+            onClose={cancelEditing}
           />
         ) : (
           library && selected && !hint && <Balloon library={library} id={selected} version={version} onClose={() => setSelected(undefined)} />
@@ -546,6 +582,7 @@ export function App() {
         <span>{status.elevation !== undefined && `${strings.elevation} ${formatHeight(status.elevation, units)}`}</span>
         <span>{`${strings.eyeAltitude} ${formatAltitude(status.eyeAltitude, units)}`}</span>
         {imageryLabel && <span>{imageryLabel}</span>}
+        {loading && <span aria-live="polite">{strings.loadingMap}</span>}
         <div ref={credits} className="credits" />
       </footer>
       {question && <Ask question={question} onClose={() => setQuestion(undefined)} />}

@@ -144,6 +144,7 @@ export const strings = {
   measuredCircle: 'Measured circle',
   timeSlider: 'Time slider',
   imageryNow: 'Current imagery',
+  loadingMap: 'Loading map…',
   imageryDate: 'Imagery date',
   aerialPhotos: 'Aerial photos of',
   released: 'Released',

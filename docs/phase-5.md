@@ -35,3 +35,11 @@ Seen along the way:
 - The white patch on the water is still there when seen from about 95 km, at 52.5788, 5.4307. At 1.3 km it is gone; there the water shows hard rectangular edges between two shades.
 - A new placemark stays in the list after Cancel in its properties window (it had to be removed with Delete). Check whether that is intended.
 
+## Fixed after the macOS test (2026-12-26, checked on Windows)
+
+- White patch at 52.5788, 5.4307: PDOK's zoomed-out tiles hold blank squares that are not pure white (red 239-247, green and blue 255). They are now removed up to zoom level 13.
+- "Loading map…" shows in the status bar and the time slider when tiles take more than half a second.
+- Cancel or Escape in the properties of a just made item removes it. Undo brings it back.
+
+Not changed: the rectangular edges between two shades of water seen close up. From the tests here they are where PDOK's photos end and the world imagery begins (seen from the layer's outline, not measured at 1.3 km).
+

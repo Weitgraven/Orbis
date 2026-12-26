@@ -75,6 +75,8 @@ export function Properties(props: {
   return (
     <form
       className="balloon properties"
+      // The cursor starts in the name field, where the window's own shortcuts stay out of the way.
+      onKeyDown={(event) => event.key === 'Escape' && props.onClose()}
       onSubmit={(event) => {
         event.preventDefault();
         props.onApply(changed.current, shapeChanged ? shape : undefined);

@@ -37,7 +37,7 @@ describe('clearNoData', () => {
 
   it('clears an enclosed white area when the whole tile is zoomed out', () => {
     const data = tile([20, 20, 24]);
-    expect(clearNoData(data, SIZE, true)).toBe(true);
+    expect(clearNoData(data, SIZE, 13)).toBe(true);
     expect(alpha(data, 30, 30)).toBe(0);
   });
 
@@ -77,12 +77,41 @@ describe('clearNoData', () => {
 
   it('zoomed out, clears the small tip of a lake that lies mostly in the next tile', () => {
     const data = tile([10, 0, 5]);
-    expect(clearNoData(data, SIZE, true)).toBe(true);
+    expect(clearNoData(data, SIZE, 13)).toBe(true);
     expect(alpha(data, 12, 2)).toBe(0);
   });
 
   it('zoomed out, keeps a small white speck inside the tile', () => {
     const data = tile([20, 20, 5]);
-    expect(clearNoData(data, SIZE, true)).toBe(false);
+    expect(clearNoData(data, SIZE, 13)).toBe(false);
+  });
+
+  // PDOK leaves lone blank squares on the water. Far out one is a few pixels, far bigger than any roof.
+  it('far out, clears a lone blank square that is only a few pixels', () => {
+    const data = tile([20, 20, 7]);
+    expect(clearNoData(data, SIZE, 10)).toBe(true);
+    expect(alpha(data, 23, 23)).toBe(0);
+  });
+
+  it('far out, keeps a single bright speck', () => {
+    const data = tile([20, 20, 3]);
+    expect(clearNoData(data, SIZE, 10)).toBe(false);
+  });
+
+  // Seen on the IJsselmeer at level 9: blank squares of 239-247, 255, 255.
+  const blueWhite = () => {
+    const data = tile([20, 20, 8]);
+    for (let i = 0; i < data.length; i += 4) if (data[i] === 255) data[i] = 240;
+    return data;
+  };
+
+  it('zoomed out, clears a blank square that came out blue-white', () => {
+    const data = blueWhite();
+    expect(clearNoData(data, SIZE, 9)).toBe(true);
+    expect(alpha(data, 23, 23)).toBe(0);
+  });
+
+  it('close up, keeps a blue-white area', () => {
+    expect(clearNoData(blueWhite(), SIZE, 17)).toBe(false);
   });
 });

@@ -14,6 +14,8 @@ const KML_STEPS = 1000;
  */
 export function TimeSlider(props: {
   spot?: Spot;
+  /** Tiles are still coming in. */
+  busy: boolean;
   hasEsriKey: boolean;
   time?: string;
   onTime: (time?: string) => void;
@@ -91,7 +93,7 @@ export function TimeSlider(props: {
         <p>{strings.historyNeedsKey}</p>
       ) : (
         <>
-          <p aria-live="polite">{loading ? strings.lookingForDates : label}</p>
+          <p aria-live="polite">{loading ? strings.lookingForDates : props.busy ? `${label} · ${strings.loadingMap}` : label}</p>
           <div className="scrub">
             <button aria-label={strings.earlier} disabled={index <= 0} onClick={() => go(index - 1)}>
               ‹

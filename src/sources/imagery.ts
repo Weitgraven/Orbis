@@ -100,7 +100,7 @@ function removeNoData<T extends CanvasImageSource>(image: T, level: number): T |
   readerContext.clearRect(0, 0, 256, 256);
   readerContext.drawImage(image, 0, 0, 256, 256);
   const pixels = readerContext.getImageData(0, 0, 256, 256);
-  if (!clearNoData(pixels.data, 256, level <= 13)) return image;
+  if (!clearNoData(pixels.data, 256, level)) return image;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 256;
   canvas.getContext('2d')!.putImageData(pixels, 0, 0);
