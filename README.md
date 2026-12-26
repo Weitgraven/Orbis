@@ -60,7 +60,29 @@ To make an installer, leave out `--no-bundle`.
 
 ### Releases
 
-The **Release** workflow (`.github/workflows/release.yml`) builds the macOS and Windows installers. Start it from the Actions tab to try a build; push a tag such as `v0.1.0` to also get a draft release, which you publish by hand. Set the same version in `package.json` and `src-tauri/Cargo.toml` first.
+Releases are built on your own machines and uploaded by hand. Set the same version in `package.json` and `src-tauri/Cargo.toml`, then build on each system.
+
+Windows:
+
+```bash
+npm run tauri build -- --bundles nsis
+```
+
+The installer is in `src-tauri/target/release/bundle/nsis/`.
+
+macOS (one file for Apple silicon and Intel):
+
+```bash
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
+```
+
+```bash
+npm run tauri build -- --target universal-apple-darwin --bundles dmg
+```
+
+The `.dmg` is in `src-tauri/target/universal-apple-darwin/release/bundle/dmg/`.
+
+On GitHub, under **Releases → Draft a new release**, choose the tag `v<version>`, attach both files and publish when ready.
 
 ## Development
 
