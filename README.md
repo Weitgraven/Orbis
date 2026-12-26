@@ -22,7 +22,7 @@ An open-source desktop 3D globe for macOS and Windows, built around opening, org
 
 ## Install
 
-Installers are on the repository's Releases page once a release is published:
+Download from the [latest release](https://github.com/Weitgraven/Orbis/releases/latest):
 
 - **macOS** (Apple silicon and Intel): `Orbis_<version>_universal.dmg`
 - **Windows** (64-bit): `Orbis_<version>_x64-setup.exe`
