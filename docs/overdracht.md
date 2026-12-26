@@ -20,11 +20,12 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
-- [ ] Phase 6 (see `phase-6.md` and "Releases" in the README): `git pull --rebase`, `npm ci`, build the universal `.dmg`. Install from it, check that it starts, that double-clicking a KML opens it, and whether a stored key and My Places survive. Tell the owner where the `.dmg` is, for the release.
+- [x] Phase 6 (see `phase-6.md` and "Releases" in the README): `git pull --rebase`, `npm ci`, build the universal `.dmg`. Install from it, check that it starts, that double-clicking a KML opens it, and whether a stored key and My Places survive. Tell the owner where the `.dmg` is, for the release.
 - [x] Check the fixes at the end of `phase-5.md`: `git pull --rebase`, build; no white patch at 52.5788, 5.4307 from about 95 km; "Loading map…" while another year comes in; Cancel and Escape remove a new placemark but not an existing one.
 - [x] Phase 5 (see `phase-5.md`): `git pull --rebase`, build; time slider in the Netherlands (old and new years), outside without a key (message), with the owner's Esri key if stored, and a KML with TimeStamps. The CSP changed, so check that no imagery is blocked in the built app.
 - [x] Owner, by hand: Cmd+, opens Settings; choose other units (ruler, path, profile, status bar follow); zooming out stops at 30,000 km (pinch and scroll).
 - [x] `git pull --rebase`, build, then: menu Settings… and Cmd+, open the settings; change units there, in the ruler and in a path's properties (all follow, also the status bar); profile over the IJsselmeer must read about 0 m, not -43 m. If the white patch near Flevoland shows again, note its coordinates. Zooming out must stop at 30,000 km (pinch and scroll).
+- [ ] Owner, by hand (phase 6): double-click a KML in Finder after choosing Orbis as the default; check that a saved key survives installing a newer version.
 - [ ] Owner, by hand: a tilted close look at the terrain (light mode works) (see the macOS results in `phase-4.md`).
 - [x] Phase 4 (see `phase-4.md`): `git pull --rebase`, `npm ci`, build; try the four ruler tools, the elevation profile (also light mode), and check the terrain in the Netherlands from 60 km and from close by.
 - [x] Owner: press the Cmd+Q key with unsaved work, and try Cmd+C / Cmd+V in a text field.
@@ -85,3 +86,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-26, Mac: the three phase 5 fixes work on macOS. Next: the owner's go-ahead for phase 6.
 - 2026-12-26, PC: phase 6 built (CI, release workflow, 0.1.0, README). The workflows have not been seen running. Next: run them, Mac check.
 - 2026-12-26, PC: release workflow removed; releases are built locally and uploaded by hand. Next: Mac build and check.
+- 2026-12-26, Mac: the universal .dmg builds, installs and runs. Next: the owner uploads it with the Windows installer to a GitHub release.

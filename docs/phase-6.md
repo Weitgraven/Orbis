@@ -20,3 +20,14 @@ The Windows installer builds (about 9.5 MB); the built program opens a KML file 
 ## Before publishing a release or making the repository public
 
 - Esri: whether their terms allow showing Wayback tiles this way has not been verified. Orbis only offers it with the user's own Esri key.
+
+## macOS results (2026-12-26, commit 0696fea)
+
+193 tests and lint pass. `Orbis_0.1.0_universal.dmg` (22 MB) builds with `--target universal-apple-darwin --bundles dmg`. Driven by the Mac chat.
+
+- The app from the `.dmg`, copied to Applications, holds both `x86_64` and `arm64`, passes `codesign --verify` (ad-hoc), and ships `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt`.
+- The installed app starts, opens a KML handed to it, and still shows My Places.
+- Orbis is registered for `.kml` and `.kmz`, but where Google Earth Pro is installed that stays the default, so a plain double-click opens Earth. Choose Orbis with Finder, Get Info, Open with, Change All.
+
+Not tested: an actual double-click in Finder; the Gatekeeper **Open Anyway** step (a locally built `.dmg` is not quarantined); the Intel half on an Intel Mac; whether a stored key survives (no key is stored on this Mac). With an ad-hoc signature macOS may ask for keychain access again after an update.
+
