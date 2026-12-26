@@ -45,6 +45,11 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - [x] Add a macOS results section to `phase-0.md` next to the Windows one, including what the owner noticed (stutter, fan, memory).
 
 **PC chat**
+- [ ] Units and Settings (asked by the owner on 2026-12-26):
+  - One central units choice in Settings: System default, Metric, Imperial, Nautical. It applies everywhere: ruler, elevation profile, status bar and paths.
+  - Units can also be changed right at a path: its properties window shows the length with a units list (and the elevation profile follows). Suggested: this changes the same single preference, as does the list in the ruler.
+  - Google Earth Pro for comparison (checked on the Mac): Preferences, tab 3D View, "Units of Measurement": System default / Feet, Miles / Meters, Kilometers.
+  - macOS: add Settings to the app menu with Cmd+, opening the same window as the Settings button. The button stays where it is, same as on Windows.
 - [ ] Elevation profile reads -43 m over open water (see the macOS results in `phase-4.md`).
 - [x] Cmd+Q on macOS asks about unsaved changes; the two "To check" points handled (see the end of `phase-3.md`).
 - [x] Phase 3: fixed the map shifting after dragging a point and tested the editing actions.
