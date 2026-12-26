@@ -51,5 +51,5 @@ Not tested: saving through the Save as dialog, path, polygon and image overlay, 
 - Menu Quit Orbis with nothing unsaved quits at once.
 - After "Not now", an edit does not bring the `example.com` question back.
 
-Not tested: the Cmd+Q key itself (same menu item, but the key press was not sent), and Cmd+C / Cmd+V in text fields (automation may not touch the clipboard). The Edit menu is still there.
+Checked by the owner: the Cmd+Q key asks, and Cmd+C / Cmd+V work in text fields.
 

@@ -20,7 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
-- [ ] Owner: press the Cmd+Q key with unsaved work, and try Cmd+C / Cmd+V in a text field.
+- [x] Owner: press the Cmd+Q key with unsaved work, and try Cmd+C / Cmd+V in a text field.
 - [x] `git pull --rebase`, `npm run tauri build`, then: change an opened file, press Cmd+Q and also use menu Quit Orbis (both must ask; Cancel keeps the app open); quit with nothing unsaved (must quit at once). Check that Cmd+C and Cmd+V still work in text fields.
 - [ ] Owner, by hand on the Mac: Open…, drop a file, double-click in Finder, real files, drag points with the trackpad, drag rows, Save as (see the macOS results).
 - [ ] Phase 3 (see `phase-3.md`): draw, drag points with the trackpad (the map must stay still), move rows by dragging, Save as, Cmd+Q with unsaved work, My Places after restart.
@@ -54,4 +54,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-26, PC: phase 3 finished and tested on Windows. Next: Mac test and the owner's go-ahead for phase 4.
 - 2026-12-26, Mac: tested phase 2 and 3 in part. Cmd+Q loses unsaved changes; fix on the PC chat.
 - 2026-12-26, PC: fixed the Cmd+Q data loss (compiles, not run on macOS) and the repeated host question. Next: Mac test.
-- 2026-12-26, Mac: the Quit menu item asks about unsaved work. Left for the owner: Cmd+Q key and Cmd+C/V.
+- 2026-12-26, Mac: the Quit menu item asks about unsaved work. The owner confirmed the Cmd+Q key and Cmd+C/V work.
