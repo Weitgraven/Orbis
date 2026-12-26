@@ -27,6 +27,19 @@ Not shown, and named in the list when a file has them: Model, PhotoOverlay, Tour
 
 The shapes above from a test KMZ, the balloon (scripts did not run), the host question and a failing download, hiding items and mixed folder boxes, clicking a pin, a second file while the app runs, Region on zooming in. Interval refresh is covered by a unit test.
 
+## macOS results (MacBook Pro M3 Pro, 2026-12-26)
+
+Built from commit 2b98775 with `npm run tauri build`; 150 tests and lint pass. Driven by the Mac chat with synthetic clicks, using a KMZ made from `tests/fixtures/all.kml` (without its image files).
+
+Works: opening a KMZ with Orbis from the system (`open -a Orbis.app test.kmz`, also while Orbis is running), the tree and mixed folder boxes, shapes on the globe, the list of what is not shown, the host question, the balloon when an item is clicked in the list.
+
+To check:
+
+- After choosing "Not now", the question for `example.com` comes back after an edit.
+- One click on the red pin on the globe showed no balloon; not repeated.
+
+Not tested: the Open… dialog, dropping a file, double-click in Finder (which app owns `.kml`/`.kmz` was not checked), real files of the owner's.
+
 ## Not verified
 
 - The **Open…** dialog, dropping a file, and file association by double-click: these need a real mouse or an installed build.

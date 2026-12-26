@@ -20,10 +20,11 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
+- [ ] Owner, by hand on the Mac: Open…, drop a file, double-click in Finder, real files, drag points with the trackpad, drag rows, Save as (see the macOS results).
 - [ ] Phase 3 (see `phase-3.md`): draw, drag points with the trackpad (the map must stay still), move rows by dragging, Save as, Cmd+Q with unsaved work, My Places after restart.
 - [ ] Phase 2: `git pull --rebase`, `npm ci`, `npm run tauri build` (the `.app`, so file association works). Open KML/KMZ with Open…, by dropping and by double-click in Finder; try a few real files of the owner's. Note what fails in `phase-2.md`.
-- [ ] Check at 600 km and closer that no white areas remain over the Wadden Sea and IJsselmeer.
-- [ ] `git pull --rebase`, rebuild, and check that `46.5763, 7.9904` now shows the landscape.
+- [x] Check at 600 km and closer that no white areas remain over the Wadden Sea and IJsselmeer.
+- [x] `git pull --rebase`, rebuild, and check that `46.5763, 7.9904` now shows the landscape.
 - [x] Phase 1: `git pull --rebase`, `npm ci`, `npm run tauri build -- --no-bundle`.
 - [x] Run `ORBIS_BENCH=10 ORBIS_SHARPNESS=1 ./src-tauri/target/release/orbis`, then the same with `ORBIS_SHARPNESS=2` (and 1.5 if 2 fails the pass marks). Commit the reports to `docs/benchmarks/` and add frame times and border stalls to `phase-1.md`.
 - [x] Try what `phase-1.md` lists with the trackpad and mouse, and save and remove a dummy key in Settings (macOS keychain). Note what fails.
@@ -32,6 +33,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - [x] Add a macOS results section to `phase-0.md` next to the Windows one, including what the owner noticed (stutter, fan, memory).
 
 **PC chat**
+- [ ] Cmd+Q on macOS must ask about unsaved changes (see `phase-3.md`, macOS results; also the two "To check" points).
 - [x] Phase 3: fixed the map shifting after dragging a point and tested the editing actions.
 - [x] Fix the blank view after searching coordinates in high mountains (see the macOS results in `phase-1.md`).
 - [x] After the Mac results are pushed: recommend Tauri or Electron.
@@ -48,3 +50,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-26, PC: phase 2 built and tested on Windows. Next: Mac test.
 - 2026-12-26, PC: phase 3 built, partly tested, stopped for the night. Mac: nothing to do for phase 3 yet.
 - 2026-12-26, PC: phase 3 finished and tested on Windows. Next: Mac test and the owner's go-ahead for phase 4.
+- 2026-12-26, Mac: tested phase 2 and 3 in part. Cmd+Q loses unsaved changes; fix on the PC chat.

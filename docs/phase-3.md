@@ -17,6 +17,20 @@
 - Files made by Google Earth itself.
 - Anything on macOS.
 
+## macOS results (MacBook Pro M3 Pro, 2026-12-26)
+
+Built from commit 2b98775 with `npm run tauri build`; 150 tests and lint pass. Driven by the Mac chat with synthetic clicks, using a KMZ made from `tests/fixtures/all.kml` (without its image files).
+
+**Bug: Cmd+Q (menu Quit Orbis) quits without asking and the unsaved changes are lost.** The window's close button does ask.
+
+Works: adding a placemark to an opened file and to My Places, My Places still there after quitting straight away, delete, the unsaved-changes question on the close button (cancel and discard), the Save as dialog opens.
+
+To check: Save as suggests the selected item's name ("New placemark"), not the file's name, although the whole file is saved.
+
+Also checked: no white areas at 600 km or 233 km, and `46.5763, 7.9904` shows the mountains.
+
+Not tested: saving through the Save as dialog, path, polygon and image overlay, dragging points with the trackpad, moving rows by dragging.
+
 ## Limits
 
 - Tracks and MultiGeometry can be renamed and styled, but their points cannot be moved.
