@@ -60,5 +60,5 @@ Checked by the owner: light mode works, and so does the profile from a saved pat
 - A path's properties show its length (3.19 km) and a Units list.
 - The profile on a 155 km line from the IJsselmeer southwards reads about 0 m on the water (lowest -5 m); -43 m is gone.
 
-Not tested (automation could not operate these): the Cmd+, key, choosing another unit (and whether ruler, profile and status bar follow), zooming out to the 30,000 km limit.
+Checked by the owner: the Cmd+, key, choosing other units, and the 30,000 km zoom limit all work. Not tested: Esri imagery with a real key.
 
