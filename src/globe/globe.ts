@@ -66,6 +66,8 @@ export class Globe {
     this.viewer.scene.globe.depthTestAgainstTerrain = true;
 
     const controller = this.viewer.scene.screenSpaceCameraController;
+    // Far enough to hold the whole earth with room around it; without a limit it shrinks to nothing.
+    controller.maximumZoomDistance = 30_000_000;
     controller.zoomEventTypes = [CameraEventType.RIGHT_DRAG, CameraEventType.WHEEL, CameraEventType.PINCH];
     controller.tiltEventTypes = [
       CameraEventType.MIDDLE_DRAG,
