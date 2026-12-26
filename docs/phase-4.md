@@ -23,6 +23,18 @@ Line, path, polygon, circle, imperial units, saving a circle, profile of a measu
 
 Nautical units in the app (unit tests only), light mode, 10,000 placemarks again after the terrain change, anything on macOS.
 
+## macOS results (MacBook Pro M3 Pro, 2026-12-26)
+
+Built from commit bae380b; 172 tests and lint pass. Driven by the Mac chat with synthetic clicks.
+
+Works: line, path (ended with Enter), polygon and circle with their numbers; the elevation profile of a measured line; saving a circle to My Places; flying to the Veluwe (73 km) with photos and terrain.
+
+**Bug: the elevation profile reads -43 m over open water.** On a 155 km north-south line starting in the IJsselmeer and on a 70 km line from the lake to the Veluwe, the whole stretch over the water is flat at -43 m and jumps at the shore. That is height 0 above the ellipsoid, so PDOK's zeros probably still get through where there is no land data. Whether the drawn terrain has the same pit was not checked.
+
+To check: a small white patch shows on the water near Flevoland at 73 km altitude.
+
+Not tested: nautical and imperial units (the list could not be opened by automation), light mode (the Mac is in dark mode), terrain from close by, the profile from a saved path's properties.
+
 ## Limits
 
 - The status bar stays metric.

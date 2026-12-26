@@ -20,7 +20,8 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
-- [ ] Phase 4 (see `phase-4.md`): `git pull --rebase`, `npm ci`, build; try the four ruler tools, the elevation profile (also light mode), and check the terrain in the Netherlands from 60 km and from close by.
+- [ ] Owner, by hand: units list, light mode and a close look at the terrain (see the macOS results in `phase-4.md`).
+- [x] Phase 4 (see `phase-4.md`): `git pull --rebase`, `npm ci`, build; try the four ruler tools, the elevation profile (also light mode), and check the terrain in the Netherlands from 60 km and from close by.
 - [x] Owner: press the Cmd+Q key with unsaved work, and try Cmd+C / Cmd+V in a text field.
 - [x] `git pull --rebase`, `npm run tauri build`, then: change an opened file, press Cmd+Q and also use menu Quit Orbis (both must ask; Cancel keeps the app open); quit with nothing unsaved (must quit at once). Check that Cmd+C and Cmd+V still work in text fields.
 - [ ] Owner, later, by hand at the Mac (not over remote). Start with `open src-tauri/target/release/bundle/macos/Orbis.app`:
@@ -44,6 +45,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - [x] Add a macOS results section to `phase-0.md` next to the Windows one, including what the owner noticed (stutter, fan, memory).
 
 **PC chat**
+- [ ] Elevation profile reads -43 m over open water (see the macOS results in `phase-4.md`).
 - [x] Cmd+Q on macOS asks about unsaved changes; the two "To check" points handled (see the end of `phase-3.md`).
 - [x] Phase 3: fixed the map shifting after dragging a point and tested the editing actions.
 - [x] Fix the blank view after searching coordinates in high mountains (see the macOS results in `phase-1.md`).
@@ -65,3 +67,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-26, PC: fixed the Cmd+Q data loss (compiles, not run on macOS) and the repeated host question. Next: Mac test.
 - 2026-12-26, Mac: the Quit menu item asks about unsaved work. The owner confirmed the Cmd+Q key and Cmd+C/V work.
 - 2026-12-26, PC: phase 4 built and tested on Windows; fixed flat terrain from PDOK's empty low levels. Next: Mac test and the owner's go-ahead for phase 5.
+- 2026-12-26, Mac: phase 4 tested in part. The profile reads -43 m over the IJsselmeer; fix on the PC chat.
