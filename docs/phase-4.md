@@ -33,7 +33,9 @@ Works: line, path (ended with Enter), polygon and circle with their numbers; the
 
 To check: a small white patch shows on the water near Flevoland at 73 km altitude.
 
-Not tested: nautical and imperial units (the list could not be opened by automation), light mode (the Mac is in dark mode), terrain from close by, the profile from a saved path's properties.
+Close by (1.3 km, Veluwemeer shore at Harderwijk) the photos and terrain look normal from above; a pit in the water would be hard to see from that angle.
+
+Not tested: nautical and imperial units (the list could not be opened by automation), light mode (the Mac is in dark mode), the profile from a saved path's properties.
 
 ## Limits
 
