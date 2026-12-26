@@ -1,7 +1,7 @@
 {
   "name": "orbis",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Open-source desktop 3D globe for macOS and Windows, focused on KML/KMZ. Built with Tauri and CesiumJS.",
   "license": "MIT",
   "type": "module",
@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "tauri": "tauri",
     "height-check": "node scripts/height-check.mjs",
-    "border-offsets": "node scripts/make-border-offsets.mjs"
+    "border-offsets": "node scripts/make-border-offsets.mjs",
+    "notices": "node scripts/notices.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",

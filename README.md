@@ -2,7 +2,11 @@
 
 An open-source desktop 3D globe for macOS and Windows, built around opening, organising, editing and saving KML/KMZ files.
 
-**Status: early development (phase 5).** KML/KMZ files can be opened, viewed, edited and saved. Tested on Windows only so far; keep a copy of files you care about.
+**Status: version 0.1.0, early.** KML/KMZ files can be opened, viewed, edited and saved. Tested on Windows and macOS; keep a copy of files you care about.
+
+![Utrecht with a KML file open: Dutch aerial photos, 3D buildings, a path and a polygon](docs/screenshots/utrecht.jpg)
+
+![The time slider showing the aerial photos of 2016](docs/screenshots/time-slider.jpg)
 
 ## What works now
 
@@ -16,17 +20,24 @@ An open-source desktop 3D globe for macOS and Windows, built around opening, org
 - Search for Dutch addresses, places worldwide and coordinates
 - Layers panel, status bar, light and dark mode, Earth Pro style navigation
 
-## Planned
+## Install
 
-| Phase | Content |
-|---|---|
-| 1 | Viewer: search, layers, status bar, navigation |
-| 2 | Opening and showing KML/KMZ |
-| 3 | Creating, editing and saving KML/KMZ |
-| 4 | Measuring distance and area |
-| 5 | Time slider for historical imagery |
-| 6 | Release builds |
-| 7 | Optional: offline use, tours, 3D cities |
+Installers are on the repository's Releases page once a release is published:
+
+- **macOS** (Apple silicon and Intel): `Orbis_<version>_universal.dmg`
+- **Windows** (64-bit): `Orbis_<version>_x64-setup.exe`
+
+The builds are not signed by a paid developer account, so both systems warn about them the first time.
+
+**macOS:** open the `.dmg` and drag Orbis to Applications. Open it once; macOS refuses. Then go to **System Settings → Privacy & Security**, scroll to **Security** and click **Open Anyway** (the button stays for about an hour; see [Apple's guide](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac)).
+
+**Windows:** run the setup file. When SmartScreen says "Windows protected your PC", choose **More info → Run anyway**.
+
+## First use
+
+- Open a KML or KMZ file with **Open…**, by dropping it on the window, or by double-clicking it.
+- Drag pans, scroll zooms, middle-drag or Shift-drag tilts and rotates, **N** turns north up, **R** resets the view.
+- No key is needed. Under **Settings** you can add your own [Esri](https://location.arcgis.com) key (sharper world imagery and older imagery) and [Cesium ion](https://ion.cesium.com) token (world terrain). They are stored in the system keychain.
 
 ## Build and run
 
@@ -45,7 +56,11 @@ npm run tauri build -- --no-bundle
 
 The program is then `src-tauri/target/release/orbis` (`orbis.exe` on Windows). For development, use `npm run tauri dev`.
 
-There are no prebuilt downloads yet.
+To make an installer, leave out `--no-bundle`.
+
+### Releases
+
+The **Release** workflow (`.github/workflows/release.yml`) builds the macOS and Windows installers. Start it from the Actions tab to try a build; push a tag such as `v0.1.0` to also get a draft release, which you publish by hand. Set the same version in `package.json` and `src-tauri/Cargo.toml` first.
 
 ## Development
 
@@ -57,10 +72,12 @@ npm test
 npm run lint
 ```
 
+After changing dependencies, run `npm run notices` to refresh `THIRD-PARTY-NOTICES.txt`.
+
 Built with [Tauri 2](https://tauri.app), TypeScript, React, Vite and [CesiumJS](https://cesium.com/platform/cesiumjs/).
 
 - [Data sources, terms and height references](docs/data-sources.md)
-- [Phase 0 measurements](docs/phase-0.md) [phase 1 status and known faults](docs/phase-1.md) and [phase 2](docs/phase-2.md)
+- Notes per phase: [0](docs/phase-0.md), [1](docs/phase-1.md), [2](docs/phase-2.md), [3](docs/phase-3.md), [4](docs/phase-4.md), [5](docs/phase-5.md), [6](docs/phase-6.md)
 
 ## Data and attribution
 
@@ -72,9 +89,12 @@ The app shows the required attribution on screen. The data is not covered by thi
 | Dutch terrain and buildings | Kadaster, 3D Basisvoorziening | CC BY 4.0 |
 | Dutch border (`src/geo/nl-boundary.json`) | PDOK bestuurlijke gebieden | CC BY 4.0 |
 | World imagery | [EOxCloudless](https://cloudless.eox.at) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016) | CC BY 4.0 |
+| Older world imagery | Esri World Imagery Wayback (only with your own Esri key) | Esri's terms; not verified for this use |
+| World imagery with a key | Esri World Imagery | Esri's terms |
+| World terrain with a token | Cesium World Terrain | Cesium ion's terms |
 | Search | PDOK Locatieserver; OpenStreetMap Nominatim | not verified; ODbL |
 | World terrain | Terrain Tiles by Mapzen on AWS | [per source](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
 
 ## License
 
-[MIT](LICENSE) for the source code.
+[MIT](LICENSE) for the source code. The software built into the app is listed with its licenses in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
