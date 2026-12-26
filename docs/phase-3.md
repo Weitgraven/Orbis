@@ -35,4 +35,10 @@ Not tested: saving through the Save as dialog, path, polygon and image overlay, 
 
 - Tracks and MultiGeometry can be renamed and styled, but their points cannot be moved.
 - Moving an item to another file takes two Undo steps.
-- On macOS, Cmd+Q may skip the unsaved-changes question (not tried).
+- On macOS, quitting from the Dock or by logging out still skips the unsaved-changes question.
+
+## Fixed after the macOS test (PC, not yet tried on a Mac)
+
+- Cmd+Q and the menu's Quit Orbis now close the window, which asks about unsaved changes.
+- A host turned down with "Not now" is not asked about again until another file is opened.
+- Save as suggesting the item's name is intended: with an item or folder selected it saves only that. To save the whole file elsewhere, select the file's top row.

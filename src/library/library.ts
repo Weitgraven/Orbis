@@ -85,6 +85,8 @@ export class Library {
   private clip?: edits.Clip;
   private autosave?: ReturnType<typeof setTimeout>;
   private readonly allowed = new Set<string>();
+  /** Hosts the user turned down. Redrawing must not ask again; opening a file does. */
+  private readonly refused = new Set<string>();
   private readonly urls = new Map<string, Promise<string | undefined>>();
   private readonly loading = new Set<Feature>();
   private readonly timers = new Map<Feature, ReturnType<typeof setTimeout>>();
@@ -136,6 +138,7 @@ export class Library {
     if (same) return same.doc.root;
     const file = readKmlFile(await this.io.readFile(path));
     const doc = parseKml(file.text);
+    this.refused.clear();
     await this.add(doc, { path, files: file.files, dir: '' }, { title: fileName(path), main: file.main });
     return doc.root;
   }
@@ -484,7 +487,7 @@ export class Library {
 
   private permitted(host: string) {
     if (this.allowed.has(host)) return true;
-    if (!this.pendingHosts.includes(host)) {
+    if (!this.refused.has(host) && !this.pendingHosts.includes(host)) {
       this.pendingHosts = [...this.pendingHosts, host];
       this.onChange();
     }
@@ -500,11 +503,13 @@ export class Library {
 
   async allowHost(host: string) {
     this.allowed.add(host);
+    this.refused.delete(host);
     this.pendingHosts = this.pendingHosts.filter((h) => h !== host);
     await this.rebuild();
   }
 
   refuseHost(host: string) {
+    this.refused.add(host);
     this.pendingHosts = this.pendingHosts.filter((h) => h !== host);
     this.onChange();
   }

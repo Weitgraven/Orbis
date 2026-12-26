@@ -8,7 +8,27 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
-use tauri::{DragDropEvent, Manager, WindowEvent};
+use tauri::{
+    menu::{Menu, MenuItem},
+    DragDropEvent, Manager, WindowEvent,
+};
+
+const QUIT: &str = "quit";
+
+/// The standard Quit item of macOS ends the app at once, without closing the window, so the
+/// unsaved-changes question never comes. This puts our own item in its place.
+fn mac_menu(app: &tauri::AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
+    let menu = Menu::default(app)?;
+    if let Some(first) = menu.items()?.first().and_then(|item| item.as_submenu()) {
+        // Quit is the last item of the app's own menu.
+        if let Some(last) = first.items()?.len().checked_sub(1) {
+            first.remove_at(last)?;
+        }
+        let label = format!("Quit {}", app.package_info().name);
+        first.append(&MenuItem::with_id(app, QUIT, label, true, Some("CmdOrCtrl+Q"))?)?;
+    }
+    Ok(menu)
+}
 
 #[derive(serde::Serialize)]
 struct Autorun {
@@ -55,7 +75,24 @@ fn open_link(url: String) -> Result<(), String> {
 }
 
 pub fn run() {
-    let app = tauri::Builder::default()
+    let mut builder = tauri::Builder::default();
+    if cfg!(target_os = "macos") {
+        builder = builder.menu(mac_menu).on_menu_event(|app, event| {
+            if event.id() != QUIT {
+                return;
+            }
+            // Closing the window runs the same question as its close button.
+            match app.get_webview_window("main") {
+                Some(window) => {
+                    let _ = window.unminimize();
+                    let _ = window.set_focus();
+                    let _ = window.close();
+                }
+                None => app.exit(0),
+            }
+        });
+    }
+    let app = builder
         // Must come first: a second start hands its files to the running app.
         .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
             files::open(app, args.iter().skip(1).map(|a| Path::new(&cwd).join(a)));

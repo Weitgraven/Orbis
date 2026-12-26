@@ -51,6 +51,18 @@ describe('Library', () => {
     expect(names(library.roots[0]!)).toContain('far');
   });
 
+  it('does not ask again for a host the user turned down, until a file is opened', async () => {
+    const files = { 'a.kml': kml(link('https://example.com/b.kml')), 'c.kml': kml(link('https://example.com/d.kml')) };
+    const { library, fetched } = setup(files);
+    await library.open('a.kml');
+    library.refuseHost('example.com');
+    await library.rebuild();
+    expect(library.pendingHosts).toEqual([]);
+    expect(fetched).toEqual([]);
+    await library.open('c.kml');
+    expect(library.pendingHosts).toEqual(['example.com']);
+  });
+
   it('follows links to files next to the KML and inside a KMZ', async () => {
     const kmz = zipSync({ 'doc.kml': strToU8(kml(link('in/b.kml'))), 'in/b.kml': strToU8(kml('<Placemark><name>inside</name></Placemark>')) });
     const { library } = setup({ 'z.kmz': kmz, 'a.kml': kml(link('b.kml')), 'b.kml': kml('<Placemark><name>next</name></Placemark>') });

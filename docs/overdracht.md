@@ -20,6 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
+- [ ] `git pull --rebase`, `npm run tauri build`, then: change an opened file, press Cmd+Q and also use menu Quit Orbis (both must ask; Cancel keeps the app open); quit with nothing unsaved (must quit at once). Check that Cmd+C and Cmd+V still work in text fields.
 - [ ] Owner, by hand on the Mac: Open…, drop a file, double-click in Finder, real files, drag points with the trackpad, drag rows, Save as (see the macOS results).
 - [ ] Phase 3 (see `phase-3.md`): draw, drag points with the trackpad (the map must stay still), move rows by dragging, Save as, Cmd+Q with unsaved work, My Places after restart.
 - [ ] Phase 2: `git pull --rebase`, `npm ci`, `npm run tauri build` (the `.app`, so file association works). Open KML/KMZ with Open…, by dropping and by double-click in Finder; try a few real files of the owner's. Note what fails in `phase-2.md`.
@@ -33,7 +34,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - [x] Add a macOS results section to `phase-0.md` next to the Windows one, including what the owner noticed (stutter, fan, memory).
 
 **PC chat**
-- [ ] Cmd+Q on macOS must ask about unsaved changes (see `phase-3.md`, macOS results; also the two "To check" points).
+- [x] Cmd+Q on macOS asks about unsaved changes; the two "To check" points handled (see the end of `phase-3.md`).
 - [x] Phase 3: fixed the map shifting after dragging a point and tested the editing actions.
 - [x] Fix the blank view after searching coordinates in high mountains (see the macOS results in `phase-1.md`).
 - [x] After the Mac results are pushed: recommend Tauri or Electron.
@@ -51,3 +52,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-26, PC: phase 3 built, partly tested, stopped for the night. Mac: nothing to do for phase 3 yet.
 - 2026-12-26, PC: phase 3 finished and tested on Windows. Next: Mac test and the owner's go-ahead for phase 4.
 - 2026-12-26, Mac: tested phase 2 and 3 in part. Cmd+Q loses unsaved changes; fix on the PC chat.
+- 2026-12-26, PC: fixed the Cmd+Q data loss (compiles, not run on macOS) and the repeated host question. Next: Mac test.
