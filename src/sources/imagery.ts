@@ -4,8 +4,9 @@ import { clearNoData } from '../geo/noData';
 import { strings } from '../strings';
 import type { ImagerySource, ReportError } from './types';
 
-const PDOK_URL =
-  'https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg';
+const pdokUrl = (layer: string) => `https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/${layer}/EPSG:3857/{z}/{x}/{y}.jpeg`;
+/** The newest photos; older years are picked with the time slider. */
+export const PDOK_CURRENT = 'Actueel_orthoHR';
 const EOX_URL =
   'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/GoogleMapsCompatible/{z}/{y}/{x}.jpg';
 
@@ -106,12 +107,13 @@ function removeNoData<T extends CanvasImageSource>(image: T, level: number): T |
   return canvas;
 }
 
-export const pdokImagery: ImagerySource = {
-  id: 'pdok-luchtfoto',
+export const pdokImagery = (layer: string): ImagerySource => ({
+  id: `pdok-luchtfoto-${layer}`,
   attribution: PDOK_CREDIT,
   create: (onError) => {
+    const address = pdokUrl(layer);
     const provider = new UrlTemplateImageryProvider({
-      url: PDOK_URL,
+      url: address,
       maximumLevel: 21,
       rectangle: Rectangle.fromDegrees(3.3, 50.7, 7.3, 53.6),
       credit: new Credit(PDOK_CREDIT, true),
@@ -128,7 +130,7 @@ export const pdokImagery: ImagerySource = {
         CesiumMath.toDegrees(r.north),
       );
       if (kind === 'outside') return Promise.resolve(blank);
-      const url = PDOK_URL.replace('{z}', `${level}`).replace('{x}', `${x}`).replace('{y}', `${y}`);
+      const url = address.replace('{z}', `${level}`).replace('{x}', `${x}`).replace('{y}', `${y}`);
       // Plain <img>, not ImageBitmap: Cesium pre-flips bitmaps, which would break the canvas clip.
       const image = new Resource({ url, request }).fetchImage() as Promise<HTMLImageElement> | undefined;
       return image?.then((img) => {
@@ -138,4 +140,25 @@ export const pdokImagery: ImagerySource = {
     };
     return watch(provider, 'PDOK', onError);
   },
-};
+});
+
+const WAYBACK_URL = 'https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile';
+
+/**
+ * One release of Esri's World Imagery Wayback. Only offered to someone with an Esri key; the tile
+ * service itself takes none, so none is sent.
+ */
+export const waybackImagery = (release: number): ImagerySource => ({
+  id: `esri-wayback-${release}`,
+  attribution: 'Powered by Esri',
+  create: (onError) =>
+    watch(
+      new UrlTemplateImageryProvider({
+        url: `${WAYBACK_URL}/${release}/{z}/{y}/{x}`,
+        maximumLevel: 19,
+        credit: new Credit('Powered by Esri | Esri World Imagery Wayback: Esri, Vantor, Earthstar Geographics, and the GIS User Community', true),
+      }),
+      'Esri Wayback',
+      onError,
+    ),
+});

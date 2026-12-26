@@ -3,6 +3,7 @@ import * as edits from '../kml/edit';
 import { classifyHref, linkUrl, type Base, type View } from '../kml/href';
 import type { Feature, Geometry, KmlDocument } from '../kml/model';
 import { parseKml, serialize } from '../kml/parse';
+import { timeRange } from '../kml/time';
 import { setVisible, walk } from '../kml/tree';
 
 /** How the library reaches files and the web; the desktop shell provides it. */
@@ -511,6 +512,17 @@ export class Library {
   refuseHost(host: string) {
     this.refused.add(host);
     this.pendingHosts = this.pendingHosts.filter((h) => h !== host);
+    this.onChange();
+  }
+
+  /** The period that the open files cover. */
+  times() {
+    return timeRange(this.loaded.map((l) => l.doc.root));
+  }
+
+  /** Shows and hides anew, for example after the time slider moved. */
+  refresh() {
+    for (const entry of this.loaded) entry.layer.refresh();
     this.onChange();
   }
 

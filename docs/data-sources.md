@@ -77,6 +77,8 @@ Checked 2026-12-26: DTM tiles up to zoom 13 hold only zeros; zoom 14 and 15 hold
 - Library: `@esri/wayback-core` 2.0.0 (Apache-2.0, code only). `getMetadata` returns the capture date per location; use it, otherwise label as release date.
 - Imagery falls under the Esri Master Agreement. We require the Esri key for Wayback too.
 
+Checked 2026-12-26: tiles at `wayback.maptiles.arcgis.com/.../MapServer/tile/{release}/{z}/{y}/{x}` answer without a key (with a redirect to the release that holds them), `.../MapServer/tilemap/{release}/{z}/{y}/{x}` names that release, and the metadata service gives `SRC_DATE2`. PDOK years 2016-2026 are listed in its capabilities.
+
 ## EOX Sentinel-2 cloudless (keyless imagery)
 
 - `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/GoogleMapsCompatible/{z}/{y}/{x}.jpg`

@@ -20,6 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
+- [ ] Phase 5 (see `phase-5.md`): `git pull --rebase`, build; time slider in the Netherlands (old and new years), outside without a key (message), with the owner's Esri key if stored, and a KML with TimeStamps. The CSP changed, so check that no imagery is blocked in the built app.
 - [x] Owner, by hand: Cmd+, opens Settings; choose other units (ruler, path, profile, status bar follow); zooming out stops at 30,000 km (pinch and scroll).
 - [x] `git pull --rebase`, build, then: menu Settings… and Cmd+, open the settings; change units there, in the ruler and in a path's properties (all follow, also the status bar); profile over the IJsselmeer must read about 0 m, not -43 m. If the white patch near Flevoland shows again, note its coordinates. Zooming out must stop at 30,000 km (pinch and scroll).
 - [ ] Owner, by hand: a tilted close look at the terrain (light mode works) (see the macOS results in `phase-4.md`).
@@ -75,3 +76,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-26, PC: zooming out now stops at 30,000 km. Next: Mac test.
 - 2026-12-26, Mac: Settings menu, path length and the water profile work. Cmd+, key, unit switching and the zoom limit are left for the owner.
 - 2026-12-26, Mac: the owner confirmed Cmd+, unit switching and the zoom limit. Next: the owner's go-ahead for phase 5.
+- 2026-12-26, PC: phase 5 built and tested on Windows. Next: Mac test and the owner's go-ahead for phase 6.

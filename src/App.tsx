@@ -10,6 +10,8 @@ import { isEditable } from './draw/shape';
 import { outline, type Ruler, type RulerTool } from './draw/ruler';
 import { formatAltitude, formatHeight, resolveUnits, type LonLat } from './geo/measure';
 import { Profile } from './ui/Profile';
+import { TimeSlider } from './ui/TimeSlider';
+import type { Spot } from './time/fetch';
 import { RulerPanel } from './ui/Ruler';
 import * as edits from './kml/edit';
 import { extent } from './kml/extent';
@@ -31,7 +33,6 @@ import { Properties } from './ui/Properties';
 import { Sidebar } from './ui/Sidebar';
 
 const STORAGE_KEY = 'orbis.settings';
-const LATER = [strings.timeSlider];
 const ground = { altitudeMode: 'clampToGround' as const, extrude: false };
 
 export function App() {
@@ -56,6 +57,13 @@ export function App() {
   const [ruler, setRuler] = useState<{ state: Ruler; pointer?: LonLat }>();
   const [profile, setProfile] = useState<LonLat[]>();
   const draw = useRef<Draw>(null);
+  const [slider, setSlider] = useState(false);
+  const [time, setTime] = useState<string>();
+  const [spot, setSpot] = useState<Spot>();
+  const [imageryLabel, setImageryLabel] = useState('');
+  /** The moment KML times are held against; the layers read the ref. */
+  const [moment, setMoment] = useState<number>();
+  const momentRef = useRef<number>(undefined);
   const units = resolveUnits(settings.units, navigator.language);
   /** What Enter or Done does with the current drawing. */
   const keep = useRef<() => void>(() => {});
@@ -197,6 +205,31 @@ export function App() {
     }
   }
 
+  function chooseMoment(value?: number) {
+    momentRef.current = value;
+    setMoment(value);
+    library?.refresh();
+  }
+
+  function chooseTime(value?: string) {
+    setTime(value);
+    void globe.current?.setTime(value);
+  }
+
+  function closeSlider() {
+    setSlider(false);
+    chooseTime();
+    chooseMoment();
+  }
+
+  // The time slider offers the dates of what is in the middle of the screen.
+  useEffect(() => {
+    if (!slider || !ready || ready.viewer.isDestroyed()) return;
+    const update = () => setSpot(ready.spot());
+    update();
+    return ready.viewer.camera.moveEnd.addEventListener(update);
+  }, [slider, ready]);
+
   // Keyboard shortcuts read the latest state through this.
   const onKey = useRef<(event: KeyboardEvent) => void>(() => {});
   onKey.current = (event) => {
@@ -230,7 +263,7 @@ export function App() {
   useEffect(() => {
     const current = ready;
     if (!current || current.viewer.isDestroyed()) return;
-    const files = new Library(desktopIO, (doc, resolve, enabled, onLod) => new DocumentLayer(current.viewer, doc, resolve, enabled, onLod));
+    const files = new Library(desktopIO, (doc, resolve, enabled, onLod) => new DocumentLayer(current.viewer, doc, resolve, enabled, onLod, () => momentRef.current));
     files.onChange = () => setVersion((v) => v + 1);
     files.view = () => current.viewBounds();
     files.onError = addError;
@@ -415,11 +448,9 @@ export function App() {
         <button disabled={!ready} aria-pressed={!!ruler} onClick={() => (ruler ? stopDrawing() : measure('line'))}>
           {strings.ruler}
         </button>
-        {LATER.map((tool) => (
-          <button key={tool} disabled title={strings.laterPhase}>
-            {tool}
-          </button>
-        ))}
+        <button disabled={!ready} aria-pressed={slider} onClick={() => (slider ? closeSlider() : setSlider(true))}>
+          {strings.timeSlider}
+        </button>
       </nav>
       <main>
         <div ref={container} className="globe" />
@@ -450,6 +481,20 @@ export function App() {
             </div>
           ))}
         </div>
+        {slider && (
+          <TimeSlider
+            spot={spot}
+            hasEsriKey={hasEsriKey}
+            time={time}
+            onTime={chooseTime}
+            range={library?.times()}
+            moment={moment}
+            onMoment={chooseMoment}
+            onLabel={setImageryLabel}
+            onError={addError}
+            onClose={closeSlider}
+          />
+        )}
         {profile && (
           <Profile
             points={profile}
@@ -500,6 +545,7 @@ export function App() {
         <span className="coords">{status.lat !== undefined && formatLatLon(status.lat, status.lon!)}</span>
         <span>{status.elevation !== undefined && `${strings.elevation} ${formatHeight(status.elevation, units)}`}</span>
         <span>{`${strings.eyeAltitude} ${formatAltitude(status.eyeAltitude, units)}`}</span>
+        {imageryLabel && <span>{imageryLabel}</span>}
         <div ref={credits} className="credits" />
       </footer>
       {question && <Ask question={question} onClose={() => setQuestion(undefined)} />}

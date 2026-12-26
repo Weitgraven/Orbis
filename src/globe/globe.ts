@@ -22,8 +22,10 @@ import { viewTargetHeight } from '../geo/viewTarget';
 import { getKey } from '../native';
 import type { Place } from '../search/results';
 import { resolutionScaleFor, type Settings } from '../settings';
+import { releases, years, type Spot } from '../time/fetch';
+import { stepFor } from '../time/history';
 import { pdokBuildings } from '../sources/buildings';
-import { eoxImagery, esriImagery, pdokImagery } from '../sources/imagery';
+import { PDOK_CURRENT, eoxImagery, esriImagery, pdokImagery, waybackImagery } from '../sources/imagery';
 import { combinedTerrain, groundHeights, openGroundHeight } from '../sources/terrain';
 import type { ReportError } from '../sources/types';
 import { strings } from '../strings';
@@ -50,6 +52,10 @@ export class Globe {
   private terrainKey?: string | null;
   private readonly flat = new EllipsoidTerrainProvider();
   private queue = Promise.resolve();
+  private photosId?: string;
+  private settings?: Settings;
+  /** The imagery date chosen with the time slider; none means current. */
+  private time?: string;
   private flight = 0;
   private readonly input: ScreenSpaceEventHandler;
   private readonly onError: ReportError;
@@ -116,6 +122,7 @@ export class Globe {
 
   /** Brings the globe in line with the settings and stored keys. Calls run one after another. */
   apply(settings: Settings) {
+    this.settings = settings;
     this.queue = this.queue.then(() => this.applyNow(settings)).catch((error: unknown) => this.onError(String(error)));
     return this.queue;
   }
@@ -128,11 +135,21 @@ export class Globe {
     });
     this.viewer.resolutionScale = resolutionScaleFor(settings.sharpness, window.devicePixelRatio);
 
-    const wanted = settings.worldImagery === 'esri' && esriKey ? `esri:${esriKey}` : 'eox';
+    const time = this.time;
+    const unread = (error: unknown) => {
+      this.onError(`${strings.historyFailed} ${String(error)}`);
+      return [];
+    };
+    // Older imagery of the world comes from Wayback, for those with an Esri key.
+    const release = time && esriKey ? stepFor(await releases().catch(unread), time) : undefined;
+    const year = time ? stepFor(await years().catch(unread), time) : undefined;
+    if (this.viewer.isDestroyed()) return;
+    const wanted = release ? `wayback:${release.id}` : settings.worldImagery === 'esri' && esriKey ? `esri:${esriKey}` : 'eox';
     if (wanted !== this.worldId) {
       let provider;
       try {
-        provider = await (wanted === 'eox' ? eoxImagery : esriImagery(esriKey!)).create(this.onError);
+        const source = release ? waybackImagery(release.id) : wanted === 'eox' ? eoxImagery : esriImagery(esriKey!);
+        provider = await source.create(this.onError);
       } catch (error) {
         this.onError(`${strings.esriFailed} ${error instanceof Error ? error.message : String(error)}`);
         provider = await eoxImagery.create(this.onError);
@@ -143,9 +160,14 @@ export class Globe {
       this.worldId = wanted;
     }
 
-    if (!this.photos) {
-      this.photos = new ImageryLayer(await pdokImagery.create(this.onError));
-      this.viewer.imageryLayers.add(this.photos);
+    const photos = year?.layer ?? PDOK_CURRENT;
+    if (!this.photos || this.photosId !== photos) {
+      const layer = new ImageryLayer(await pdokImagery(photos).create(this.onError));
+      // Straight above the world, so that image overlays stay on top.
+      if (this.photos) this.viewer.imageryLayers.remove(this.photos);
+      this.viewer.imageryLayers.add(layer, 1);
+      this.photos = layer;
+      this.photosId = photos;
     }
     this.photos.show = settings.showPhotos;
 
@@ -175,6 +197,22 @@ export class Globe {
       }
     }
     if (this.buildings) this.buildings.show = showBuildings;
+  }
+
+  setTime(time?: string) {
+    this.time = time;
+    return this.settings ? this.apply(this.settings) : Promise.resolve();
+  }
+
+  /** The point in the middle of the screen, with the tile zoom that fits the height. */
+  spot(): Spot | undefined {
+    const { camera, scene, canvas } = this.viewer;
+    const ray = camera.getPickRay(new Cartesian2(canvas.clientWidth / 2, canvas.clientHeight / 2));
+    const hit = ray && scene.globe.pick(ray, scene);
+    if (!hit) return undefined;
+    const c = Cartographic.fromCartesian(hit);
+    const zoom = Math.max(8, Math.min(17, Math.round(Math.log2(3.5e7 / Math.max(1, camera.positionCartographic.height)))));
+    return { lon: Number(CesiumMath.toDegrees(c.longitude).toFixed(4)), lat: Number(CesiumMath.toDegrees(c.latitude).toFixed(4)), zoom };
   }
 
   async flyTo(place: Place) {

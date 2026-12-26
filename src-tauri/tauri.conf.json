@@ -18,7 +18,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://service.pdok.nl https://tiles.maps.eox.at https://ibasemaps-api.arcgis.com https://*.cesium.com; connect-src 'self' data: blob: ipc: http://ipc.localhost https://service.pdok.nl https://api.pdok.nl https://tiles.maps.eox.at https://s3.amazonaws.com https://ibasemaps-api.arcgis.com https://*.cesium.com"
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://service.pdok.nl https://tiles.maps.eox.at https://ibasemaps-api.arcgis.com https://wayback.maptiles.arcgis.com https://*.cesium.com; connect-src 'self' data: blob: ipc: http://ipc.localhost https://service.pdok.nl https://api.pdok.nl https://tiles.maps.eox.at https://s3.amazonaws.com https://ibasemaps-api.arcgis.com https://wayback.maptiles.arcgis.com https://metadata.maptiles.arcgis.com https://s3-us-west-2.amazonaws.com https://*.cesium.com"
     }
   },
   "bundle": {

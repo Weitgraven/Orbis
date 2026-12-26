@@ -1,3 +1,4 @@
+import { inTime } from '../kml/time';
 import {
   BillboardCollection,
   BoundingSphere,
@@ -97,13 +98,16 @@ export class DocumentLayer {
   /** False while the network link that brought this document in is switched off. */
   private readonly enabled: () => boolean;
   private readonly onLod: () => void;
+  /** The moment chosen with the time slider. */
+  private readonly moment: () => number | undefined;
 
-  constructor(viewer: CesiumWidget, doc: KmlDocument, resolve: Resolve, enabled: () => boolean, onLod: () => void) {
+  constructor(viewer: CesiumWidget, doc: KmlDocument, resolve: Resolve, enabled: () => boolean, onLod: () => void, moment: () => number | undefined = () => undefined) {
     this.viewer = viewer;
     this.doc = doc;
     this.resolve = resolve;
     this.enabled = enabled;
     this.onLod = onLod;
+    this.moment = moment;
     const index = (feature: Feature, above: Feature[]) => {
       this.features.set(feature.id, feature);
       this.ancestors.set(feature.id, above);
@@ -131,7 +135,11 @@ export class DocumentLayer {
 
   shown(id: string) {
     const feature = this.features.get(id);
-    return !!feature && this.enabled() && feature.visible && !this.lodHidden.has(id) && !this.ancestors.get(id)!.some((a) => this.lodHidden.has(a.id));
+    if (!feature || !this.enabled() || !feature.visible || this.lodHidden.has(id)) return false;
+    const at = this.moment();
+    const above = this.ancestors.get(id)!;
+    // A folder's time holds for what is in it.
+    return inTime(feature.time, at) && !above.some((a) => this.lodHidden.has(a.id) || !inTime(a.time, at));
   }
 
   async build() {
