@@ -22,6 +22,8 @@ export function Properties(props: {
   onIcon: (file: File) => Promise<string | undefined>;
   onApply: (changes: Props, geometry?: Geometry) => void;
   onEditShape?: () => void;
+  /** For paths. */
+  onProfile?: () => void;
   onClose: () => void;
 }) {
   const { feature, style } = props;
@@ -164,6 +166,11 @@ export function Properties(props: {
         {error && <p className="error">{error}</p>}
       </div>
       <div className="buttons">
+        {props.onProfile && (
+          <button type="button" onClick={props.onProfile}>
+            {strings.profile}
+          </button>
+        )}
         <button type="submit">{strings.apply}</button>
         <button type="button" onClick={props.onClose}>
           {strings.cancel}

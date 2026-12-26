@@ -1,0 +1,30 @@
+# Phase 4: measuring
+
+## What to try
+
+- **Ruler** in the toolbar: Line, Path, Polygon or Circle. A line and a circle take two clicks; a path and a polygon end with a double click or Enter. Backspace or right-click takes a point back, Esc closes.
+- Metric, imperial or nautical units (metric is the default and the choice is remembered).
+- **Save to My Places** keeps a measurement as a path or polygon.
+- **Elevation profile** for a measured line or path, and from the properties window of a saved path. Point at the graph to see the spot on the globe.
+
+## How it measures
+
+Distances and areas are geodesics on the WGS84 ellipsoid (GeographicLib), checked in unit tests against published values. Lengths follow the ground track; climbing and descending are not added to them.
+
+## Fixed along the way
+
+PDOK's terrain tiles hold only zeros up to zoom 13 (checked 2026-12-26). The Netherlands was therefore flat, at -43 m, when seen from a distance, and heights sampled for KML shapes were wrong. Orbis now uses the world elevation up to zoom 13 and PDOK from zoom 14.
+
+## Checked (Windows, in the app)
+
+Line, path, polygon, circle, imperial units, saving a circle, profile of a measured line (also in the Alps) and of a saved path, terrain heights near and far in the Netherlands.
+
+## Not tested
+
+Nautical units in the app (unit tests only), light mode, 10,000 placemarks again after the terrain change, anything on macOS.
+
+## Limits
+
+- The status bar stays metric.
+- A profile's heights come from the terrain model: about 30 m detail outside the Netherlands, where trees and buildings can show up in it.
+- A saved area gets the KML default style, solid white, like a drawn polygon; change it in its properties.

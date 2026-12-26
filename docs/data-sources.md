@@ -45,6 +45,8 @@ Checked against the live services on 2026-12-25. "Not verified" means exactly th
 - CORS: `*`.
 - Attribution: `3D Basisvoorziening © Kadaster, CC BY 4.0`.
 
+Checked 2026-12-26: DTM tiles up to zoom 13 hold only zeros; zoom 14 and 15 hold heights. Orbis uses the world elevation below zoom 14.
+
 ### Measured heights (DTM, zoom 15 tile headers, min / max in m)
 
 | Place | Result | Reading |

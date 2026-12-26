@@ -17,6 +17,7 @@ import { compositeGrid } from '../geo/composite';
 import { worldHeightToEllipsoid } from '../geo/heights';
 import { classifyRect, createRowMask } from '../geo/nlMask';
 import { rasterizeMesh } from '../geo/rasterize';
+import { PDOK_DATA_LEVEL, terrainKind } from '../geo/terrainKind';
 import { decodeTerrarium, geographicRect, mercatorPixel, type Rect } from '../geo/tiles';
 import { strings } from '../strings';
 import type { TerrainSource } from './types';
@@ -119,10 +120,11 @@ async function worldSampler(rect: Rect, level: number) {
   };
 }
 
-const SAMPLE_LEVEL = 13;
+/** Deep enough for PDOK to have heights. */
+const SAMPLE_LEVEL = PDOK_DATA_LEVEL;
 
 /** Ground heights (ellipsoidal metres) from the terrain on screen, loading each tile once. */
-export async function groundHeights(provider: TerrainProvider, points: [number, number][]): Promise<number[]> {
+export async function groundHeights(provider: TerrainProvider, points: [number, number][], missing = 0): Promise<number[]> {
   const size = 180 / 2 ** SAMPLE_LEVEL;
   const tiles = new Map<string, number[]>();
   points.forEach(([lon, lat], i) => {
@@ -131,7 +133,7 @@ export async function groundHeights(provider: TerrainProvider, points: [number, 
     if (list) list.push(i);
     else tiles.set(key, [i]);
   });
-  const result = new Array<number>(points.length).fill(0);
+  const result = new Array<number>(points.length).fill(missing);
   const queue = [...tiles];
   const worker = async () => {
     for (let next = queue.pop(); next; next = queue.pop()) {
@@ -194,8 +196,7 @@ export const combinedTerrain = (ion?: CesiumTerrainProvider): TerrainSource => (
 
     const request = (x: number, y: number, level: number, req?: Request): Promise<TerrainData> | undefined => {
       const rect = geographicRect(x, y, level);
-      const kind =
-        !pdok || level < NL_MIN_LEVEL ? 'outside' : classifyRect(rect.west, rect.south, rect.east, rect.north);
+      const kind = pdok ? terrainKind(rect, level) : 'outside';
 
       if (kind === 'inside') return pdok!.requestTileGeometry(x, y, level, req);
 

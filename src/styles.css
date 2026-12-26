@@ -241,3 +241,71 @@ footer a {
 [hidden] {
   display: none !important;
 }
+.ruler .help,
+.profile .help {
+  margin: 6px 0;
+  opacity: 0.75;
+}
+.ruler dl {
+  margin: 0 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+.ruler dd {
+  margin: 0;
+}
+.ruler > .balloon-body > .buttons {
+  margin-top: 8px;
+}
+button[aria-pressed='true'] {
+  outline: 2px solid Highlight;
+}
+.profile {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  width: min(640px, calc(100% - 16px));
+  padding: 6px 10px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: Canvas;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  font-variant-numeric: tabular-nums;
+}
+.profile header {
+  display: flex;
+  justify-content: space-between;
+}
+.profile p {
+  margin: 4px 0;
+}
+.profile svg {
+  display: block;
+  width: 100%;
+  touch-action: none;
+}
+.profile text {
+  font-size: 11px;
+  fill: currentColor;
+  opacity: 0.7;
+}
+.profile .grid,
+.profile .cross {
+  stroke: currentColor;
+  stroke-opacity: 0.18;
+}
+.profile .cross {
+  stroke-opacity: 0.6;
+}
+.profile .series {
+  fill: none;
+  stroke: #2a78d6;
+  stroke: light-dark(#2a78d6, #3987e5);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.profile circle {
+  fill: #2a78d6;
+  fill: light-dark(#2a78d6, #3987e5);
+  stroke: Canvas;
+  stroke-width: 2;
+}

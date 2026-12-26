@@ -24,7 +24,7 @@ import type { Place } from '../search/results';
 import { resolutionScaleFor, type Settings } from '../settings';
 import { pdokBuildings } from '../sources/buildings';
 import { eoxImagery, esriImagery, pdokImagery } from '../sources/imagery';
-import { combinedTerrain, openGroundHeight } from '../sources/terrain';
+import { combinedTerrain, groundHeights, openGroundHeight } from '../sources/terrain';
 import type { ReportError } from '../sources/types';
 import { strings } from '../strings';
 
@@ -185,6 +185,14 @@ export class Globe {
       { center: Cartesian3.fromDegrees(place.lon, place.lat, height), radius: 1 } as never,
       { offset: new HeadingPitchRange(0, CesiumMath.toRadians(-60), place.range), duration: 3 },
     );
+  }
+
+  /** Ground heights above sea level along a route, NaN where unknown. Also works with the terrain hidden. */
+  async groundProfile(points: [number, number][]): Promise<number[]> {
+    const heights = this.terrain
+      ? await groundHeights(this.terrain, points, NaN)
+      : await Promise.all(points.map(([lon, lat]) => openGroundHeight(lon, lat).catch(() => NaN)));
+    return heights.map((height, i) => ellipsoidToSeaLevel(height, ...points[i]!));
   }
 
   /** The part of the world on screen, in degrees. */

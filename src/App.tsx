@@ -7,6 +7,10 @@ import { formatLatLon } from './geo/coords';
 import { Globe, type Status } from './globe/globe';
 import { Draw } from './draw/draw';
 import { isEditable } from './draw/shape';
+import { outline, type Ruler, type RulerTool } from './draw/ruler';
+import type { LonLat } from './geo/measure';
+import { Profile } from './ui/Profile';
+import { RulerPanel } from './ui/Ruler';
 import * as edits from './kml/edit';
 import { extent } from './kml/extent';
 import type { Feature, Geometry, KmlDocument } from './kml/model';
@@ -27,7 +31,7 @@ import { Properties } from './ui/Properties';
 import { Sidebar } from './ui/Sidebar';
 
 const STORAGE_KEY = 'orbis.settings';
-const LATER = [strings.ruler, strings.timeSlider];
+const LATER = [strings.timeSlider];
 const ground = { altitudeMode: 'clampToGround' as const, extrude: false };
 
 const metres = (value: number) =>
@@ -52,6 +56,8 @@ export function App() {
   const [editing, setEditing] = useState<string>();
   const [hint, setHint] = useState('');
   const [question, setQuestion] = useState<Question>();
+  const [ruler, setRuler] = useState<{ state: Ruler; pointer?: LonLat }>();
+  const [profile, setProfile] = useState<LonLat[]>();
   const draw = useRef<Draw>(null);
   /** What Enter or Done does with the current drawing. */
   const keep = useRef<() => void>(() => {});
@@ -72,13 +78,34 @@ export function App() {
   function stopDrawing() {
     draw.current?.stop();
     setHint('');
+    if (ruler) setProfile(undefined);
+    setRuler(undefined);
+  }
+
+  function measure(tool: RulerTool) {
+    stopDrawing();
+    setEditing(undefined);
+    setProfile(undefined);
+    keep.current = () => draw.current!.finish();
+    draw.current!.measure(tool, (state, pointer) => setRuler({ state, pointer }));
+  }
+
+  function saveMeasurement() {
+    if (!library || !ruler?.state.done) return;
+    const { tool, points } = ruler.state;
+    const flat = (tool === 'circle' ? outline(tool, points).slice(0, -1) : points).map(([lon, lat]) => [lon, lat, 0] as [number, number, number]);
+    const geometry: Geometry =
+      tool === 'line' || tool === 'path' ? { type: 'line', positions: flat, tessellate: true, ...ground } : { type: 'polygon', outer: flat, holes: [], ...ground };
+    const name = { line: strings.measuredLine, path: strings.measuredPath, polygon: strings.measuredArea, circle: strings.measuredCircle }[tool];
+    stopDrawing();
+    void add((doc) => edits.createPlacemark(doc, name, geometry), library.roots[0]!.id);
   }
 
   /** New items go into the selection, or into My Places when that cannot take them. */
   const target = () => (selected && library!.editable(selected) ? selected : library!.roots[0]!.id);
 
-  async function add(create: (doc: KmlDocument) => Element) {
-    const id = await library!.insert(target(), create);
+  async function add(create: (doc: KmlDocument) => Element, into = target()) {
+    const id = await library!.insert(into, create);
     if (!id) return;
     setSelected(id);
     setEditing(id);
@@ -86,6 +113,7 @@ export function App() {
 
   function newShape(type: 'point' | 'line' | 'polygon') {
     if (!library || !draw.current) return;
+    stopDrawing();
     setEditing(undefined);
     setHint(type === 'point' ? strings.drawPoint : strings.drawShape);
     keep.current = () => draw.current!.finish();
@@ -104,6 +132,7 @@ export function App() {
   }
 
   async function newOverlay(file: File) {
+    stopDrawing();
     const href = library!.addFile(target(), file.name, new Uint8Array(await file.arrayBuffer()));
     if (!href) return;
     const view = globe.current!.viewBounds();
@@ -116,6 +145,7 @@ export function App() {
 
   function editShape(feature: Feature) {
     const tool = draw.current!;
+    stopDrawing();
     setEditing(undefined);
     const { geometry, ground: overlay } = feature;
     if (overlay) {
@@ -381,6 +411,9 @@ export function App() {
         <button disabled={!library?.canRedo} onClick={() => void library?.redo()}>
           {strings.redo}
         </button>
+        <button disabled={!ready} aria-pressed={!!ruler} onClick={() => (ruler ? stopDrawing() : measure('line'))}>
+          {strings.ruler}
+        </button>
         {LATER.map((tool) => (
           <button key={tool} disabled title={strings.laterPhase}>
             {tool}
@@ -416,7 +449,27 @@ export function App() {
             </div>
           ))}
         </div>
-        {library && editing && library.find(editing) ? (
+        {profile && (
+          <Profile
+            points={profile}
+            units={settings.units}
+            sample={(points) => globe.current!.groundProfile(points)}
+            onHover={(at) => draw.current?.mark(at)}
+            onClose={() => setProfile(undefined)}
+          />
+        )}
+        {ruler ? (
+          <RulerPanel
+            ruler={ruler.state}
+            pointer={ruler.pointer}
+            units={settings.units}
+            onTool={measure}
+            onUnits={(units) => change({ units })}
+            onSave={saveMeasurement}
+            onProfile={() => setProfile(ruler.state.points)}
+            onClose={stopDrawing}
+          />
+        ) : library && editing && library.find(editing) ? (
           <Properties
             key={editing}
             feature={library.find(editing)!.feature}
@@ -427,6 +480,11 @@ export function App() {
               if (Object.keys(changes).length || geometry) void library.change(editing, changes, geometry);
             }}
             onEditShape={library.find(editing)!.feature.ground || isEditable(library.find(editing)!.feature.geometry) ? () => editShape(library.find(editing)!.feature) : undefined}
+            onProfile={(() => {
+              const shape = library.find(editing)!.feature.geometry;
+              if (shape?.type !== 'line') return undefined;
+              return () => setProfile(shape.positions.map(([lon, lat]) => [lon, lat]));
+            })()}
             onClose={() => setEditing(undefined)}
           />
         ) : (

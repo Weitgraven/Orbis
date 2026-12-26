@@ -6,6 +6,7 @@ export interface Settings {
   showBuildings: boolean;
   showTerrain: boolean;
   nominatimUrl: string;
+  units: 'metric' | 'imperial' | 'nautical';
 }
 
 export const defaultSettings: Settings = {
@@ -15,6 +16,7 @@ export const defaultSettings: Settings = {
   showBuildings: true,
   showTerrain: true,
   nominatimUrl: 'https://nominatim.openstreetmap.org',
+  units: 'metric',
 };
 
 const valid: { [K in keyof Settings]: (value: unknown) => boolean } = {
@@ -24,6 +26,7 @@ const valid: { [K in keyof Settings]: (value: unknown) => boolean } = {
   showBuildings: (v) => typeof v === 'boolean',
   showTerrain: (v) => typeof v === 'boolean',
   nominatimUrl: (v) => typeof v === 'string' && v.startsWith('https://'),
+  units: (v) => v === 'metric' || v === 'imperial' || v === 'nautical',
 };
 
 export function parseSettings(text: string | null): Settings {
