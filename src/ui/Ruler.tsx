@@ -1,5 +1,6 @@
 import { results, shownPoints, type Ruler, type RulerTool } from '../draw/ruler';
-import { formatArea, formatLength, type LonLat, type Units } from '../geo/measure';
+import { formatArea, formatLength, type LonLat, type Units, type UnitsSetting } from '../geo/measure';
+import { UnitsSelect } from './UnitsSelect';
 import { strings } from '../strings';
 
 const TOOLS: [RulerTool, string][] = [
@@ -14,8 +15,9 @@ export function RulerPanel(props: {
   ruler: Ruler;
   pointer?: LonLat;
   units: Units;
+  unitsSetting: UnitsSetting;
   onTool: (tool: RulerTool) => void;
-  onUnits: (units: Units) => void;
+  onUnits: (units: UnitsSetting) => void;
   onSave: () => void;
   onProfile: () => void;
   onClose: () => void;
@@ -54,14 +56,7 @@ export function RulerPanel(props: {
               ),
           )}
         </dl>
-        <label className="field">
-          {strings.units}
-          <select value={units} onChange={(e) => props.onUnits(e.target.value as Units)}>
-            <option value="metric">{strings.metric}</option>
-            <option value="imperial">{strings.imperial}</option>
-            <option value="nautical">{strings.nautical}</option>
-          </select>
-        </label>
+        <UnitsSelect value={props.unitsSetting} onChange={props.onUnits} />
         <div className="buttons">
           <button disabled={!ruler.done} onClick={props.onSave}>
             {strings.saveToPlaces}

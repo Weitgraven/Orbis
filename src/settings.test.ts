@@ -23,3 +23,10 @@ describe('parseSettings', () => {
     expect(settings).toEqual({ ...defaultSettings, sharpness: 1.5, showBuildings: false });
   });
 });
+
+describe('the units setting', () => {
+  it('accepts "system" and refuses anything unknown', () => {
+    expect(parseSettings('{"units":"system"}').units).toBe('system');
+    expect(parseSettings('{"units":"furlongs"}').units).toBe('metric');
+  });
+});

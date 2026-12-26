@@ -1,3 +1,5 @@
+import type { UnitsSetting } from './geo/measure';
+
 export interface Settings {
   /** Rendered pixels per screen point; capped at what the screen has. */
   sharpness: 1 | 1.5 | 2;
@@ -6,7 +8,7 @@ export interface Settings {
   showBuildings: boolean;
   showTerrain: boolean;
   nominatimUrl: string;
-  units: 'metric' | 'imperial' | 'nautical';
+  units: UnitsSetting;
 }
 
 export const defaultSettings: Settings = {
@@ -26,7 +28,7 @@ const valid: { [K in keyof Settings]: (value: unknown) => boolean } = {
   showBuildings: (v) => typeof v === 'boolean',
   showTerrain: (v) => typeof v === 'boolean',
   nominatimUrl: (v) => typeof v === 'string' && v.startsWith('https://'),
-  units: (v) => v === 'metric' || v === 'imperial' || v === 'nautical',
+  units: (v) => v === 'system' || v === 'metric' || v === 'imperial' || v === 'nautical',
 };
 
 export function parseSettings(text: string | null): Settings {

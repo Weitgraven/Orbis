@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { deleteKey, getKey, setKey, type KeyName } from '../native';
 import type { Settings } from '../settings';
 import { strings } from '../strings';
+import { UnitsSelect } from './UnitsSelect';
 
 function KeyField({ name, label, onChange }: { name: KeyName; label: string; onChange: () => void }) {
   const [value, setValue] = useState('');
@@ -63,6 +64,7 @@ export function SettingsDialog(props: {
           <option value={2}>{strings.sharpness2}</option>
         </select>
       </label>
+      <UnitsSelect value={props.settings.units} onChange={(units) => props.change({ units })} />
       <h4>{strings.keys}</h4>
       <KeyField name="esri" label={strings.esriKey} onChange={props.onKeys} />
       <KeyField name="ion" label={strings.ionKey} onChange={props.onKeys} />

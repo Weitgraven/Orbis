@@ -117,6 +117,7 @@ export const strings = {
   line: 'Line',
   circle: 'Circle',
   units: 'Units',
+  systemDefault: 'System default',
   metric: 'Metric',
   imperial: 'Imperial',
   nautical: 'Nautical',

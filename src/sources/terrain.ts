@@ -17,7 +17,7 @@ import { compositeGrid } from '../geo/composite';
 import { worldHeightToEllipsoid } from '../geo/heights';
 import { classifyRect, createRowMask } from '../geo/nlMask';
 import { rasterizeMesh } from '../geo/rasterize';
-import { PDOK_DATA_LEVEL, terrainKind } from '../geo/terrainKind';
+import { dutchHeight, PDOK_DATA_LEVEL, terrainKind } from '../geo/terrainKind';
 import { decodeTerrarium, geographicRect, mercatorPixel, type Rect } from '../geo/tiles';
 import { strings } from '../strings';
 import type { TerrainSource } from './types';
@@ -32,8 +32,6 @@ const SIZE = 65;
 const NL_MIN_LEVEL = 9; // below this the Netherlands is too small to see any relief
 const NL_MAX_LEVEL = 15;
 const WORLD_MAX_LEVEL = 14;
-/** PDOK fills areas without data with 0. Real Dutch ground is never below about 30 m ellipsoidal. */
-const NL_NO_DATA_BELOW = 20;
 const BORDER_FADE_METRES = 500;
 
 const cache = new Map<string, Promise<Uint8ClampedArray>>();
@@ -93,6 +91,9 @@ function meshGrid(data: TerrainData) {
     SIZE,
   );
 }
+
+/** The lowest height in a quantized-mesh tile. */
+const meshMinimum = (data: TerrainData) => (data as unknown as { _minimumHeight: number })._minimumHeight;
 
 /** Fetches every elevation tile under the rectangle and returns a height lookup in ellipsoidal metres. */
 async function worldSampler(rect: Rect, level: number) {
@@ -198,8 +199,6 @@ export const combinedTerrain = (ion?: CesiumTerrainProvider): TerrainSource => (
       const rect = geographicRect(x, y, level);
       const kind = pdok ? terrainKind(rect, level) : 'outside';
 
-      if (kind === 'inside') return pdok!.requestTileGeometry(x, y, level, req);
-
       const fromIon = ion?.getTileDataAvailable(x, y, level) === true;
       if (kind === 'outside' && fromIon) return ion.requestTileGeometry(x, y, level, req);
 
@@ -214,17 +213,21 @@ export const combinedTerrain = (ion?: CesiumTerrainProvider): TerrainSource => (
 
       const dutch = pdok!.requestTileGeometry(x, y, level, req);
       if (!dutch) return undefined; // throttled, Cesium asks again
-      const worldTile = fromIon ? ion.requestTileGeometry(x, y, level) : undefined;
-      return Promise.all([worldSampler(rect, level), dutch.catch(() => undefined), worldTile]).then(([open, data, cwt]) => {
+
+      /** PDOK where it has heights, the world elevation in its gaps and beyond the border. */
+      const filled = async (data: TerrainData | undefined) => {
+        const worldTile = fromIon ? ion.requestTileGeometry(x, y, level) : undefined;
+        const [open, cwt] = await Promise.all([worldSampler(rect, level), worldTile]);
         const world = cwt ? meshSampler(rect, cwt, open) : open;
         const nl = data && meshGrid(data);
         const step = (SIZE - 1) / (rect.east - rect.west);
-        const dutchHeight = (lon: number, lat: number) => {
-          const h = nl?.[Math.round((rect.north - lat) * step) * SIZE + Math.round((lon - rect.west) * step)];
-          return h !== undefined && h > NL_NO_DATA_BELOW ? h : undefined; // NaN fails the comparison too
-        };
-        return heightmap(compositeGrid(rect, SIZE, createRowMask(), dutchHeight, world), level < NL_MAX_LEVEL);
-      });
+        const own = (lon: number, lat: number) => dutchHeight(nl?.[Math.round((rect.north - lat) * step) * SIZE + Math.round((lon - rect.west) * step)]);
+        return heightmap(compositeGrid(rect, SIZE, createRowMask(), own, world), level < NL_MAX_LEVEL);
+      };
+
+      // A tile without gaps is passed on as it is, with all its detail. Water is a gap.
+      if (kind === 'inside') return dutch.then((data) => (dutchHeight(meshMinimum(data)) === undefined ? filled(data) : data));
+      return dutch.catch(() => undefined).then(filled);
     };
 
     const errorEvent = new Event<TerrainProvider.ErrorEvent>();

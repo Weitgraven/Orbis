@@ -20,6 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
+- [ ] `git pull --rebase`, build, then: menu Settings… and Cmd+, open the settings; change units there, in the ruler and in a path's properties (all follow, also the status bar); profile over the IJsselmeer must read about 0 m, not -43 m. If the white patch near Flevoland shows again, note its coordinates.
 - [ ] Owner, by hand: units list and a tilted close look at the terrain (light mode works) (see the macOS results in `phase-4.md`).
 - [x] Phase 4 (see `phase-4.md`): `git pull --rebase`, `npm ci`, build; try the four ruler tools, the elevation profile (also light mode), and check the terrain in the Netherlands from 60 km and from close by.
 - [x] Owner: press the Cmd+Q key with unsaved work, and try Cmd+C / Cmd+V in a text field.
@@ -45,12 +46,8 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - [x] Add a macOS results section to `phase-0.md` next to the Windows one, including what the owner noticed (stutter, fan, memory).
 
 **PC chat**
-- [ ] Units and Settings (asked by the owner on 2026-12-26):
-  - One central units choice in Settings: System default, Metric, Imperial, Nautical. It applies everywhere: ruler, elevation profile, status bar and paths.
-  - Units can also be changed right at a path: its properties window shows the length with a units list (and the elevation profile follows). Suggested: this changes the same single preference, as does the list in the ruler.
-  - Google Earth Pro for comparison (checked on the Mac): Preferences, tab 3D View, "Units of Measurement": System default / Feet, Miles / Meters, Kilometers.
-  - macOS: add Settings to the app menu with Cmd+, opening the same window as the Settings button. The button stays where it is, same as on Windows.
-- [ ] Elevation profile reads -43 m over open water (see the macOS results in `phase-4.md`).
+- [x] Units and Settings (asked by the owner on 2026-12-26): one choice (System default, Metric, Imperial, Nautical) for ruler, profile, status bar and paths; Settings… with Cmd+, in the macOS app menu.
+- [x] Elevation profile reads -43 m over open water.
 - [x] Cmd+Q on macOS asks about unsaved changes; the two "To check" points handled (see the end of `phase-3.md`).
 - [x] Phase 3: fixed the map shifting after dragging a point and tested the editing actions.
 - [x] Fix the blank view after searching coordinates in high mountains (see the macOS results in `phase-1.md`).
@@ -73,3 +70,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-26, Mac: the Quit menu item asks about unsaved work. The owner confirmed the Cmd+Q key and Cmd+C/V work.
 - 2026-12-26, PC: phase 4 built and tested on Windows; fixed flat terrain from PDOK's empty low levels. Next: Mac test and the owner's go-ahead for phase 5.
 - 2026-12-26, Mac: phase 4 tested in part. The profile reads -43 m over the IJsselmeer; fix on the PC chat.
+- 2026-12-26, PC: fixed -43 m over water, central units setting, Settings in the Mac menu. Next: Mac test, then the owner's go-ahead for phase 5.

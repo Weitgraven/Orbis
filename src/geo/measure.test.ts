@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areaOf, bearing, circle, distance, formatArea, formatLength, along, length, climb, type LonLat } from './measure';
+import { areaOf, bearing, circle, distance, formatAltitude, formatArea, formatLength, resolveUnits, along, length, climb, type LonLat } from './measure';
 
 describe('distance on the ellipsoid', () => {
   it('matches known WGS84 distances', () => {
@@ -75,6 +75,12 @@ describe('units', () => {
     expect(formatLength(1_852, 'nautical')).toBe('1.00 NM');
   });
 
+  it('never writes minus zero', () => {
+    expect(formatAltitude(-0.3, 'metric')).toBe('0 m');
+    expect(formatAltitude(-0.1, 'imperial')).toBe('0 ft');
+    expect(formatLength(0, 'metric')).toBe('0 m');
+  });
+
   it('writes areas', () => {
     expect(formatArea(850, 'metric')).toBe('850 m²');
     expect(formatArea(25_000, 'metric')).toBe('2.50 ha');
@@ -82,5 +88,27 @@ describe('units', () => {
     expect(formatArea(4_046.8564224 * 3, 'imperial')).toBe('3.00 acres');
     expect(formatArea(2_589_988.110336 * 2, 'imperial')).toBe('2.00 sq mi');
     expect(formatArea(1852 * 1852, 'nautical')).toBe('1.00 NM²');
+  });
+});
+
+describe('the units setting', () => {
+  it('follows the system for "system": imperial where that is the custom', () => {
+    expect(resolveUnits('system', 'en-US')).toBe('imperial');
+    expect(resolveUnits('system', 'nl-NL')).toBe('metric');
+    expect(resolveUnits('system', 'en-GB')).toBe('metric');
+    expect(resolveUnits('system', 'en')).toBe('metric');
+  });
+
+  it('otherwise takes what was chosen', () => {
+    expect(resolveUnits('nautical', 'en-US')).toBe('nautical');
+    expect(resolveUnits('metric', 'en-US')).toBe('metric');
+  });
+
+  it('writes the altitudes of the status bar', () => {
+    expect(formatAltitude(1_312, 'metric')).toBe('1,312 m');
+    expect(formatAltitude(60_000, 'metric')).toBe('60 km');
+    expect(formatAltitude(1_312, 'imperial')).toBe('4,304 ft');
+    expect(formatAltitude(60_000, 'imperial')).toBe('37 mi');
+    expect(formatAltitude(60_000, 'nautical')).toBe('32 NM');
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { terrainKind } from './terrainKind';
+import { dutchHeight, terrainKind } from './terrainKind';
 import { geographicRect } from './tiles';
 
 /** The tile at this level that holds a point. */
@@ -15,5 +15,17 @@ describe('terrainKind', () => {
     expect(terrainKind(tile(5.83, 52.09, 14), 14)).toBe('inside');
     expect(terrainKind(tile(5.83, 52.09, 15), 15)).toBe('inside');
     expect(terrainKind(tile(10, 48, 14), 14)).toBe('outside');
+  });
+});
+
+// PDOK has 0 where the elevation model has no data, which is all open water.
+describe('dutchHeight', () => {
+  it('keeps real ground, down to the lowest polder', () => {
+    expect(dutchHeight(36.5)).toBe(36.5);
+    expect(dutchHeight(80)).toBe(80);
+  });
+
+  it('rejects no data, and the slope between no data and the shore', () => {
+    for (const height of [0, 21, 29, NaN, undefined]) expect(dutchHeight(height)).toBeUndefined();
   });
 });

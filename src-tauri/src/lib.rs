@@ -9,14 +9,15 @@ use std::{
     path::{Path, PathBuf},
 };
 use tauri::{
-    menu::{Menu, MenuItem},
-    DragDropEvent, Manager, WindowEvent,
+    menu::{Menu, MenuItem, PredefinedMenuItem},
+    DragDropEvent, Emitter, Manager, WindowEvent,
 };
 
 const QUIT: &str = "quit";
+const SETTINGS: &str = "settings";
 
 /// The standard Quit item of macOS ends the app at once, without closing the window, so the
-/// unsaved-changes question never comes. This puts our own item in its place.
+/// unsaved-changes question never comes. This puts our own item in its place, and adds Settings.
 fn mac_menu(app: &tauri::AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     let menu = Menu::default(app)?;
     if let Some(first) = menu.items()?.first().and_then(|item| item.as_submenu()) {
@@ -26,6 +27,10 @@ fn mac_menu(app: &tauri::AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         }
         let label = format!("Quit {}", app.package_info().name);
         first.append(&MenuItem::with_id(app, QUIT, label, true, Some("CmdOrCtrl+Q"))?)?;
+        // Below About and its separator, where macOS apps have it.
+        let settings = MenuItem::with_id(app, SETTINGS, "Settings…", true, Some("CmdOrCtrl+,"))?;
+        first.insert(&settings, 2)?;
+        first.insert(&PredefinedMenuItem::separator(app)?, 3)?;
     }
     Ok(menu)
 }
@@ -78,6 +83,9 @@ pub fn run() {
     let mut builder = tauri::Builder::default();
     if cfg!(target_os = "macos") {
         builder = builder.menu(mac_menu).on_menu_event(|app, event| {
+            if event.id() == SETTINGS {
+                let _ = app.emit("open-settings", ());
+            }
             if event.id() != QUIT {
                 return;
             }

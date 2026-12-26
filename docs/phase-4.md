@@ -3,7 +3,8 @@
 ## What to try
 
 - **Ruler** in the toolbar: Line, Path, Polygon or Circle. A line and a circle take two clicks; a path and a polygon end with a double click or Enter. Backspace or right-click takes a point back, Esc closes.
-- Metric, imperial or nautical units (metric is the default and the choice is remembered).
+- Units: System default, Metric, Imperial or Nautical, set in Settings, the ruler or a path's properties. It is one choice for the whole app; Metric is the initial value. System default means imperial where the system's region is the US, Liberia or Myanmar, and metric elsewhere.
+- A path's properties show its length.
 - **Save to My Places** keeps a measurement as a path or polygon.
 - **Elevation profile** for a measured line or path, and from the properties window of a saved path. Point at the graph to see the spot on the globe.
 
@@ -41,6 +42,13 @@ Checked by the owner: light mode works, and so does the profile from a saved pat
 
 ## Limits
 
-- The status bar stays metric.
 - A profile's heights come from the terrain model: about 30 m detail outside the Netherlands, where trees and buildings can show up in it.
 - A saved area gets the KML default style, solid white, like a drawn polygon; change it in its properties.
+
+## Changed after the macOS test (PC, not yet tried on a Mac)
+
+- Open water read -43 m: PDOK has 0 where its elevation model has no data, and tiles wholly inside the Netherlands were used as they came. Those gaps are now filled from the world elevation, in the drawn terrain, the profile and the status bar. Tested over the IJsselmeer on Windows.
+- One units choice for the whole app, including the status bar; see above.
+- macOS app menu: Settings… with Cmd+, (compiles; not run).
+- The white patch on the water near Flevoland was not seen on Windows at 32 km; its exact spot is unknown.
+

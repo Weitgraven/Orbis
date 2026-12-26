@@ -8,7 +8,7 @@ import { Globe, type Status } from './globe/globe';
 import { Draw } from './draw/draw';
 import { isEditable } from './draw/shape';
 import { outline, type Ruler, type RulerTool } from './draw/ruler';
-import type { LonLat } from './geo/measure';
+import { formatAltitude, formatHeight, resolveUnits, type LonLat } from './geo/measure';
 import { Profile } from './ui/Profile';
 import { RulerPanel } from './ui/Ruler';
 import * as edits from './kml/edit';
@@ -34,9 +34,6 @@ const STORAGE_KEY = 'orbis.settings';
 const LATER = [strings.timeSlider];
 const ground = { altitudeMode: 'clampToGround' as const, extrude: false };
 
-const metres = (value: number) =>
-  Math.abs(value) >= 10_000 ? `${Math.round(value / 1000).toLocaleString('en')} km` : `${Math.round(value).toLocaleString('en')} m`;
-
 export function App() {
   const container = useRef<HTMLDivElement>(null);
   const credits = useRef<HTMLDivElement>(null);
@@ -59,6 +56,7 @@ export function App() {
   const [ruler, setRuler] = useState<{ state: Ruler; pointer?: LonLat }>();
   const [profile, setProfile] = useState<LonLat[]>();
   const draw = useRef<Draw>(null);
+  const units = resolveUnits(settings.units, navigator.language);
   /** What Enter or Done does with the current drawing. */
   const keep = useRef<() => void>(() => {});
   const imageInput = useRef<HTMLInputElement>(null);
@@ -274,6 +272,8 @@ export function App() {
       setOpening(false);
     };
     const listening = listen('open-files', () => void openWaiting());
+    // From the app menu on macOS.
+    const settingsAsked = listen('open-settings', () => setDialog(true));
     void listening.then(openWaiting);
 
     return () => {
@@ -281,6 +281,7 @@ export function App() {
       tool.destroy();
       void closing.then((stop) => stop());
       void listening.then((stop) => stop());
+      void settingsAsked.then((stop) => stop());
       files.destroy();
     };
   }, [ready]);
@@ -452,7 +453,7 @@ export function App() {
         {profile && (
           <Profile
             points={profile}
-            units={settings.units}
+            units={units}
             sample={(points) => globe.current!.groundProfile(points)}
             onHover={(at) => draw.current?.mark(at)}
             onClose={() => setProfile(undefined)}
@@ -462,9 +463,10 @@ export function App() {
           <RulerPanel
             ruler={ruler.state}
             pointer={ruler.pointer}
-            units={settings.units}
+            units={units}
+            unitsSetting={settings.units}
             onTool={measure}
-            onUnits={(units) => change({ units })}
+            onUnits={(value) => change({ units: value })}
             onSave={saveMeasurement}
             onProfile={() => setProfile(ruler.state.points)}
             onClose={stopDrawing}
@@ -472,6 +474,9 @@ export function App() {
         ) : library && editing && library.find(editing) ? (
           <Properties
             key={editing}
+            units={units}
+            unitsSetting={settings.units}
+            onUnits={(value) => change({ units: value })}
             feature={library.find(editing)!.feature}
             style={resolveStyle(library.find(editing)!.doc, library.find(editing)!.feature)}
             onIcon={async (file) => library.addFile(editing, file.name, new Uint8Array(await file.arrayBuffer()))}
@@ -493,8 +498,8 @@ export function App() {
       </main>
       <footer>
         <span className="coords">{status.lat !== undefined && formatLatLon(status.lat, status.lon!)}</span>
-        <span>{status.elevation !== undefined && `${strings.elevation} ${metres(status.elevation)}`}</span>
-        <span>{`${strings.eyeAltitude} ${metres(status.eyeAltitude)}`}</span>
+        <span>{status.elevation !== undefined && `${strings.elevation} ${formatHeight(status.elevation, units)}`}</span>
+        <span>{`${strings.eyeAltitude} ${formatAltitude(status.eyeAltitude, units)}`}</span>
         <div ref={credits} className="credits" />
       </footer>
       {question && <Ask question={question} onClose={() => setQuestion(undefined)} />}

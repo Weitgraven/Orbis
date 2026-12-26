@@ -3,6 +3,11 @@ import geographiclib from 'geographiclib-geodesic';
 
 export type LonLat = [number, number];
 export type Units = 'metric' | 'imperial' | 'nautical';
+export type UnitsSetting = Units | 'system';
+
+/** "System default" means miles and feet where the system's region uses them for distances. */
+export const resolveUnits = (setting: UnitsSetting, locale: string): Units =>
+  setting !== 'system' ? setting : /-(US|LR|MM)\b/.test(locale) ? 'imperial' : 'metric';
 
 const geodesic = geographiclib.Geodesic.WGS84;
 
@@ -69,7 +74,8 @@ export function climb(heights: number[]) {
 }
 
 const two = (value: number) => value.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const whole = (value: number) => Math.round(value).toLocaleString('en');
+// Adding 0 turns -0 into 0.
+const whole = (value: number) => (Math.round(value) + 0).toLocaleString('en');
 
 export function formatLength(metres: number, units: Units): string {
   if (units === 'nautical') return `${two(metres / 1852)} NM`;
@@ -80,6 +86,13 @@ export function formatLength(metres: number, units: Units): string {
 /** A height or a rise: always in the small unit. */
 export const formatHeight = (metres: number, units: Units): string =>
   units === 'metric' ? `${whole(metres)} m` : `${whole(metres / 0.3048)} ft`;
+
+/** An altitude for the status bar: whole large units from 10 km up. */
+export function formatAltitude(metres: number, units: Units): string {
+  if (Math.abs(metres) < 10_000) return formatHeight(metres, units);
+  const [size, name] = units === 'metric' ? [1000, 'km'] : units === 'imperial' ? [1609.344, 'mi'] : [1852, 'NM'];
+  return `${whole(metres / size)} ${name}`;
+}
 
 export function formatArea(squareMetres: number, units: Units): string {
   if (units === 'nautical') return `${two(squareMetres / 1852 ** 2)} NM²`;

@@ -1,3 +1,5 @@
+import { formatLength, length, type Units, type UnitsSetting } from '../geo/measure';
+import { UnitsSelect } from './UnitsSelect';
 import { useRef, useState, type ReactNode } from 'react';
 import type { Props } from '../kml/edit';
 import type { AltitudeMode, Feature, FullStyle, Geometry, Rgba } from '../kml/model';
@@ -24,6 +26,9 @@ export function Properties(props: {
   onEditShape?: () => void;
   /** For paths. */
   onProfile?: () => void;
+  units: Units;
+  unitsSetting: UnitsSetting;
+  onUnits: (units: UnitsSetting) => void;
   onClose: () => void;
 }) {
   const { feature, style } = props;
@@ -107,6 +112,15 @@ export function Properties(props: {
                   else reshape({ ...shape, outer: shape.outer.map(lift), holes: shape.holes.map((h) => h.map(lift)) });
                 })}
                 {check(strings.extrude, shape.extrude, (v) => reshape({ ...shape, extrude: v }))}
+              </>
+            )}
+            {shape?.type === 'line' && (
+              <>
+                <div className="field">
+                  <span>{strings.length}</span>
+                  <output>{formatLength(length(shape.positions.map(([lon, lat]) => [lon, lat])), props.units)}</output>
+                </div>
+                <UnitsSelect value={props.unitsSetting} onChange={props.onUnits} />
               </>
             )}
             {props.onEditShape && (
