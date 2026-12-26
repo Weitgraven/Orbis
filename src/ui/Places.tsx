@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Feature } from '../kml/model';
 import { checkState } from '../kml/tree';
 import type { Library } from '../library/library';
-import { visibleRows } from '../library/rows';
+import { ancestors, visibleRows } from '../library/rows';
 import { strings } from '../strings';
 
 const ROW = 22;
@@ -78,6 +78,15 @@ export function Places(props: {
     if (open.has(feature.id)) feature.children.forEach(walkOpen);
   };
   roots.forEach(walkOpen);
+  // What gets selected (also new or pasted items) is brought into view.
+  const revealed = useRef<string>(undefined);
+  if (props.selected && props.selected !== revealed.current) {
+    const above = ancestors(roots, props.selected);
+    if (above) {
+      revealed.current = props.selected;
+      fresh.push(...above.filter((id) => !open.has(id)));
+    }
+  }
   if (fresh.length) setOpen(new Set([...open, ...fresh]));
 
   const rows = visibleRows(roots, open);

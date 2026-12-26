@@ -1,6 +1,4 @@
-# Phase 3: creating, editing and saving (work in progress)
-
-Built, not finished testing. Stopped on 2026-12-26 at the owner's request.
+# Phase 3: creating, editing and saving
 
 ## What to try
 
@@ -11,15 +9,13 @@ Built, not finished testing. Stopped on 2026-12-26 at the owner's request.
 ## Checked
 
 - Unit tests: round trip without loss, editing with undo and redo, copy between files, My Places, saving KML and KMZ, backups (Rust).
-- In the release app on Windows: placing a placemark, drawing a polygon, naming and colouring them, dragging a polygon point, undo, My Places still there after a restart.
+- In the app on Windows: placemark, path, polygon, image overlay, names and colours, dragging a point, undo, new folder, copy and paste (also from an opened file), delete with its question, moving rows by dragging, Save to the opened file, the unsaved-changes question (cancel and discard), My Places still there after a restart.
 
-## Known fault
+## Not tested
 
-- After dragging a point on the globe the map still shifts. Turning Cesium's inertia off (`inertiaSpin`/`inertiaTranslate` = 1, in `src/draw/draw.ts`) made it smaller, not gone. The cause of the rest is not yet found; next step is a screenshot after each mouse event.
-
-## Not tested in the app
-
-Drawing a path, image overlay, moving rows by dragging, copy and paste, delete, Save and Save as (native dialog), choosing an own icon, the unsaved-changes question on closing.
+- The Save as dialog (it opens; saving through it was not driven), choosing an own icon, resizing an overlay by its handles, changing an altitude.
+- Files made by Google Earth itself.
+- Anything on macOS.
 
 ## Limits
 

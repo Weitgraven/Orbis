@@ -85,7 +85,8 @@ describe('editing in the tree', () => {
     await library.openPlaces();
     await library.open('a.kml');
     await library.copy(child(library, 1, 'p').id);
-    await library.paste(root(library, 0).id);
+    const pasted = await library.paste(root(library, 0).id);
+    expect(pasted).toBe(child(library, 0, 'p').id);
     expect(names(root(library, 0))).toEqual(['p']);
     await library.save(root(library, 0).id);
   });
@@ -108,6 +109,14 @@ describe('editing in the tree', () => {
 });
 
 describe('saving', () => {
+  it('saves the file an item belongs to, without asking where', async () => {
+    const { library, written } = setup({ 'a.kml': kml(`<Folder><name>f</name>${point('p')}</Folder>`) });
+    await library.open('a.kml');
+    await library.update(child(library, 0, 'p').id, { name: 'new' });
+    expect(await library.save(child(library, 0, 'new').id)).toBe(true);
+    expect(strFromU8(written.get('a.kml')!)).toContain('<Folder><name>f</name><Placemark><name>new</name>');
+    expect(library.dirty(root(library, 0).id)).toBe(false);
+  });
   it('does not list a file twice when it is opened again', async () => {
     const { library } = setup({ 'a.kml': kml(point('p')) });
     await library.open('a.kml');

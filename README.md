@@ -2,11 +2,12 @@
 
 An open-source desktop 3D globe for macOS and Windows, built around opening, organising, editing and saving KML/KMZ files.
 
-**Status: early development (phase 2).** KML/KMZ files can be opened and viewed; creating, editing and saving are not built yet. Phase 2 has been tested on Windows only.
+**Status: early development (phase 3).** KML/KMZ files can be opened, viewed, edited and saved. Tested on Windows only so far; keep a copy of files you care about.
 
 ## What works now
 
 - Opening and showing KML and KMZ files (see [phase 2](docs/phase-2.md) for what is covered)
+- Creating and editing placemarks, paths, polygons and image overlays, My Places, saving (see [phase 3](docs/phase-3.md))
 - 3D globe with terrain; Dutch aerial photos (8 cm), terrain and 3D buildings from PDOK
 - Sentinel-2 cloudless imagery (2016) and open terrain elsewhere, with no account or key
 - Optional own keys for Esri World Imagery and Cesium World Terrain (not yet tried with real keys)

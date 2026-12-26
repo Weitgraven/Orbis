@@ -350,13 +350,17 @@ export class Library {
     this.onChange();
   }
 
-  async paste(targetId: string) {
+  /** Returns the id of what was pasted. */
+  async paste(targetId: string): Promise<string | undefined> {
     const to = this.destination(targetId);
     if (!to || !this.clip) return;
     const held = new Set(to.entry.source.files.keys());
     const change = edits.paste(to.entry.doc, to.entry.source.files, this.clip, to.parent, to.before);
     for (const name of to.entry.source.files.keys()) if (!held.has(name)) to.entry.added.add(name);
+    const id = to.entry.doc.nextId();
+    to.entry.doc.ids.set(change.element, id);
     await this.commit(change);
+    return id;
   }
 
   /** Drag and drop in the tree. */
@@ -389,19 +393,19 @@ export class Library {
     }
   }
 
-  /** Writes an opened document back to its file; asks for a place when that is not possible. */
+  /** Writes the document an item belongs to back to its file; asks for a place when it has none. */
   async save(id: string): Promise<boolean> {
     const found = this.locate(id);
     if (!found || found.entry.parent) return false;
-    const { entry, feature } = found;
-    if (entry.places && feature === entry.doc.root) {
+    const { entry } = found;
+    if (entry.places) {
       entry.dirty = true;
       await this.flush();
       return true;
     }
     const path = entry.source.path;
     const packs = /\.kmz$/i.test(path ?? '');
-    if (!path || feature !== entry.doc.root || (!packs && entry.added.size)) return this.saveAs(id);
+    if (!path || (!packs && entry.added.size)) return this.saveAs(entry.doc.root.id);
     const text = serialize(entry.doc);
     await this.io.writeFile(path, packs ? writeKmz(text, entry.source.files, entry.main) : new TextEncoder().encode(text));
     entry.dirty = false;

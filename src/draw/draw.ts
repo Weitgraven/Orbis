@@ -145,8 +145,14 @@ export class Draw {
   }
 
   private release() {
+    if (!this.dragging) return;
     this.dragging = undefined;
-    this.viewer.scene.screenSpaceCameraController.enableInputs = true;
+    // The camera reads the mouse once per frame. The last movement and this release can fall in
+    // the same frame, so hand the camera back only after that frame has passed.
+    const stop = this.viewer.scene.postRender.addEventListener(() => {
+      stop();
+      if (!this.dragging) this.viewer.scene.screenSpaceCameraController.enableInputs = true;
+    });
   }
 
   private move(screen: Cartesian2) {
@@ -203,7 +209,15 @@ export class Draw {
     const dot = (position: [number, number] | Position, draw: Handle | 'centre' | 'corner' | undefined, size: number) =>
       this.points.add({ position: at(position), id: draw && { draw }, pixelSize: size, color: Color.WHITE, outlineColor: Color.BLACK, outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY });
     const line = (positions: ([number, number] | Position)[]) => {
-      if (positions.length > 1) this.lines.add({ positions: positions.map(at), width: 3, material: Material.fromType('Color', { color: Color.ORANGE }) });
+      if (positions.length < 2) return;
+      // A straight line between far points runs under the ground, so follow it in small steps.
+      const steps = 64;
+      const along = positions.slice(1).flatMap((to, i) => {
+        const from = positions[i]!;
+        return Array.from({ length: steps }, (_, k): [number, number] => [from[0] + ((to[0] - from[0]) * k) / steps, from[1] + ((to[1] - from[1]) * k) / steps]);
+      });
+      const last = positions[positions.length - 1]!;
+      this.lines.add({ positions: [...along, last].map(at), width: 3, material: Material.fromType('Color', { color: Color.ORANGE }) });
     };
 
     if (mode.kind === 'new') {

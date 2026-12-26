@@ -3,7 +3,7 @@ import { strToU8, zipSync } from 'fflate';
 import { describe, expect, it, vi } from 'vitest';
 import type { Feature } from '../kml/model';
 import { Library, type IO, type Layer } from './library';
-import { visibleRows } from './rows';
+import { ancestors, visibleRows } from './rows';
 
 const kml = (body: string) => `<kml><Document>${body}</Document></kml>`;
 const link = (href: string) => `<NetworkLink><name>link</name><Link><href>${href}</href></Link></NetworkLink>`;
@@ -110,6 +110,16 @@ describe('Library', () => {
     library.close(library.roots[0]!.id);
     expect(library.roots).toEqual([]);
     expect(layers).toEqual([]);
+  });
+});
+
+describe('ancestors', () => {
+  const node = (id: string, children: Feature[] = []) => ({ id, children }) as Feature;
+  it('names the folders that must be open to see an item', () => {
+    const tree = [node('a', [node('b', [node('c')])]), node('d')];
+    expect(ancestors(tree, 'c')).toEqual(['a', 'b']);
+    expect(ancestors(tree, 'd')).toEqual([]);
+    expect(ancestors(tree, 'x')).toBeUndefined();
   });
 });
 

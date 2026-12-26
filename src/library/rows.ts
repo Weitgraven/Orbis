@@ -15,3 +15,13 @@ export function visibleRows(roots: Feature[], open: Set<string>): Row[] {
   for (const root of roots) add(root, 0);
   return rows;
 }
+
+/** The folders above an item, outermost first. */
+export function ancestors(roots: Feature[], id: string): string[] | undefined {
+  for (const root of roots) {
+    if (root.id === id) return [];
+    const below = ancestors(root.children, id);
+    if (below) return [root.id, ...below];
+  }
+  return undefined;
+}

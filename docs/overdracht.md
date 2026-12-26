@@ -20,6 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
+- [ ] Phase 3 (see `phase-3.md`): draw, drag points with the trackpad (the map must stay still), move rows by dragging, Save as, Cmd+Q with unsaved work, My Places after restart.
 - [ ] Phase 2: `git pull --rebase`, `npm ci`, `npm run tauri build` (the `.app`, so file association works). Open KML/KMZ with Open…, by dropping and by double-click in Finder; try a few real files of the owner's. Note what fails in `phase-2.md`.
 - [ ] Check at 600 km and closer that no white areas remain over the Wadden Sea and IJsselmeer.
 - [ ] `git pull --rebase`, rebuild, and check that `46.5763, 7.9904` now shows the landscape.
@@ -31,7 +32,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - [x] Add a macOS results section to `phase-0.md` next to the Windows one, including what the owner noticed (stutter, fan, memory).
 
 **PC chat**
-- [ ] Phase 3 (see `phase-3.md`): find why the map shifts after dragging a point, then test the items listed as not tested.
+- [x] Phase 3: fixed the map shifting after dragging a point and tested the editing actions.
 - [x] Fix the blank view after searching coordinates in high mountains (see the macOS results in `phase-1.md`).
 - [x] After the Mac results are pushed: recommend Tauri or Electron.
 
@@ -46,3 +47,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-26, PC: removed the white areas over water; tested on Windows.
 - 2026-12-26, PC: phase 2 built and tested on Windows. Next: Mac test.
 - 2026-12-26, PC: phase 3 built, partly tested, stopped for the night. Mac: nothing to do for phase 3 yet.
+- 2026-12-26, PC: phase 3 finished and tested on Windows. Next: Mac test and the owner's go-ahead for phase 4.

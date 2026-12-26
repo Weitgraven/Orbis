@@ -305,7 +305,7 @@ function freeName(taken: (name: string) => boolean, name: string) {
 }
 
 /** Packed files are added to `files`; they stay there when the paste is undone. */
-export function paste(doc: KmlDocument, files: Map<string, Uint8Array>, clip: Clip, parent: Element, before: Element | null = null): Change {
+export function paste(doc: KmlDocument, files: Map<string, Uint8Array>, clip: Clip, parent: Element, before: Element | null = null): Change & { element: Element } {
   const element = doc.xml.importNode(clip.element, true);
   const styles = clip.styles.map((s) => doc.xml.importNode(s, true));
   const parts = [element, ...styles];
@@ -336,7 +336,7 @@ export function paste(doc: KmlDocument, files: Map<string, Uint8Array>, clip: Cl
   const top = doc.root.source;
   const firstFeature = Array.from(top.children).find((c) => ['Folder', 'Placemark', 'GroundOverlay', 'ScreenOverlay', 'NetworkLink', 'Document'].includes(c.localName)) ?? null;
   const steps = [...added.map((s) => insert(doc, top, s, firstFeature)), insert(doc, parent, element, before)];
-  return together(steps);
+  return { ...together(steps), element };
 }
 
 /** A standalone document holding just this clip. */

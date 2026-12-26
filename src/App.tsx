@@ -144,12 +144,13 @@ export function App() {
       setEditing(undefined);
       stopDrawing();
     };
-    if (action === 'folder') void library.addFolder(id, strings.newFolder);
+    const show = (promise: Promise<string | undefined>) => void promise.then((made) => made && setSelected(made));
+    if (action === 'folder') show(library.addFolder(id, strings.newFolder));
     else if (action === 'save') save(library.save(id));
     else if (action === 'saveAs') save(library.saveAs(id));
     else if (action === 'properties') setEditing(id);
     else if (action === 'copy') void library.copy(id);
-    else if (action === 'paste') void library.paste(id);
+    else if (action === 'paste') show(library.paste(id));
     else if (action === 'delete') {
       if (!library.editable(id) || library.roots.includes(feature)) return;
       const yes = () => {
