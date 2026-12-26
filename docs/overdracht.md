@@ -20,7 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
-- [ ] Check the fixes at the end of `phase-5.md`: `git pull --rebase`, build; no white patch at 52.5788, 5.4307 from about 95 km; "Loading map…" while another year comes in; Cancel and Escape remove a new placemark but not an existing one.
+- [x] Check the fixes at the end of `phase-5.md`: `git pull --rebase`, build; no white patch at 52.5788, 5.4307 from about 95 km; "Loading map…" while another year comes in; Cancel and Escape remove a new placemark but not an existing one.
 - [x] Phase 5 (see `phase-5.md`): `git pull --rebase`, build; time slider in the Netherlands (old and new years), outside without a key (message), with the owner's Esri key if stored, and a KML with TimeStamps. The CSP changed, so check that no imagery is blocked in the built app.
 - [x] Owner, by hand: Cmd+, opens Settings; choose other units (ruler, path, profile, status bar follow); zooming out stops at 30,000 km (pinch and scroll).
 - [x] `git pull --rebase`, build, then: menu Settings… and Cmd+, open the settings; change units there, in the ruler and in a path's properties (all follow, also the status bar); profile over the IJsselmeer must read about 0 m, not -43 m. If the white patch near Flevoland shows again, note its coordinates. Zooming out must stop at 30,000 km (pinch and scroll).
@@ -81,3 +81,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-26, PC: phase 5 built and tested on Windows. Next: Mac test and the owner's go-ahead for phase 6.
 - 2026-12-26, Mac: phase 5 works on macOS except Wayback (no key, untested). White patch located. Next: the owner's go-ahead for phase 6.
 - 2026-12-26, PC: fixed the three points from the macOS test of phase 5. Next: Mac check and the owner's go-ahead for phase 6.
+- 2026-12-26, Mac: the three phase 5 fixes work on macOS. Next: the owner's go-ahead for phase 6.

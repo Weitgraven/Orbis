@@ -43,3 +43,11 @@ Seen along the way:
 
 Not changed: the rectangular edges between two shades of water seen close up. From the tests here they are where PDOK's photos end and the world imagery begins (seen from the layer's outline, not measured at 1.3 km).
 
+### Checked on macOS (commit 64fcd77)
+
+193 tests and lint pass. Driven by the Mac chat.
+
+- From about 95 km the white patch at 52.5788, 5.4307 is gone.
+- "Loading map…" shows in the status bar and the time slider after choosing another year (over Rotterdam).
+- A new placemark is removed by Cancel and by Escape; Cancel and Escape on the existing path leave it in place.
+
