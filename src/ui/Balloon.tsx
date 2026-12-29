@@ -9,7 +9,10 @@ export function Balloon({ library, id, version, onClose }: { library: Library; i
   const body = useRef<HTMLDivElement>(null);
   const found = library.find(id);
   const style = found && resolveStyle(found.doc, found.feature).balloon;
-  const html = useMemo(() => (found ? sanitiseBalloon(fillBalloon(style?.text, found.feature)).html : ''), [found?.feature, style?.text]);
+  const { html, scripted } = useMemo(
+    () => (found ? sanitiseBalloon(fillBalloon(style?.text, found.feature)) : { html: '', scripted: false }),
+    [found?.feature, style?.text],
+  );
 
   // Images come in through the library, which asks before contacting a new host.
   useEffect(() => {
@@ -27,6 +30,7 @@ export function Balloon({ library, id, version, onClose }: { library: Library; i
       <button className="balloon-close" aria-label={strings.close} onClick={onClose}>
         ×
       </button>
+      {scripted && <p className="balloon-note">{strings.scriptBlocked}</p>}
       {/* Sanitised above: nothing in it can run, submit or load by itself. */}
       <div
         ref={body}

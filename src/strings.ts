@@ -83,6 +83,7 @@ export const strings = {
   apply: 'OK',
   nameField: 'Name',
   descriptionField: 'Description',
+  scriptBlocked: 'This balloon uses a script. Orbis does not run scripts from files, so part of it may be missing.',
   latitude: 'Latitude',
   longitude: 'Longitude',
   altitudeMode: 'Altitude',

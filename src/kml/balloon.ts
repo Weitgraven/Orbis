@@ -23,11 +23,20 @@ export function fillBalloon(template: string | undefined, feature: Content): str
   });
 }
 
+/** Scripts, event handlers or script links: things that work in Google Earth and not here. */
+function hasScript(html: string) {
+  // A parsed document that is never shown runs and loads nothing.
+  const parsed = new DOMParser().parseFromString(html, 'text/html');
+  return Array.from(parsed.querySelectorAll('*')).some(
+    (e) => e.localName === 'script' || Array.from(e.attributes).some((a) => a.name.startsWith('on') || /^\s*javascript:/i.test(a.value)),
+  );
+}
+
 /**
  * Removes anything that runs, submits or loads. Images lose their address (kept in data-src and
  * listed) so the app can decide whether to fetch them.
  */
-export function sanitiseBalloon(html: string): { html: string; images: string[] } {
+export function sanitiseBalloon(html: string): { html: string; images: string[]; scripted: boolean } {
   const body = DOMPurify.sanitize(html, {
     RETURN_DOM: true,
     FORBID_TAGS: ['style', 'form', 'input', 'button', 'select', 'textarea', 'video', 'audio', 'source', 'svg', 'math'],
@@ -44,5 +53,5 @@ export function sanitiseBalloon(html: string): { html: string; images: string[] 
     image.setAttribute('data-src', src);
     images.push(src);
   }
-  return { html: body.innerHTML, images };
+  return { html: body.innerHTML, images, scripted: hasScript(html) };
 }

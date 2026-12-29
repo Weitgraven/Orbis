@@ -24,6 +24,7 @@ export interface Style {
   line?: { color?: Rgba; width?: number };
   poly?: { color?: Rgba; fill?: boolean; outline?: boolean };
   balloon?: { text?: string; bgColor?: Rgba; textColor?: Rgba };
+  list?: { type?: string };
 }
 
 export interface FullStyle {
@@ -32,6 +33,7 @@ export interface FullStyle {
   line: { color: Rgba; width: number };
   poly: { color: Rgba; fill: boolean; outline: boolean };
   balloon: { text?: string; bgColor?: Rgba; textColor?: Rgba };
+  list: { type?: string };
 }
 
 export interface Vec2 {
@@ -77,6 +79,8 @@ export interface Feature {
   snippet?: string;
   visible: boolean;
   open: boolean;
+  /** ListStyle checkHideChildren: the list shows this as one item. */
+  hideChildren?: boolean;
   styleUrl?: string;
   style?: Style;
   /** Inline StyleMap: its normal style. */

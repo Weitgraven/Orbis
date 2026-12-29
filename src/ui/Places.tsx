@@ -134,7 +134,7 @@ export function Places(props: {
                   className={`row${feature.id === props.selected ? ' selected' : ''}${drop?.id === feature.id ? ` drop-${drop.where}` : ''}`}
                   style={{ paddingLeft: depth * 14 }}
                 >
-                  <button className="twisty" aria-label={strings.expand} style={{ visibility: feature.children.length ? 'visible' : 'hidden' }} onClick={() => toggle(feature.id)}>
+                  <button className="twisty" aria-label={strings.expand} style={{ visibility: feature.children.length && !feature.hideChildren ? 'visible' : 'hidden' }} onClick={() => toggle(feature.id)}>
                     {open.has(feature.id) ? '▾' : '▸'}
                   </button>
                   <Check feature={feature} onChange={(visible) => library!.setVisible(feature.id, visible)} />

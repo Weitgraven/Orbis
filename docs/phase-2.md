@@ -57,3 +57,13 @@ Not tested: the Open… dialog, dropping a file, double-click in Finder (which a
 Driven by the Mac chat with synthetic input. Works: Open… with a KMZ, dropping a KML from Finder on the window, double-click on a KMZ in Finder (Orbis is the default app for both types on this Mac), and the balloon on clicking a pin on the globe.
 
 Not tested: real files of the owner's.
+
+## Found with a file of the owner's (2026-12-29)
+
+A time zone clock: a network link to a KMZ with polygons and a script in each balloon.
+
+- `checkHideChildren` (ListStyle) was ignored; the list now shows such an item without its content.
+- The clock is a script, which Orbis does not run. The balloon now says so instead of staying empty.
+- Other `listItemType` values (`radioFolder`, `checkOffOnly`) are still not applied.
+
+Checked on Windows, not on macOS. Not in release 0.2.0.

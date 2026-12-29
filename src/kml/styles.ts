@@ -6,11 +6,12 @@ const defaults = (): FullStyle => ({
   line: { color: [255, 255, 255, 255], width: 1 },
   poly: { color: [255, 255, 255, 255], fill: true, outline: true },
   balloon: {},
+  list: {},
 });
 
 function merge(target: FullStyle, style: Style | undefined) {
   if (!style) return;
-  for (const key of ['icon', 'label', 'line', 'poly', 'balloon'] as const) Object.assign(target[key], style[key]);
+  for (const key of ['icon', 'label', 'line', 'poly', 'balloon', 'list'] as const) Object.assign(target[key], style[key]);
 }
 
 /** The shared style behind a "#id" reference, following StyleMaps to their normal style. */

@@ -103,3 +103,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-29, PC: version 0.2.0; Windows installer built and in a draft release. Next: Mac builds the .dmg, then the owner publishes.
 - 2026-12-29, Mac: the universal .dmg of 0.2.0 builds, installs, starts and plays the tour. Next: the owner attaches it to the draft release and publishes.
 - 2026-12-29, PC: release v0.2.0 published with both installers.
+- 2026-12-29, PC: from a file of the owner's: checkHideChildren now works and a balloon with a script says so. Tested on Windows only.

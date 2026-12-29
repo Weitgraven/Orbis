@@ -1,4 +1,5 @@
 import type { AltitudeMode, Feature, FeatureKind, Geometry, KmlDocument, Position, Rgba, Style, StyleMap, Vec2 } from './model';
+import { resolveStyle } from './styles';
 
 /** Direct children with this local name, whatever the namespace prefix. */
 const all = (element: Element, name: string) => Array.from(element.children).filter((c) => c.localName === name);
@@ -58,6 +59,8 @@ function readStyle(element: Element): Style {
   if (poly) style.poly = defined({ color: color(text(poly, 'color')), fill: optionalFlag(poly, 'fill'), outline: optionalFlag(poly, 'outline') });
   const balloon = child(element, 'BalloonStyle');
   if (balloon) style.balloon = defined({ text: text(balloon, 'text'), bgColor: color(text(balloon, 'bgColor')), textColor: color(text(balloon, 'textColor')) });
+  const list = child(element, 'ListStyle');
+  if (list) style.list = defined({ type: text(list, 'listItemType') });
   return style;
 }
 
@@ -206,6 +209,10 @@ function readFeature(element: Element, context: Context, parentVisible: boolean,
     feature.style ??= mapped.style;
   }
   if (feature.styleUrl && !feature.styleUrl.startsWith('#')) doc.warnings.add('external styles');
+
+  // In a Document, a Style with an id is a definition for others, not the Document's own.
+  const defines = kind === 'document' && inline?.hasAttribute('id');
+  if (resolveStyle(doc, defines ? { ...feature, style: undefined } : feature).list.type === 'checkHideChildren') feature.hideChildren = true;
 
   const stamp = child(element, 'TimeStamp');
   const span = child(element, 'TimeSpan');
