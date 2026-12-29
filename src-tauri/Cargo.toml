@@ -1,6 +1,6 @@
 [package]
 name = "orbis"
-version = "0.1.0"
+version = "0.2.0"
 description = "Open-source desktop 3D globe for macOS and Windows, focused on KML/KMZ. Built with Tauri and CesiumJS."
 edition = "2021"
 license = "MIT"
