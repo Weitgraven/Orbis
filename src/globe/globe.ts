@@ -32,6 +32,7 @@ import { strings } from '../strings';
 import { cameraPose, type Pose } from '../tour/pose';
 import type { Step } from '../tour/read';
 import type { Stop } from '../tour/timeline';
+import { renderWhenNeeded } from './idle';
 
 export interface Status {
   lat?: number;
@@ -61,6 +62,7 @@ export class Globe {
   private time?: string;
   private flight = 0;
   private readonly input: ScreenSpaceEventHandler;
+  private readonly stopRendering: () => void;
   private readonly onError: ReportError;
 
   constructor(container: HTMLElement, credits: HTMLElement, onError: ReportError, onStatus: (status: Status) => void) {
@@ -70,9 +72,12 @@ export class Globe {
       baseLayer: false,
       creditContainer: credits,
       useBrowserRecommendedResolution: false,
+      // Simulation time stands still here; it must never be a reason to draw.
+      maximumRenderTimeChange: Infinity,
       contextOptions: { webgl: { powerPreference: 'high-performance' } },
     });
     this.viewer.scene.globe.depthTestAgainstTerrain = true;
+    this.stopRendering = renderWhenNeeded(this.viewer.scene);
 
     const controller = this.viewer.scene.screenSpaceCameraController;
     // Far enough to hold the whole earth with room around it; without a limit it shrinks to nothing.
@@ -316,6 +321,7 @@ export class Globe {
   destroy() {
     window.removeEventListener('keydown', this.onKey);
     this.input.destroy();
+    this.stopRendering();
     this.viewer.destroy();
   }
 }

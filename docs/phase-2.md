@@ -97,3 +97,5 @@ The sideways move while zooming out was not tied to the zones on Windows: the sa
 - Continent-sized fills drawn together still left thin dotted lines. Fills of more than 10° are now drawn one by one; smaller ones stay grouped for speed.
 
 Counted on Windows in six views: 589 pixels without fill before (with every shape already drawn separately), 21 after. This includes the faint dotted line noted above. Polygons around a pole are not cut.
+
+**100% GPU on the Mac with the app left open (2026-12-29, PC).** Cesium drew every screen refresh, also when nothing changed. `src/globe/idle.ts` now draws only when the camera moves, shortly after input, while shapes or tiles are loading, and once a second. On Windows with the time zone clock open and untouched: GPU 3D use of the app went from 26% to 2% or less, one frame a second. Use while moving the globe is unchanged.

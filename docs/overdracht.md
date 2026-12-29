@@ -20,6 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
+- [ ] `git pull --rebase`, build: GPU use must drop to nearly nothing a few seconds after you stop touching the app (check with and without `timezone_clock.kml`; report the numbers). Loading tiles, network links, icons, the time slider, drawing and a tour must still update the screen without moving the mouse. See the end of `phase-2.md`.
 - [ ] `git pull --rebase`, build, open the owner's `timezone_clock.kml`: no holes or dotted lines in the zone fills, also over Australia, India and Russia, while turning the globe. Clicking a zone and switching the file off must still work. See the end of `phase-2.md`.
 - [x] `git pull --rebase`, build, open the owner's `timezone_clock.kml` again: fills must follow the white outlines at 600 km, 4 km and 1 km. Zoom out with the mouse in the middle, once with and once without the zones, and compare where you end up. See the end of `phase-2.md`.
 - [x] `git pull --rebase`, build, then open the owner's `timezone_clock.kml` (the owner hands it over; do not commit it) and click Allow for its host: one row in Places, coloured time zones on the globe, and clicking a zone shows the note that the script is not run. See the end of `phase-2.md`.
@@ -113,3 +114,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-29, PC: fixed the misplaced zone fills; tested on Windows. Next: Mac check.
 - 2026-12-29, Mac: the zone fills now lie on their outlines. A faint dotted line, fixed on the screen, remains (`phase-2.md`). Next: only the checks by hand for the owner are left; the dotted line if the owner minds it.
 - 2026-12-29, PC: fixed holes in large zone fills (seen by the owner on the Mac); tested on Windows. Next: Mac check.
+- 2026-12-29, PC: the globe now draws only when needed (the owner saw 100% GPU on the Mac); measured on Windows. Next: Mac check.
