@@ -57,7 +57,7 @@ const ICON_PIXELS = 32;
 /** Within this distance icons and names are drawn over the terrain instead of sinking into it. */
 const ON_TOP_METRES = 50_000;
 /** Draped fills that reach further than this are cut up; see split.ts. */
-const LARGE_DEGREES = 60;
+const LARGE_DEGREES = 30;
 /** Draped fills wider or taller than this are not drawn together with others. */
 const ALONE_DEGREES = 10;
 

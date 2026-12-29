@@ -122,3 +122,7 @@ Updated without moving the mouse: tiles while loading, the network link, icons, 
 - A dotted line near New Zealand, from 6,000 km above 25 S, 145 E.
 
 **Open bug: in a tilted view a flat patch of colour covers the ground further away.** Play `tests/fixtures/tour.kml` to its end with the zones on (Rotterdam, eye altitude 402 m): the upper half is one plain colour with a jagged lower edge, and the ground does not show through. It stays when nothing moves. Halfway, above Utrecht, there are smaller patches. 1ba9791 shows the same edge, in yellow instead of green, so it is not new. Cause not investigated; not compared with Windows.
+
+**Flat patch in tilted views (2026-12-30, PC).** Windows showed it too. A piece of the GMT +00:00 zone, 47° by 33° and so below the 60° limit, was painted on the ground near Utrecht, far from the zone. Finer triangles did not help; cutting it did. Fills are now cut up from 30°. Checked on Windows: in 80 tilted views at ten places, each fill that painted something belongs there (before: the stray one near Utrecht). Time per frame is the same.
+
+Of the streaks and arcs seen on macOS, none show over New Guinea, New Zealand or close above India in Windows. Left: a thin dark arc near the edge of the globe in the China and Russia views, and a few short dashes (India from 2,000 km, north of the Netherlands). Cutting from 20° made these worse, so they are not solved by cutting.

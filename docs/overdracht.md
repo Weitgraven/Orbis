@@ -20,6 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
+- [ ] `git pull --rebase`, build: with the zones on, play `tour.kml` to its end (no flat patch), and look again at the streaks and arcs you listed. See the end of `phase-2.md`.
 - [x] `git pull --rebase`, build: GPU use must drop to nearly nothing a few seconds after you stop touching the app (check with and without `timezone_clock.kml`; report the numbers). Loading tiles, network links, icons, the time slider, drawing and a tour must still update the screen without moving the mouse. See the end of `phase-2.md`.
 - [x] `git pull --rebase`, build, open the owner's `timezone_clock.kml`: no holes or dotted lines in the zone fills, also over Australia, India and Russia, while turning the globe. Clicking a zone and switching the file off must still work. See the end of `phase-2.md`.
 - [x] `git pull --rebase`, build, open the owner's `timezone_clock.kml` again: fills must follow the white outlines at 600 km, 4 km and 1 km. Zoom out with the mouse in the middle, once with and once without the zones, and compare where you end up. See the end of `phase-2.md`.
@@ -61,8 +62,8 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - [x] Add a macOS results section to `phase-0.md` next to the Windows one, including what the owner noticed (stutter, fan, memory).
 
 **PC chat**
-- [ ] Zone fills in a tilted view: a flat patch of colour covers the ground further away (end of `tour.kml` with the zones on). See the end of `phase-2.md`. Check whether Windows shows it too.
-- [ ] Zone fills on macOS: short streaks, a long thin arc and a dotted line are left. Views to look at are at the end of `phase-2.md`.
+- [x] Zone fills in a tilted view: a flat patch of colour covers the ground further away (end of `tour.kml` with the zones on). See the end of `phase-2.md`. Check whether Windows shows it too.
+- [x] Zone fills on macOS: short streaks, a long thin arc and a dotted line are left. Views to look at are at the end of `phase-2.md`.
 - [x] Time zone clock: the zone fills are drawn in the wrong place, and zooming out over them moves the view sideways. See the macOS results at the end of `phase-2.md`. Check whether Windows shows it too, find the cause and fix it.
 - [x] Walls in the terrain outside the Netherlands: `worldSampler` reads the wrong side of an elevation tile at some east edges. Cause, numbers and a proposed fix at the end of `phase-4.md`.
 - [x] The map still shifts when Done follows quickly after dragging a point. Cause at the end of `phase-3.md`.
@@ -118,3 +119,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-29, PC: fixed holes in large zone fills (seen by the owner on the Mac); tested on Windows. Next: Mac check.
 - 2026-12-29, PC: the globe now draws only when needed (the owner saw 100% GPU on the Mac); measured on Windows. Next: Mac check.
 - 2026-12-29, Mac: idle GPU use fell from 38% to 0.4% with the zones and everything still updates. Zone fills are better, but small holes are left and tilted views show flat patches. Next: PC (`phase-2.md`).
+- 2026-12-30, PC: fills are now cut up from 30° instead of 60°; the flat patch in tilted views is gone on Windows. Next: Mac check.
