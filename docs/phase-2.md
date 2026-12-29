@@ -66,4 +66,18 @@ A time zone clock: a network link to a KMZ with polygons and a script in each ba
 - The clock is a script, which Orbis does not run. The balloon now says so instead of staying empty.
 - Other `listItemType` values (`radioFolder`, `checkOffOnly`) are still not applied.
 
-Checked on Windows, not on macOS. Not in release 0.2.0.
+Checked on Windows, and on macOS below. Not in release 0.2.0.
+
+### macOS results (2026-12-29, commit d058bdd)
+
+213 tests and lint pass. After Allow the file shows as one row in Places, the zones are coloured, and clicking a zone shows `GMT +01:00` with the note that the script is not run.
+
+**Open bug: the zone fills are drawn in the wrong place.** Seen on macOS; not compared with Windows.
+
+- From 600 km above the Netherlands, Drenthe is all green and the yellow/green edge follows the coast, with the yellow fill reaching past the white outline over land. After searching `52.95, 6.65` (eye altitude 1.3 km) that edge runs through the fields there.
+- Between 1.3 km and 4.3 km the edge stays at the same place on the screen while the ground below it changes.
+- Zooming out with the zones on, from 4.3 km to 14 km, moved the view from 52.95 N to 54.62 N. The same zoom step without the zones, from 1.3 km to 4.3 km, stayed in place.
+- Small unfilled streaks, one L-shaped, show in the fill. They are gone when the zones are off.
+- Control: a rectangle on the ground (10 W to 6.65 E, 40 N to 65 N, no `altitudeMode`) keeps its fill exactly on its outline at 5,161 km, 4.3 km and 1.3 km.
+
+Cause not found. The KMZ itself was not inspected on the Mac. First thing to check: the `altitudeMode` and heights of its polygons. Polygons that are not clamped are drawn as flat triangles between their corners (`perPositionHeight` in `src/render/layer.ts`), which cannot follow the globe over large distances.
