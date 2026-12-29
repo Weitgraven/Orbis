@@ -53,3 +53,12 @@ Not tested: saving through the Save as dialog, path, polygon and image overlay, 
 
 Checked by the owner: the Cmd+Q key asks, and Cmd+C / Cmd+V work in text fields.
 
+## macOS check of what was left (2026-12-29, commit 5dfcdf0)
+
+Driven by the Mac chat with synthetic input. Works: drawing a path and a polygon, dragging their points, an image overlay with resizing by its corner, moving a row by dragging, Save as to KML (the tour and the hidden Euromast came through unchanged), Save to a KMZ with the overlay's image in it, and opening the result again.
+
+**Bug: the map shifts when Done follows soon after dragging a point.** The map stays still during the drag and jumps a little after Done. Seen twice, with a path point and an overlay corner; with 8 seconds between the drag and Done (a polygon) it did not happen.
+
+Cause, from reading the code: `stop()` in `src/draw/draw.ts` puts Cesium's inertia back at once. Cesium works out gliding from the time the button was released, so a recent quick drag still glides then. Proposed: put the inertia back only at the next press on the globe, or after the glide has died out. Not tried. The synthetic drags were very quick, which makes the shift larger than by hand.
+
+Not tested: dragging with a real trackpad.

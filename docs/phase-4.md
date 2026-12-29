@@ -62,3 +62,19 @@ Checked by the owner: light mode works, and so does the profile from a saved pat
 
 Checked by the owner: the Cmd+, key, choosing other units, and the 30,000 km zoom limit all work. Not tested: Esri imagery with a real key.
 
+## Tilted close look on macOS (2026-12-29, commit 5dfcdf0)
+
+South Limburg from 2.5 km, tilted 75°: photos and terrain look normal.
+
+**Bug: walls in the terrain outside the Netherlands.** At Lauterbrunnen (46.59, 7.908) a wall hundreds of metres high runs north-south through the valley at 7.91015625° E. It stays after loading. Thin dark cracks show elsewhere in that view; their cause was not looked into.
+
+Cause: in `worldSampler` (`src/sources/terrain.ts`) the last column of a tile lies on its east edge. When that is also the edge of an elevation tile, `mercatorPixel` gives the next tile with `px` 0. The next tile is not loaded (`rect.east - 1e-9`), so `tx` is set back to the last one while `px` stays 0: the height comes from that tile's west side. Read from the live tiles at zoom 12, column 2138, in metres:
+
+| Latitude | Read now | Next tile, `px` 0 (right) | Last tile, `px` 255 |
+| --- | --- | --- | --- |
+| 46.560 | 2753 | 1091 | 1068 |
+| 46.575 | 2437 | 809 | 809 |
+| 46.590 | 2674 | 789 | 788 |
+| 46.605 | 1695 | 857 | 847 |
+
+Proposed: load the next column too when the east edge falls on it, so that neighbouring tiles read the same pixel; at 180° use `px` 255. Not tried. It may also explain the seam south of the Vaalserberg in `phase-1.md`; not checked.

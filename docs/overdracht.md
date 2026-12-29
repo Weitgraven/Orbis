@@ -20,28 +20,29 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
-- [ ] Phase 7, tours (see `phase-7.md`): `git pull --rebase`, build, open `tests/fixtures/tour.kml`, press ▶ and check what `phase-7.md` lists; also with trackpad pinch and scroll (they must pause the tour).
+- [x] Phase 7, tours (see `phase-7.md`): `git pull --rebase`, build, open `tests/fixtures/tour.kml`, press ▶ and check what `phase-7.md` lists; also with trackpad pinch and scroll (they must pause the tour). Pinch is left for the owner, below.
+- [ ] Owner, by hand: pinch on the trackpad while a tour plays (it must pause); drag a path point with the trackpad and wait a few seconds before Done (the map must stay still).
 - [x] Phase 6 (see `phase-6.md` and "Releases" in the README): `git pull --rebase`, `npm ci`, build the universal `.dmg`. Install from it, check that it starts, that double-clicking a KML opens it, and whether a stored key and My Places survive. Tell the owner where the `.dmg` is, for the release.
 - [x] Check the fixes at the end of `phase-5.md`: `git pull --rebase`, build; no white patch at 52.5788, 5.4307 from about 95 km; "Loading map…" while another year comes in; Cancel and Escape remove a new placemark but not an existing one.
 - [x] Phase 5 (see `phase-5.md`): `git pull --rebase`, build; time slider in the Netherlands (old and new years), outside without a key (message), with the owner's Esri key if stored, and a KML with TimeStamps. The CSP changed, so check that no imagery is blocked in the built app.
 - [x] Owner, by hand: Cmd+, opens Settings; choose other units (ruler, path, profile, status bar follow); zooming out stops at 30,000 km (pinch and scroll).
 - [x] `git pull --rebase`, build, then: menu Settings… and Cmd+, open the settings; change units there, in the ruler and in a path's properties (all follow, also the status bar); profile over the IJsselmeer must read about 0 m, not -43 m. If the white patch near Flevoland shows again, note its coordinates. Zooming out must stop at 30,000 km (pinch and scroll).
-- [ ] Owner, by hand (phase 6): double-click a KML in Finder after choosing Orbis as the default; check that a saved key survives installing a newer version.
-- [ ] Owner, by hand: a tilted close look at the terrain (light mode works) (see the macOS results in `phase-4.md`).
+- [ ] Owner, by hand (phase 6): check that a saved key survives installing a newer version.
+- [x] A tilted close look at the terrain: fine in Limburg, wrong in the Alps (see the end of `phase-4.md`).
 - [x] Phase 4 (see `phase-4.md`): `git pull --rebase`, `npm ci`, build; try the four ruler tools, the elevation profile (also light mode), and check the terrain in the Netherlands from 60 km and from close by.
 - [x] Owner: press the Cmd+Q key with unsaved work, and try Cmd+C / Cmd+V in a text field.
 - [x] `git pull --rebase`, `npm run tauri build`, then: change an opened file, press Cmd+Q and also use menu Quit Orbis (both must ask; Cancel keeps the app open); quit with nothing unsaved (must quit at once). Check that Cmd+C and Cmd+V still work in text fields.
-- [ ] Owner, later, by hand at the Mac (not over remote). Start with `open src-tauri/target/release/bundle/macos/Orbis.app`:
-  - [ ] Open a KML/KMZ file with **Open…**
-  - [ ] Drop a file on the window
-  - [ ] Double-click a file in Finder
+- [ ] Owner, later, by hand at the Mac. The ticked ones were done by the Mac chat with a synthetic mouse:
+  - [x] Open a KML/KMZ file with **Open…**
+  - [x] Drop a file on the window
+  - [x] Double-click a file in Finder
   - [ ] Try a few real files of your own
-  - [ ] Draw a path and a polygon, and add an image overlay
+  - [x] Draw a path and a polygon, and add an image overlay
   - [ ] Drag points with the trackpad (the map must stay still)
-  - [ ] Drag rows in the list to move them
-  - [ ] Save with **Save as**
-- [ ] Phase 3 (see `phase-3.md`): draw, drag points with the trackpad (the map must stay still), move rows by dragging, Save as, Cmd+Q with unsaved work, My Places after restart.
-- [ ] Phase 2: `git pull --rebase`, `npm ci`, `npm run tauri build` (the `.app`, so file association works). Open KML/KMZ with Open…, by dropping and by double-click in Finder; try a few real files of the owner's. Note what fails in `phase-2.md`.
+  - [x] Drag rows in the list to move them
+  - [x] Save with **Save as**
+- [x] Phase 3 (see `phase-3.md`; the trackpad is left for the owner): draw, drag points with the trackpad (the map must stay still), move rows by dragging, Save as, Cmd+Q with unsaved work, My Places after restart.
+- [x] Phase 2 (the owner's real files are left for the owner): `git pull --rebase`, `npm ci`, `npm run tauri build` (the `.app`, so file association works). Open KML/KMZ with Open…, by dropping and by double-click in Finder; try a few real files of the owner's. Note what fails in `phase-2.md`.
 - [x] Check at 600 km and closer that no white areas remain over the Wadden Sea and IJsselmeer.
 - [x] `git pull --rebase`, rebuild, and check that `46.5763, 7.9904` now shows the landscape.
 - [x] Phase 1: `git pull --rebase`, `npm ci`, `npm run tauri build -- --no-bundle`.
@@ -52,6 +53,8 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - [x] Add a macOS results section to `phase-0.md` next to the Windows one, including what the owner noticed (stutter, fan, memory).
 
 **PC chat**
+- [ ] Walls in the terrain outside the Netherlands: `worldSampler` reads the wrong side of an elevation tile at some east edges. Cause, numbers and a proposed fix at the end of `phase-4.md`.
+- [ ] The map still shifts when Done follows quickly after dragging a point. Cause at the end of `phase-3.md`.
 - [x] From the macOS test of phase 5: white patch, loading sign, Cancel on a new item (see the end of `phase-5.md`).
 - [x] Units and Settings (asked by the owner on 2026-12-26): one choice (System default, Metric, Imperial, Nautical) for ruler, profile, status bar and paths; Settings… with Cmd+, in the macOS app menu.
 - [x] Elevation profile reads -43 m over open water.
@@ -91,3 +94,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-26, PC: draft release v0.1.0 made with both installers. The repository is public. Next: the owner publishes the draft.
 - 2026-12-26, PC: release v0.1.0 published. Phase 6 is done. Next: phase 7 is optional and needs the owner's choice first.
 - 2026-12-29, PC: phase 7, part tours, built and tested on Windows. Offline areas and 3D cities were not chosen. Next: Mac test.
+- 2026-12-29, Mac: phase 7 works on macOS; the open points of phases 2 and 3 tested. Two bugs for the PC chat: walls in the world terrain, and the map shifting after a quick Done. Left for the owner: trackpad, real files, stored key after an update.

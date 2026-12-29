@@ -51,3 +51,9 @@ Not tested: the Open… dialog, dropping a file, double-click in Finder (which a
 
 - Nothing is remembered after closing; My Places comes with editing (phase 3).
 - A network link folder closes again when its content really changes.
+
+## macOS check of what was left (2026-12-29, commit 5dfcdf0)
+
+Driven by the Mac chat with synthetic input. Works: Open… with a KMZ, dropping a KML from Finder on the window, double-click on a KMZ in Finder (Orbis is the default app for both types on this Mac), and the balloon on clicking a pin on the globe.
+
+Not tested: real files of the owner's.
