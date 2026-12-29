@@ -62,3 +62,5 @@ Driven by the Mac chat with synthetic input. Works: drawing a path and a polygon
 Cause, from reading the code: `stop()` in `src/draw/draw.ts` puts Cesium's inertia back at once. Cesium works out gliding from the time the button was released, so a recent quick drag still glides then. Proposed: put the inertia back only at the next press on the globe, or after the glide has died out. Not tried. The synthetic drags were very quick, which makes the shift larger than by hand.
 
 Not tested: dragging with a real trackpad.
+
+**Fixed on the PC (2026-12-29):** gliding stays off until 5 seconds after the last drag. Seen on Windows with a quick synthetic drag followed by Done: the map stays put.

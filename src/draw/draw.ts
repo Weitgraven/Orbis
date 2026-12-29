@@ -20,6 +20,9 @@ import { pin } from '../render/pin';
 import { addPoint, finishRuler, newRuler, outline, removeLastPoint, shownPoints, type Ruler, type RulerTool } from './ruler';
 import { handles, insertVertex, moveVertex, overlayCorner, removeVertex, resizeOverlay, rings, type Editable, type Handle } from './shape';
 
+/** After this long a drag no longer makes the camera glide. */
+const GLIDE_MS = 5000;
+
 export interface Box {
   north: number;
   south: number;
@@ -45,6 +48,8 @@ export class Draw {
   private pointer?: [number, number];
   private dragging?: Handle | 'centre' | 'corner';
   private inertia?: [number, number];
+  private draggedAt = -Infinity;
+  private glide?: ReturnType<typeof setTimeout>;
   private readonly viewer: CesiumWidget;
 
   constructor(viewer: CesiumWidget) {
@@ -97,6 +102,7 @@ export class Draw {
 
   /** Without this the globe keeps gliding after a quick drag of a point. In Cesium, 1 (not 0) turns it off. */
   private stopGliding() {
+    clearTimeout(this.glide);
     const controller = this.viewer.scene.screenSpaceCameraController;
     this.inertia ??= [controller.inertiaSpin, controller.inertiaTranslate];
     controller.inertiaSpin = controller.inertiaTranslate = 1;
@@ -126,9 +132,25 @@ export class Draw {
     this.dragging = undefined;
     const controller = this.viewer.scene.screenSpaceCameraController;
     controller.enableInputs = true;
-    if (this.inertia) [controller.inertiaSpin, controller.inertiaTranslate] = this.inertia;
-    this.inertia = undefined;
+    this.resumeGliding();
     this.render();
+  }
+
+  /**
+   * Cesium glides on from the moment the button was let go, also when it was told not to back then.
+   * So gliding only comes back once the last drag is too long ago to move anything.
+   */
+  private resumeGliding() {
+    clearTimeout(this.glide);
+    if (!this.inertia) return;
+    const wait = this.draggedAt + GLIDE_MS - Date.now();
+    if (wait > 0) {
+      this.glide = setTimeout(() => this.resumeGliding(), wait);
+      return;
+    }
+    const controller = this.viewer.scene.screenSpaceCameraController;
+    [controller.inertiaSpin, controller.inertiaTranslate] = this.inertia;
+    this.inertia = undefined;
   }
 
   finish() {
@@ -178,6 +200,7 @@ export class Draw {
   private release() {
     if (!this.dragging) return;
     this.dragging = undefined;
+    this.draggedAt = Date.now();
     // The camera reads the mouse once per frame. The last movement and this release can fall in
     // the same frame, so hand the camera back only after that frame has passed.
     const stop = this.viewer.scene.postRender.addEventListener(() => {
@@ -287,6 +310,7 @@ export class Draw {
   }
 
   destroy() {
+    clearTimeout(this.glide);
     this.input.destroy();
     if (this.viewer.isDestroyed()) return;
     for (const collection of [this.points, this.lines, this.markers, this.spot]) this.viewer.scene.primitives.remove(collection);

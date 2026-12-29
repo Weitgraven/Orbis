@@ -24,6 +24,11 @@ export function mercatorPixel(lon: number, lat: number, zoom: number) {
   return { tx: gx >> 8, ty: gy >> 8, px: gx & 255, py: gy & 255 };
 }
 
+/** The tiles needed to read any point of the rectangle, its edges included. */
+export function mercatorRange(rect: Rect, zoom: number) {
+  return { nw: mercatorPixel(rect.west, rect.north, zoom), se: mercatorPixel(rect.east, rect.south, zoom) };
+}
+
 export function decodeTerrarium(r: number, g: number, b: number): number {
   return r * 256 + g + b / 256 - 32768;
 }

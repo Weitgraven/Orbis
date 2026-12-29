@@ -20,6 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
+- [ ] `git pull --rebase`, build: no wall at Lauterbrunnen (46.59, 7.908, tilted, about 3 km); drag a path point and press Done at once, the map must stay still. Also look at the seam south of the Vaalserberg (`phase-1.md`).
 - [x] Phase 7, tours (see `phase-7.md`): `git pull --rebase`, build, open `tests/fixtures/tour.kml`, press ▶ and check what `phase-7.md` lists; also with trackpad pinch and scroll (they must pause the tour). Pinch is left for the owner, below.
 - [ ] Owner, by hand: pinch on the trackpad while a tour plays (it must pause); drag a path point with the trackpad and wait a few seconds before Done (the map must stay still).
 - [x] Phase 6 (see `phase-6.md` and "Releases" in the README): `git pull --rebase`, `npm ci`, build the universal `.dmg`. Install from it, check that it starts, that double-clicking a KML opens it, and whether a stored key and My Places survive. Tell the owner where the `.dmg` is, for the release.
@@ -53,8 +54,8 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - [x] Add a macOS results section to `phase-0.md` next to the Windows one, including what the owner noticed (stutter, fan, memory).
 
 **PC chat**
-- [ ] Walls in the terrain outside the Netherlands: `worldSampler` reads the wrong side of an elevation tile at some east edges. Cause, numbers and a proposed fix at the end of `phase-4.md`.
-- [ ] The map still shifts when Done follows quickly after dragging a point. Cause at the end of `phase-3.md`.
+- [x] Walls in the terrain outside the Netherlands: `worldSampler` reads the wrong side of an elevation tile at some east edges. Cause, numbers and a proposed fix at the end of `phase-4.md`.
+- [x] The map still shifts when Done follows quickly after dragging a point. Cause at the end of `phase-3.md`.
 - [x] From the macOS test of phase 5: white patch, loading sign, Cancel on a new item (see the end of `phase-5.md`).
 - [x] Units and Settings (asked by the owner on 2026-12-26): one choice (System default, Metric, Imperial, Nautical) for ruler, profile, status bar and paths; Settings… with Cmd+, in the macOS app menu.
 - [x] Elevation profile reads -43 m over open water.
@@ -95,3 +96,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-26, PC: release v0.1.0 published. Phase 6 is done. Next: phase 7 is optional and needs the owner's choice first.
 - 2026-12-29, PC: phase 7, part tours, built and tested on Windows. Offline areas and 3D cities were not chosen. Next: Mac test.
 - 2026-12-29, Mac: phase 7 works on macOS; the open points of phases 2 and 3 tested. Two bugs for the PC chat: walls in the world terrain, and the map shifting after a quick Done. Left for the owner: trackpad, real files, stored key after an update.
+- 2026-12-29, PC: fixed the terrain walls and the shift after a quick Done; tested on Windows. Next: Mac check.

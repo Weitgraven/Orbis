@@ -18,7 +18,7 @@ import { worldHeightToEllipsoid } from '../geo/heights';
 import { classifyRect, createRowMask } from '../geo/nlMask';
 import { rasterizeMesh } from '../geo/rasterize';
 import { dutchHeight, PDOK_DATA_LEVEL, terrainKind } from '../geo/terrainKind';
-import { decodeTerrarium, geographicRect, mercatorPixel, type Rect } from '../geo/tiles';
+import { decodeTerrarium, geographicRect, mercatorPixel, mercatorRange, type Rect } from '../geo/tiles';
 import { strings } from '../strings';
 import type { TerrainSource } from './types';
 
@@ -98,8 +98,7 @@ const meshMinimum = (data: TerrainData) => (data as unknown as { _minimumHeight:
 /** Fetches every elevation tile under the rectangle and returns a height lookup in ellipsoidal metres. */
 async function worldSampler(rect: Rect, level: number) {
   const zoom = Math.max(0, Math.min(WORLD_MAX_LEVEL, level - 1));
-  const nw = mercatorPixel(rect.west, rect.north, zoom);
-  const se = mercatorPixel(rect.east - 1e-9, rect.south + 1e-9, zoom);
+  const { nw, se } = mercatorRange(rect, zoom);
   const tiles = new Map<string, Uint8ClampedArray>();
   const loads: Promise<void>[] = [];
   for (let tx = nw.tx; tx <= se.tx; tx++) {
