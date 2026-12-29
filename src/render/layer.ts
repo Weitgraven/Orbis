@@ -39,6 +39,7 @@ import { resolveStyle } from '../kml/styles';
 import { groundHeights } from '../sources/terrain';
 import { fillGroups, type Fill } from './fillGroups';
 import { rotatedBox } from './overlayBox';
+import { splitPolygon } from './split';
 import { pin } from './pin';
 
 export interface Screen {
@@ -55,6 +56,10 @@ const NEAR_LABELS_METRES = 30_000;
 const ICON_PIXELS = 32;
 /** Within this distance icons and names are drawn over the terrain instead of sinking into it. */
 const ON_TOP_METRES = 50_000;
+/** Draped fills that reach further than this are cut up; see split.ts. */
+const LARGE_DEGREES = 60;
+/** Draped fills wider or taller than this are not drawn together with others. */
+const ALONE_DEGREES = 10;
 
 const color = (c: Rgba) => new Color(c[0] / 255, c[1] / 255, c[2] / 255, c[3] / 255);
 const nextFrame = () => new Promise((resolve) => setTimeout(resolve));
@@ -234,11 +239,15 @@ export class DocumentLayer {
             new PolygonHierarchy(toPoints(geometry.outer), geometry.holes.map((h) => new PolygonHierarchy(toPoints(h))));
           if (style.poly.fill) {
             if (clamped) {
-              const shape = new PolygonGeometry({ polygonHierarchy: hierarchy((r) => r.map(([lon, lat]) => Cartesian3.fromDegrees(lon, lat))) });
-              const lons = geometry.outer.map((p) => p[0]);
-              const lats = geometry.outer.map((p) => p[1]);
-              const rect = { west: least(lons), south: least(lats), east: most(lons), north: most(lats) };
-              groundFills.push({ owner: id, geometry: instance(id, shape, style.poly.color), color: style.poly.color.join(), rect });
+              const parts = splitPolygon(geometry.outer, geometry.holes, LARGE_DEGREES);
+              const flat = (ring: Position[]) => new PolygonHierarchy(ring.map(([lon, lat]) => Cartesian3.fromDegrees(lon, lat)));
+              for (const part of parts) {
+                const shape = new PolygonGeometry({ polygonHierarchy: new PolygonHierarchy(flat(part.outer).positions, part.holes.map(flat)) });
+                const lons = part.outer.map((p) => p[0]);
+                const lats = part.outer.map((p) => p[1]);
+                const rect = { west: least(lons), south: least(lats), east: most(lons), north: most(lats) };
+                groundFills.push({ owner: id, geometry: instance(id, shape, style.poly.color), color: style.poly.color.join(), rect, alone: rect.east - rect.west > ALONE_DEGREES || rect.north - rect.south > ALONE_DEGREES });
+              }
             } else {
               const shape = new PolygonGeometry({ polygonHierarchy: hierarchy(lifted), perPositionHeight: true, vertexFormat: PerInstanceColorAppearance.FLAT_VERTEX_FORMAT });
               fills.push({ owner: id, geometry: instance(id, shape, style.poly.color) });

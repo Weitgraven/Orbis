@@ -90,3 +90,10 @@ The sideways move while zooming out was not tied to the zones on Windows: the sa
 
 - The faint dotted line shows on macOS too, at every height from 600 km to 0.8 km, over the yellow fill. It stays at the same place on the screen while the map moves, so it is not in the data. Cause not investigated.
 - Zooming out from 1.3 km to about 14 km, mouse meant to be in the middle: without the zones the view stayed on 52.95 N, 6.65 E; with them it ended about 1.4 km away in one run and about 11 km away in another. In the 11 km run no mouse position over the map had been sent before. The synthetic wheel does not pass on the mouse position: a zoom aimed at another point still went around the last click. So these numbers do not show that the zones cause a shift, and the earlier jump of 1.7 degrees did not come back. A check with a real mouse or trackpad is left for the owner.
+
+**Holes and dotted lines in large fills (2026-12-29, PC).** The owner saw dark patches in the fills on the Mac, which belonged to a zone on the other side of the globe. Two causes in Cesium's draping:
+
+- A polygon is flattened onto one plane before it is triangulated; only from 180° does Cesium use another method. A zone from 89.9° S to 89.9° N falls just short. `src/render/split.ts` now cuts fills of more than 60° into pieces.
+- Continent-sized fills drawn together still left thin dotted lines. Fills of more than 10° are now drawn one by one; smaller ones stay grouped for speed.
+
+Counted on Windows in six views: 589 pixels without fill before (with every shape already drawn separately), 21 after. This includes the faint dotted line noted above. Polygons around a pole are not cut.

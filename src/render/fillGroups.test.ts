@@ -16,6 +16,12 @@ describe('grouping draped fills', () => {
     expect(names(fillGroups([fill('a', 'red', 0, 10), fill('b', 'green', 5, 15), fill('c', 'red', 8, 9)]))).toEqual([['a', 'c'], ['b']]);
   });
 
+  it('draws a fill that asks for it on its own', () => {
+    const big = { ...fill('b', 'red', 0, 10), alone: true };
+    expect(names(fillGroups([fill('a', 'red', 0, 10), big, fill('c', 'red', 0, 10)]))).toEqual([['a', 'c'], ['b']]);
+    expect(names(fillGroups([big, fill('a', 'red', 0, 10)]))).toEqual([['a'], ['b']]);
+  });
+
   it('limits the size of a group', () => {
     const many = Array.from({ length: 5 }, (_, i) => fill(`${i}`, 'red', 0, 1));
     expect(fillGroups(many, 2).map((g) => g.length)).toEqual([2, 2, 1]);
