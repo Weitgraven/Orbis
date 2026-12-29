@@ -99,3 +99,26 @@ The sideways move while zooming out was not tied to the zones on Windows: the sa
 Counted on Windows in six views: 589 pixels without fill before (with every shape already drawn separately), 21 after. This includes the faint dotted line noted above. Polygons around a pole are not cut.
 
 **100% GPU on the Mac with the app left open (2026-12-29, PC).** Cesium drew every screen refresh, also when nothing changed. `src/globe/idle.ts` now draws only when the camera moves, shortly after input, while shapes or tiles are loading, and once a second. On Windows with the time zone clock open and untouched: GPU 3D use of the app went from 26% to 2% or less, one frame a second. Use while moving the globe is unchanged.
+
+### macOS check of the large fills and idle drawing (2026-12-29, commit be6bec5)
+
+226 tests and lint pass.
+
+**Idle GPU use: fixed.** GPU time of the app's WebKit GPU process (`accumulatedGPUTime` in `ioreg -c AGXDeviceUserClient`), window in view, untouched, over 6 to 8 seconds:
+
+| | 1ba9791 | be6bec5 |
+|---|---|---|
+| Without zones: GPU / CPU | 12.0% / 27.9% | 0.3% / 9.6% |
+| With zones: GPU / CPU | 37.6% / 46.9% | 0.4% / 12.4% |
+
+After a session of flying, a tour, the time slider and drawing it was back at 0.4%. CPU is that of the app, its GPU process and its page together.
+
+Updated without moving the mouse: tiles while loading, the network link, icons, a flight, the whole tour with its pause, places and older aerial photos after a click in the time slider, and a path drawn with clicks.
+
+**Large fills: better, not free of holes.** Clicking a zone (GMT +09:30 in Australia) and switching the file off and on work. Left over, all gone when the zones are off:
+
+- Short dark streaks, such as over New Guinea and India from 160 km to 2,000 km, and two dots north of the Netherlands at 600 km.
+- A long thin dark arc: over China seen from 5,000 km above 22 N, 79 E; also right of the view from 6,000 km above 62 N, 95 E. 1ba9791 did not show it in the India view, but had larger holes there.
+- A dotted line near New Zealand, from 6,000 km above 25 S, 145 E.
+
+**Open bug: in a tilted view a flat patch of colour covers the ground further away.** Play `tests/fixtures/tour.kml` to its end with the zones on (Rotterdam, eye altitude 402 m): the upper half is one plain colour with a jagged lower edge, and the ground does not show through. It stays when nothing moves. Halfway, above Utrecht, there are smaller patches. 1ba9791 shows the same edge, in yellow instead of green, so it is not new. Cause not investigated; not compared with Windows.
