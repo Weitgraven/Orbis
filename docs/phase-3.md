@@ -64,3 +64,5 @@ Cause, from reading the code: `stop()` in `src/draw/draw.ts` puts Cesium's inert
 Not tested: dragging with a real trackpad.
 
 **Fixed on the PC (2026-12-29):** gliding stays off until 5 seconds after the last drag. Seen on Windows with a quick synthetic drag followed by Done: the map stays put.
+
+**Checked on macOS (2026-12-29, commit 91932db):** a quick synthetic drag of a path point followed at once by Done; the map stays put.

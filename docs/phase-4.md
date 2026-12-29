@@ -80,3 +80,5 @@ Cause: in `worldSampler` (`src/sources/terrain.ts`) the last column of a tile li
 Proposed: load the next column too when the east edge falls on it, so that neighbouring tiles read the same pixel; at 180° use `px` 255. Not tried. It may also explain the seam south of the Vaalserberg in `phase-1.md`; not checked.
 
 **Fixed on the PC (2026-12-29):** the sampler now loads every tile up to and including the east and south edge (`mercatorRange`). Seen on Windows at Lauterbrunnen: no wall. The thin cracks and the Vaalserberg seam were not looked into.
+
+**Checked on macOS (2026-12-29, commit 91932db):** no wall at Lauterbrunnen from 5 km, tilted 75°, and no dark cracks in that view either. No seam south of the Vaalserberg from 4 km, tilted 70°, looking north and east; the exact spot of the earlier one was not recorded.

@@ -73,7 +73,7 @@ PDOK sends JPEG only and paints places without a photo white, with a ragged almo
 ## Known faults
 
 - The edge of the PDOK photos over open water is visible as a staircase, because Sentinel-2 has a different colour.
-- A straight seam can show in the terrain at a tile edge just outside the border south of the Vaalserberg. It predates the offset; cause not investigated.
+- A straight seam can show in the terrain at a tile edge just outside the border south of the Vaalserberg. It predates the offset; cause not investigated. Not seen any more on macOS after the tile edge fix of 2026-12-29 (see the end of `phase-4.md`).
 - Colour difference between PDOK photos and Sentinel-2 at the border.
 - Thin black lines showed in the terrain in the Alps on Windows while looking at it at an angle; cause not investigated.
 - Imagery date is not shown: the current sources give none.
