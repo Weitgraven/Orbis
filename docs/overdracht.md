@@ -20,7 +20,8 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
-- [ ] Release 0.2.0: `git pull --rebase`, `npm ci`, build the universal `.dmg` (see "Releases" in the README), install from it and check that it starts and plays `tests/fixtures/tour.kml`. Give the owner the `.dmg` for the draft release `v0.2.0`.
+- [ ] Owner: attach `Orbis_0.2.0_universal.dmg` from the Mac (`src-tauri/target/universal-apple-darwin/release/bundle/dmg/`) to the draft release `v0.2.0`, then publish it.
+- [x] Release 0.2.0: `git pull --rebase`, `npm ci`, build the universal `.dmg` (see "Releases" in the README), install from it and check that it starts and plays `tests/fixtures/tour.kml`. Give the owner the `.dmg` for the draft release `v0.2.0`.
 - [x] `git pull --rebase`, build: no wall at Lauterbrunnen (46.59, 7.908, tilted, about 3 km); drag a path point and press Done at once, the map must stay still. Also look at the seam south of the Vaalserberg (`phase-1.md`).
 - [x] Phase 7, tours (see `phase-7.md`): `git pull --rebase`, build, open `tests/fixtures/tour.kml`, press ▶ and check what `phase-7.md` lists; also with trackpad pinch and scroll (they must pause the tour). Pinch is left for the owner, below.
 - [ ] Owner, by hand: pinch on the trackpad while a tour plays (it must pause); drag a path point with the trackpad and wait a few seconds before Done (the map must stay still).
@@ -100,3 +101,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-29, PC: fixed the terrain walls and the shift after a quick Done; tested on Windows. Next: Mac check.
 - 2026-12-29, Mac: both fixes work on macOS and the seam near the Vaalserberg no longer shows. Next: only the checks by hand for the owner are left.
 - 2026-12-29, PC: version 0.2.0; Windows installer built and in a draft release. Next: Mac builds the .dmg, then the owner publishes.
+- 2026-12-29, Mac: the universal .dmg of 0.2.0 builds, installs, starts and plays the tour. Next: the owner attaches it to the draft release and publishes.

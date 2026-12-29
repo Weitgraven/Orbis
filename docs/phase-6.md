@@ -31,3 +31,8 @@ The Windows installer builds (about 9.5 MB); the built program opens a KML file 
 
 Not tested: an actual double-click in Finder; the Gatekeeper **Open Anyway** step (a locally built `.dmg` is not quarantined); the Intel half on an Intel Mac; whether a stored key survives (no key is stored on this Mac). With an ad-hoc signature macOS may ask for keychain access again after an update.
 
+## macOS results for 0.2.0 (2026-12-29, commit a851d5f)
+
+211 tests and lint pass. `Orbis_0.2.0_universal.dmg` (22.7 MB, SHA-256 `596a6c25a4b67b91800e00e8260cf260d5ba5e03236f1fee82b31ce0075595be`) holds `x86_64` and `arm64`, passes `codesign --verify` (ad-hoc) and ships the licence and notices. The app copied from it to Applications starts and plays `tests/fixtures/tour.kml` to the end.
+
+Not tested: the Intel half on an Intel Mac, the Gatekeeper **Open Anyway** step, a stored key after the update.
