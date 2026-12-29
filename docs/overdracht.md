@@ -20,6 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
+- [ ] `git pull --rebase`, build, then open the owner's `timezone_clock.kml` (the owner hands it over; do not commit it) and click Allow for its host: one row in Places, coloured time zones on the globe, and clicking a zone shows the note that the script is not run. See the end of `phase-2.md`.
 - [x] Owner: attach `Orbis_0.2.0_universal.dmg` from the Mac (`src-tauri/target/universal-apple-darwin/release/bundle/dmg/`) to the draft release `v0.2.0`, then publish it.
 - [x] Release 0.2.0: `git pull --rebase`, `npm ci`, build the universal `.dmg` (see "Releases" in the README), install from it and check that it starts and plays `tests/fixtures/tour.kml`. Give the owner the `.dmg` for the draft release `v0.2.0`.
 - [x] `git pull --rebase`, build: no wall at Lauterbrunnen (46.59, 7.908, tilted, about 3 km); drag a path point and press Done at once, the map must stay still. Also look at the seam south of the Vaalserberg (`phase-1.md`).
