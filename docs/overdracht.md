@@ -20,12 +20,13 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
-- [ ] `git pull --rebase`, build, open the owner's `timezone_clock.kml` again: fills must follow the white outlines at 600 km, 4 km and 1 km. Zoom out with the mouse in the middle, once with and once without the zones, and compare where you end up. See the end of `phase-2.md`.
+- [x] `git pull --rebase`, build, open the owner's `timezone_clock.kml` again: fills must follow the white outlines at 600 km, 4 km and 1 km. Zoom out with the mouse in the middle, once with and once without the zones, and compare where you end up. See the end of `phase-2.md`.
 - [x] `git pull --rebase`, build, then open the owner's `timezone_clock.kml` (the owner hands it over; do not commit it) and click Allow for its host: one row in Places, coloured time zones on the globe, and clicking a zone shows the note that the script is not run. See the end of `phase-2.md`.
 - [x] Owner: attach `Orbis_0.2.0_universal.dmg` from the Mac (`src-tauri/target/universal-apple-darwin/release/bundle/dmg/`) to the draft release `v0.2.0`, then publish it.
 - [x] Release 0.2.0: `git pull --rebase`, `npm ci`, build the universal `.dmg` (see "Releases" in the README), install from it and check that it starts and plays `tests/fixtures/tour.kml`. Give the owner the `.dmg` for the draft release `v0.2.0`.
 - [x] `git pull --rebase`, build: no wall at Lauterbrunnen (46.59, 7.908, tilted, about 3 km); drag a path point and press Done at once, the map must stay still. Also look at the seam south of the Vaalserberg (`phase-1.md`).
 - [x] Phase 7, tours (see `phase-7.md`): `git pull --rebase`, build, open `tests/fixtures/tour.kml`, press ▶ and check what `phase-7.md` lists; also with trackpad pinch and scroll (they must pause the tour). Pinch is left for the owner, below.
+- [ ] Owner, by hand: with `timezone_clock.kml` open, zoom out with the trackpad or mouse wheel; the place under the pointer must stay there.
 - [ ] Owner, by hand: pinch on the trackpad while a tour plays (it must pause); drag a path point with the trackpad and wait a few seconds before Done (the map must stay still).
 - [x] Phase 6 (see `phase-6.md` and "Releases" in the README): `git pull --rebase`, `npm ci`, build the universal `.dmg`. Install from it, check that it starts, that double-clicking a KML opens it, and whether a stored key and My Places survive. Tell the owner where the `.dmg` is, for the release.
 - [x] Check the fixes at the end of `phase-5.md`: `git pull --rebase`, build; no white patch at 52.5788, 5.4307 from about 95 km; "Loading map…" while another year comes in; Cancel and Escape remove a new placemark but not an existing one.
@@ -109,3 +110,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-29, PC: from a file of the owner's: checkHideChildren now works and a balloon with a script says so. Tested on Windows only.
 - 2026-12-29, Mac: the time zone clock shows one row, coloured zones and the script note, but the zone fills are drawn in the wrong place. Next: PC looks for the cause (`phase-2.md`).
 - 2026-12-29, PC: fixed the misplaced zone fills; tested on Windows. Next: Mac check.
+- 2026-12-29, Mac: the zone fills now lie on their outlines. A faint dotted line, fixed on the screen, remains (`phase-2.md`). Next: only the checks by hand for the owner are left; the dotted line if the owner minds it.
