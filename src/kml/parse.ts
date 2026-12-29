@@ -136,7 +136,7 @@ const KINDS: Record<string, FeatureKind> = {
   ScreenOverlay: 'screenOverlay',
   NetworkLink: 'networkLink',
   PhotoOverlay: 'unsupported',
-  Tour: 'unsupported',
+  Tour: 'tour',
 };
 
 const GEOMETRIES = new Set(['Point', 'LineString', 'LinearRing', 'Polygon', 'MultiGeometry', 'Track', 'MultiTrack', 'Model']);

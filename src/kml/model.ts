@@ -66,6 +66,7 @@ export type FeatureKind =
   | 'groundOverlay'
   | 'screenOverlay'
   | 'networkLink'
+  | 'tour'
   | 'unsupported';
 
 export interface Feature {

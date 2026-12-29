@@ -336,3 +336,23 @@ button[aria-pressed='true'] {
   flex: 1;
   min-width: 0;
 }
+.tour-bar {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(460px, calc(100% - 16px));
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: Canvas;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+}
+.tour-bar header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tour-bar p {
+  margin: 4px 0 0;
+}

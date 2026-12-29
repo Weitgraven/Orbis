@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name>Rondje Nederland</name>
+    <Placemark id="dom">
+      <name>Domtoren</name>
+      <description>De toren van de Dom in Utrecht.</description>
+      <Point><coordinates>5.1214,52.0907,0</coordinates></Point>
+    </Placemark>
+    <Placemark id="euromast">
+      <name>Euromast</name>
+      <visibility>0</visibility>
+      <Point><coordinates>4.4667,51.9054,0</coordinates></Point>
+    </Placemark>
+    <gx:Tour>
+      <name>Utrecht en Rotterdam</name>
+      <gx:Playlist>
+        <gx:FlyTo>
+          <gx:duration>4</gx:duration>
+          <LookAt>
+            <longitude>5.1214</longitude><latitude>52.0907</latitude><altitude>0</altitude>
+            <heading>0</heading><tilt>60</tilt><range>900</range>
+          </LookAt>
+        </gx:FlyTo>
+        <gx:AnimatedUpdate>
+          <Update>
+            <targetHref/>
+            <Change><Placemark targetId="dom"><gx:balloonVisibility>1</gx:balloonVisibility></Placemark></Change>
+          </Update>
+        </gx:AnimatedUpdate>
+        <gx:Wait><gx:duration>3</gx:duration></gx:Wait>
+        <gx:TourControl><gx:playMode>pause</gx:playMode></gx:TourControl>
+        <gx:AnimatedUpdate>
+          <Update>
+            <targetHref/>
+            <Change><Placemark targetId="dom"><gx:balloonVisibility>0</gx:balloonVisibility></Placemark></Change>
+            <Change><Placemark targetId="euromast"><visibility>1</visibility></Placemark></Change>
+          </Update>
+        </gx:AnimatedUpdate>
+        <gx:FlyTo>
+          <gx:duration>5</gx:duration>
+          <gx:flyToMode>smooth</gx:flyToMode>
+          <Camera>
+            <longitude>4.75</longitude><latitude>51.95</latitude><altitude>3000</altitude>
+            <heading>240</heading><tilt>70</tilt><roll>0</roll>
+            <altitudeMode>absolute</altitudeMode>
+          </Camera>
+        </gx:FlyTo>
+        <gx:FlyTo>
+          <gx:duration>5</gx:duration>
+          <gx:flyToMode>smooth</gx:flyToMode>
+          <LookAt>
+            <longitude>4.4667</longitude><latitude>51.9054</latitude><altitude>100</altitude>
+            <heading>270</heading><tilt>65</tilt><range>700</range>
+            <altitudeMode>relativeToGround</altitudeMode>
+          </LookAt>
+        </gx:FlyTo>
+        <gx:SoundCue><href>music.mp3</href></gx:SoundCue>
+      </gx:Playlist>
+    </gx:Tour>
+  </Document>
+</kml>

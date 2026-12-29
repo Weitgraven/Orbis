@@ -16,7 +16,7 @@ describe('parseKml', () => {
     expect(doc.root.kind).toBe('document');
     expect(doc.root.name).toBe('Everything');
     expect(doc.root.open).toBe(true);
-    expect(doc.root.children.map((c) => c.kind)).toEqual(['folder', 'folder', 'groundOverlay', 'screenOverlay', 'networkLink', 'unsupported']);
+    expect(doc.root.children.map((c) => c.kind)).toEqual(['folder', 'folder', 'groundOverlay', 'screenOverlay', 'networkLink', 'tour']);
   });
   it('reads a point with its details', () => {
     expect(geometry('Point')).toEqual({ type: 'point', position: [5.1, 52.1, 30], altitudeMode: 'relativeToGround', extrude: true });
@@ -44,7 +44,7 @@ describe('parseKml', () => {
     expect(find('Live')!.region).toEqual({ north: 53, south: 51, east: 6, west: 4, minLodPixels: 128, maxLodPixels: 1024 });
   });
   it('says what it cannot show', () => {
-    expect([...doc.warnings].sort()).toEqual(['Model', 'Tour']);
+    expect([...doc.warnings].sort()).toEqual(['Model']);
   });
   it('keeps unknown elements in the source tree', () => {
     expect(find('Point')!.source.getElementsByTagName('x:custom')[0]!.getAttribute('keep')).toBe('me');

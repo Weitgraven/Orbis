@@ -13,6 +13,7 @@ An open-source desktop 3D globe for macOS and Windows, built around opening, org
 - Opening and showing KML and KMZ files (see [phase 2](docs/phase-2.md) for what is covered)
 - Creating and editing placemarks, paths, polygons and image overlays, My Places, saving (see [phase 3](docs/phase-3.md))
 - Measuring lines, paths, areas and circles, with an elevation profile (see [phase 4](docs/phase-4.md))
+- Playing tours in KML/KMZ files (not in release 0.1.0 yet; see [phase 7](docs/phase-7.md))
 - A time slider for older imagery and for timed KML items (see [phase 5](docs/phase-5.md))
 - 3D globe with terrain; Dutch aerial photos (8 cm), terrain and 3D buildings from PDOK
 - Sentinel-2 cloudless imagery (2016) and open terrain elsewhere, with no account or key

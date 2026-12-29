@@ -13,6 +13,7 @@ const ICONS: Partial<Record<Feature['kind'], string>> = {
   groundOverlay: '▦',
   screenOverlay: '▣',
   networkLink: '🔗',
+  tour: '🎬',
   unsupported: '?',
 };
 
@@ -48,6 +49,7 @@ export function Places(props: {
   onGo: (feature: Feature) => void;
   onAction: (action: Action, id?: string) => void;
   onMove: (id: string, target: string, where: 'into' | 'before' | 'after') => void;
+  onPlay: (feature: Feature) => void;
 }) {
   const { library } = props;
   const [open, setOpen] = useState(() => new Set<string>());
@@ -168,6 +170,11 @@ export function Places(props: {
                     <span aria-hidden>{icon(feature)}</span> {feature.name || strings.unnamed}
                     {roots.includes(feature) && library!.dirty(feature.id) && feature !== roots[0] && <em> ({strings.unsavedMark})</em>}
                   </button>
+                  {feature.kind === 'tour' && (
+                    <button aria-label={strings.playTour} title={strings.playTour} onClick={() => props.onPlay(feature)}>
+                      ▶
+                    </button>
+                  )}
                   {roots.indexOf(feature) > 0 && (
                     <button aria-label={strings.close} title={strings.closeFile} onClick={() => props.onAction('close', feature.id)}>
                       ×

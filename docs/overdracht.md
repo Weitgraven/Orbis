@@ -20,6 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
+- [ ] Phase 7, tours (see `phase-7.md`): `git pull --rebase`, build, open `tests/fixtures/tour.kml`, press ▶ and check what `phase-7.md` lists; also with trackpad pinch and scroll (they must pause the tour).
 - [x] Phase 6 (see `phase-6.md` and "Releases" in the README): `git pull --rebase`, `npm ci`, build the universal `.dmg`. Install from it, check that it starts, that double-clicking a KML opens it, and whether a stored key and My Places survive. Tell the owner where the `.dmg` is, for the release.
 - [x] Check the fixes at the end of `phase-5.md`: `git pull --rebase`, build; no white patch at 52.5788, 5.4307 from about 95 km; "Loading map…" while another year comes in; Cancel and Escape remove a new placemark but not an existing one.
 - [x] Phase 5 (see `phase-5.md`): `git pull --rebase`, build; time slider in the Netherlands (old and new years), outside without a key (message), with the owner's Esri key if stored, and a KML with TimeStamps. The CSP changed, so check that no imagery is blocked in the built app.
@@ -89,3 +90,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-26, Mac: the universal .dmg builds, installs and runs. Next: the owner uploads it with the Windows installer to a GitHub release.
 - 2026-12-26, PC: draft release v0.1.0 made with both installers. The repository is public. Next: the owner publishes the draft.
 - 2026-12-26, PC: release v0.1.0 published. Phase 6 is done. Next: phase 7 is optional and needs the owner's choice first.
+- 2026-12-29, PC: phase 7, part tours, built and tested on Windows. Offline areas and 3D cities were not chosen. Next: Mac test.

@@ -29,6 +29,9 @@ import { PDOK_CURRENT, eoxImagery, esriImagery, pdokImagery, waybackImagery } fr
 import { combinedTerrain, groundHeights, openGroundHeight } from '../sources/terrain';
 import type { ReportError } from '../sources/types';
 import { strings } from '../strings';
+import { cameraPose, type Pose } from '../tour/pose';
+import type { Step } from '../tour/read';
+import type { Stop } from '../tour/timeline';
 
 export interface Status {
   lat?: number;
@@ -253,6 +256,38 @@ export class Globe {
     this.viewer.camera.flyToBoundingSphere(
       { center: Cartesian3.fromDegrees(at.lon, at.lat, ground + at.alt), radius: 1 } as never,
       { offset: new HeadingPitchRange(CesiumMath.toRadians(at.heading), CesiumMath.toRadians(at.tilt - 90), at.range), duration: 3 },
+    );
+  }
+
+  /** Where the camera stands now. */
+  pose(): Pose {
+    const { camera } = this.viewer;
+    const at = camera.positionCartographic;
+    const degrees = CesiumMath.toDegrees;
+    return { lon: degrees(at.longitude), lat: degrees(at.latitude), height: at.height, heading: degrees(camera.heading), pitch: degrees(camera.pitch), roll: degrees(camera.roll) };
+  }
+
+  setPose({ lon, lat, height, heading, pitch, roll }: Pose) {
+    const radians = CesiumMath.toRadians;
+    this.viewer.camera.setView({
+      destination: Cartesian3.fromDegrees(lon, lat, height),
+      orientation: { heading: radians(heading), pitch: radians(pitch), roll: radians(roll) },
+    });
+  }
+
+  /** The steps of a tour with every view turned into a camera position, which needs ground heights. */
+  async tourStops(steps: Step[]): Promise<Stop[]> {
+    // A search or LookAt still on its way must not take the camera from the tour.
+    this.flight++;
+    this.viewer.camera.cancelFlight();
+    const terrainOn = this.viewer.terrainProvider !== this.flat;
+    return Promise.all(
+      steps.map(async (step): Promise<Stop> => {
+        if (step.type !== 'fly') return step;
+        const { view } = step;
+        const ground = await viewTargetHeight(terrainOn, () => openGroundHeight(view.lon, view.lat));
+        return { type: 'fly', duration: step.duration, smooth: step.smooth, pose: cameraPose(view, ground) };
+      }),
     );
   }
 

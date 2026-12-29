@@ -11,6 +11,7 @@ import { outline, type Ruler, type RulerTool } from './draw/ruler';
 import { formatAltitude, formatHeight, resolveUnits, type LonLat } from './geo/measure';
 import { Profile } from './ui/Profile';
 import { TimeSlider } from './ui/TimeSlider';
+import { TourBar } from './ui/TourBar';
 import type { Spot } from './time/fetch';
 import { RulerPanel } from './ui/Ruler';
 import * as edits from './kml/edit';
@@ -62,6 +63,8 @@ export function App() {
   /** A just made item: cancelling its properties takes it away again. */
   const fresh = useRef<string>(undefined);
   const [time, setTime] = useState<string>();
+  /** The tour being played. */
+  const [tour, setTour] = useState<string>();
   const [spot, setSpot] = useState<Spot>();
   const [imageryLabel, setImageryLabel] = useState('');
   /** The moment KML times are held against; the layers read the ref. */
@@ -76,7 +79,15 @@ export function App() {
     setErrors((previous) => (previous.includes(message) ? previous : [...previous, message]));
   const checkKeys = () => getKey('esri').then((key) => setHasEsriKey(key !== null), () => setHasEsriKey(false));
 
+  function play(feature: Feature) {
+    stopDrawing();
+    setEditing(undefined);
+    setSelected(undefined);
+    setTour(feature.id);
+  }
+
   function goTo(feature: Feature) {
+    if (feature.kind === 'tour') return play(feature);
     if (feature.lookAt) return void globe.current?.lookAt(feature.lookAt);
     const place = extent(feature);
     if (place) void globe.current?.flyTo({ ...place, name: feature.name });
@@ -276,6 +287,7 @@ export function App() {
       else if (key === 'backspace' && !typing) draw.current.removeLast();
       else return;
     } else if (typing) return;
+    else if (key === 'escape' && tour) setTour(undefined);
     else if (key === 'escape') cancelEditing();
     else if (command && key === 'z') void (event.shiftKey ? library?.redo() : library?.undo());
     else if (command && key === 'y') void library?.redo();
@@ -447,6 +459,7 @@ export function App() {
             setSelected(feature.id);
             goTo(feature);
           },
+          onPlay: play,
         }}
       />
       <nav>
@@ -529,6 +542,9 @@ export function App() {
             onError={addError}
             onClose={closeSlider}
           />
+        )}
+        {tour && ready && library?.find(tour) && (
+          <TourBar key={tour} id={tour} globe={ready} library={library} onBalloon={setSelected} onError={addError} onClose={() => setTour(undefined)} />
         )}
         {profile && (
           <Profile
