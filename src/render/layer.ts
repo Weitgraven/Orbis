@@ -37,6 +37,7 @@ import type { Feature, FullStyle, Geometry, KmlDocument, Position, Rgba, Vec2 } 
 import { regionActive } from '../kml/region';
 import { resolveStyle } from '../kml/styles';
 import { groundHeights } from '../sources/terrain';
+import { fillGroups, type Fill } from './fillGroups';
 import { rotatedBox } from './overlayBox';
 import { pin } from './pin';
 
@@ -151,7 +152,7 @@ export class DocumentLayer {
     const labels = this.shapes.add(new LabelCollection({ scene: this.viewer.scene })) as LabelCollection;
     const lines = this.shapes.add(new PolylineCollection()) as PolylineCollection;
     const fills: Instance[] = [];
-    const groundFills: Instance[] = [];
+    const groundFills: (Instance & Fill)[] = [];
     const groundLines: Instance[] = [];
     const farLabels = placemarks.length > LABEL_LIMIT;
     let serial = 0;
@@ -234,7 +235,10 @@ export class DocumentLayer {
           if (style.poly.fill) {
             if (clamped) {
               const shape = new PolygonGeometry({ polygonHierarchy: hierarchy((r) => r.map(([lon, lat]) => Cartesian3.fromDegrees(lon, lat))) });
-              groundFills.push({ owner: id, geometry: instance(id, shape, style.poly.color) });
+              const lons = geometry.outer.map((p) => p[0]);
+              const lats = geometry.outer.map((p) => p[1]);
+              const rect = { west: least(lons), south: least(lats), east: most(lons), north: most(lats) };
+              groundFills.push({ owner: id, geometry: instance(id, shape, style.poly.color), color: style.poly.color.join(), rect });
             } else {
               const shape = new PolygonGeometry({ polygonHierarchy: hierarchy(lifted), perPositionHeight: true, vertexFormat: PerInstanceColorAppearance.FLAT_VERTEX_FORMAT });
               fills.push({ owner: id, geometry: instance(id, shape, style.poly.color) });
@@ -267,7 +271,9 @@ export class DocumentLayer {
     if (groundFills.length || groundLines.length) await GroundPrimitive.initializeTerrainHeights();
     if (this.destroyed) return;
     this.addBatches(fills, (geometryInstances) => new Primitive({ geometryInstances, appearance: new PerInstanceColorAppearance({ flat: true, closed: false }) }));
-    this.addBatches(groundFills, (geometryInstances) => new GroundPrimitive({ geometryInstances, appearance: new PerInstanceColorAppearance({ flat: true }) }));
+    for (const group of fillGroups(groundFills)) {
+      this.addBatches(group, (geometryInstances) => new GroundPrimitive({ geometryInstances, appearance: new PerInstanceColorAppearance({ flat: true }) }));
+    }
     this.addBatches(groundLines, (geometryInstances) => new GroundPolylinePrimitive({ geometryInstances, appearance: new PolylineColorAppearance() }));
     await this.addOverlays();
     this.refresh();
@@ -444,6 +450,10 @@ export class DocumentLayer {
     for (const { layer } of this.overlays) this.viewer.imageryLayers.remove(layer);
   }
 }
+
+// Not Math.min(...values): a long ring would overflow the call stack.
+const least = (values: number[]) => values.reduce((a, b) => Math.min(a, b));
+const most = (values: number[]) => values.reduce((a, b) => Math.max(a, b));
 
 const key = (p: Position) => `${p[0]},${p[1]}`;
 

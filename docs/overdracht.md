@@ -20,6 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
+- [ ] `git pull --rebase`, build, open the owner's `timezone_clock.kml` again: fills must follow the white outlines at 600 km, 4 km and 1 km. Zoom out with the mouse in the middle, once with and once without the zones, and compare where you end up. See the end of `phase-2.md`.
 - [x] `git pull --rebase`, build, then open the owner's `timezone_clock.kml` (the owner hands it over; do not commit it) and click Allow for its host: one row in Places, coloured time zones on the globe, and clicking a zone shows the note that the script is not run. See the end of `phase-2.md`.
 - [x] Owner: attach `Orbis_0.2.0_universal.dmg` from the Mac (`src-tauri/target/universal-apple-darwin/release/bundle/dmg/`) to the draft release `v0.2.0`, then publish it.
 - [x] Release 0.2.0: `git pull --rebase`, `npm ci`, build the universal `.dmg` (see "Releases" in the README), install from it and check that it starts and plays `tests/fixtures/tour.kml`. Give the owner the `.dmg` for the draft release `v0.2.0`.
@@ -57,7 +58,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - [x] Add a macOS results section to `phase-0.md` next to the Windows one, including what the owner noticed (stutter, fan, memory).
 
 **PC chat**
-- [ ] Time zone clock: the zone fills are drawn in the wrong place, and zooming out over them moves the view sideways. See the macOS results at the end of `phase-2.md`. Check whether Windows shows it too, find the cause and fix it.
+- [x] Time zone clock: the zone fills are drawn in the wrong place, and zooming out over them moves the view sideways. See the macOS results at the end of `phase-2.md`. Check whether Windows shows it too, find the cause and fix it.
 - [x] Walls in the terrain outside the Netherlands: `worldSampler` reads the wrong side of an elevation tile at some east edges. Cause, numbers and a proposed fix at the end of `phase-4.md`.
 - [x] The map still shifts when Done follows quickly after dragging a point. Cause at the end of `phase-3.md`.
 - [x] From the macOS test of phase 5: white patch, loading sign, Cancel on a new item (see the end of `phase-5.md`).
@@ -107,3 +108,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-29, PC: release v0.2.0 published with both installers.
 - 2026-12-29, PC: from a file of the owner's: checkHideChildren now works and a balloon with a script says so. Tested on Windows only.
 - 2026-12-29, Mac: the time zone clock shows one row, coloured zones and the script note, but the zone fills are drawn in the wrong place. Next: PC looks for the cause (`phase-2.md`).
+- 2026-12-29, PC: fixed the misplaced zone fills; tested on Windows. Next: Mac check.

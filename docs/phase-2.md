@@ -81,3 +81,7 @@ Checked on Windows, and on macOS below. Not in release 0.2.0.
 - Control: a rectangle on the ground (10 W to 6.65 E, 40 N to 65 N, no `altitudeMode`) keeps its fill exactly on its outline at 5,161 km, 4.3 km and 1.3 km.
 
 Cause not found. The KMZ itself was not inspected on the Mac. First thing to check: the `altitudeMode` and heights of its polygons. Polygons that are not clamped are drawn as flat triangles between their corners (`perPositionHeight` in `src/render/layer.ts`), which cannot follow the globe over large distances.
+
+**Fixed on the PC (2026-12-29).** Windows showed the same. Cause: the polygons are clamped, and all of them were drawn in one `GroundPrimitive`. Cesium can only do that for fills of one colour or fills that lie apart; otherwise one fill's colour is painted where another is. `src/render/fillGroups.ts` now splits them. Seen on Windows at 600 km and 4 km: the fills follow the outlines and the L-shaped streaks are gone. A very faint dotted line remains far north of the Netherlands at 600 km; cause not investigated.
+
+The sideways move while zooming out was not tied to the zones on Windows: the same scripted wheel steps moved the view about equally with and without them.
