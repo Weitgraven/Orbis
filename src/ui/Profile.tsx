@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { along, climb, formatHeight, formatLength, type LonLat, type Station, type Units } from '../geo/measure';
 import { strings } from '../strings';
-import { Icon } from './icons';
+import { PanelHead } from './PanelHead';
 
 const SAMPLES = 240;
 const WIDTH = 640;
@@ -93,6 +93,7 @@ export function Profile(props: {
           <text x={WIDTH - PLOT.right} y={HEIGHT - 6} textAnchor="end">
             {formatLength(total, units)}
           </text>
+          <polygon className="ground" points={[...samples.map((s) => `${x(s.metres)},${y(s.height)}`), `${x(total)},${HEIGHT - PLOT.bottom}`, `${PLOT.left},${HEIGHT - PLOT.bottom}`].join(' ')} />
           <polyline className="series" points={samples.map((s) => `${x(s.metres)},${y(s.height)}`).join(' ')} />
           {point && (
             <>
@@ -107,12 +108,7 @@ export function Profile(props: {
 
   return (
     <section className="profile" aria-label={strings.profile}>
-      <header>
-        <strong>{strings.profile}</strong>
-        <button aria-label={strings.close} onClick={props.onClose}>
-          <Icon name="close" />
-        </button>
-      </header>
+      <PanelHead title={strings.profile} onClose={props.onClose} />
       {body}
     </section>
   );

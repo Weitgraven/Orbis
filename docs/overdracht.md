@@ -20,6 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
+- [ ] Three layouts on `main` (Settings → Layout): `git switch main`, `git pull --rebase`, build the `.app`. In all three check the new status bar (scale bar, credits), sliders and colour fields in Properties, ruler with profile, time slider and a tour; switch between the three while something is open. In the black and white one also drag the altitude dial with mouse and trackpad. See the end of `phase-7.md`.
 - [x] New design with two layouts and own markers (for 0.3.0): `git pull --rebase`, build the `.app`. Check both layouts (Settings → Layout) in light and dark mode, the icon buttons and their names on hover, the eye toggles (also a partly shown folder), hiding and showing the panel, zoom and north buttons, full screen in both layouts, and Properties → Marker (pick one, save as .kmz, reopen). See the end of `phase-7.md`.
 - [x] Full screen (for 0.3.0): the toolbar button, F and Escape hide and bring back the toolbar and sidebar; the status bar with attribution stays. Also try F11 and the green window button.
 - [x] New logo and colours (for 0.3.0): `git pull --rebase`, build the `.app`; check the Dock and Finder icon, the logo in the sidebar and the colours in light and dark mode.
@@ -67,7 +68,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - [x] Add a macOS results section to `phase-0.md` next to the Windows one, including what the owner noticed (stutter, fan, memory).
 
 **PC chat**
-- [ ] Colour field in Properties is a thin line on macOS. See the end of `phase-7.md`.
+- [ ] Colour field in Properties is a thin line on macOS. Given a fixed size; waits for the Mac check.
 - [ ] macOS icon: grey frame at 48 and 64 px, caused by the 64 px image in `icon.icns`. See the end of `phase-7.md`.
 - [ ] Full screen: leaving with the green button or the View menu keeps the bars hidden. See the end of `phase-7.md`.
 - [ ] Release 0.3.0 (the owner says it is ready): after the fixes above, set the version, build the Windows installer and make the draft release `v0.3.0` on that commit. Then the Mac checks the fixes and builds the .dmg.
@@ -138,3 +139,6 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-31, PC: full screen mode (button, F11 or F; Escape leaves), tested on Windows. Next: Mac check.
 - 2026-12-31, Mac: logo, colours and full screen work; two bugs found (icon frame, green button). The owner is ready for 0.3.0. Next: PC fixes both, then sets the version and builds.
 - 2026-12-31, Mac: the new design, both layouts and the markers work. One small point (colour field); the icon frame and the green button are still open. Version is still 0.2.1, so no .dmg built. Next: PC fixes these, then sets 0.3.0 and builds.
+- 2026-12-31, PC: polished the new design on branch `Test-Fancy-Basic`, not on `main`; tested on Windows. Next: the owner's opinion, then a Mac check.
+- 2026-12-31, PC: a second, bolder design on branch `Test-Fancy-Max` (built on `Test-Fancy-Basic`), tested on Windows. Next: the owner chooses between the two.
+- 2026-12-31, PC: the black and white design is merged into `main` as a third layout; the other two have its status bar. Tested on Windows. Next: Mac check.

@@ -2,7 +2,7 @@ import { results, shownPoints, type Ruler, type RulerTool } from '../draw/ruler'
 import { formatArea, formatLength, type LonLat, type Units, type UnitsSetting } from '../geo/measure';
 import { UnitsSelect } from './UnitsSelect';
 import { strings } from '../strings';
-import { Icon } from './icons';
+import { IconButton } from './IconButton';
 
 const TOOLS: [RulerTool, string][] = [
   ['line', strings.line],
@@ -33,44 +33,44 @@ export function RulerPanel(props: {
     [strings.area, r.area === undefined || !r.area ? undefined : formatArea(r.area, units)],
   ];
   return (
-    <section className="balloon ruler" aria-label={strings.ruler}>
-      <button className="balloon-close" aria-label={strings.close} onClick={props.onClose}>
-        <Icon name="close" />
-      </button>
-      <div className="balloon-body">
-        <div className="buttons">
+    <section className="ruler" aria-label={strings.ruler}>
+      <header>
+        <div className="segments">
           {TOOLS.map(([tool, label]) => (
             <button key={tool} aria-pressed={tool === ruler.tool} onClick={() => props.onTool(tool)}>
               {label}
             </button>
           ))}
         </div>
-        <p className="help">{HELP[ruler.tool]}</p>
+        <IconButton icon="close" label={strings.close} onClick={props.onClose} />
+      </header>
+      {rows.some(([, value]) => value !== undefined) && (
         <dl>
           {rows.map(
             ([label, value]) =>
               value !== undefined && (
-                <div key={label} className="field">
+                <div key={label}>
                   <dt>{label}</dt>
                   <dd>{value}</dd>
                 </div>
               ),
           )}
         </dl>
+      )}
+      {!ruler.done && <p className="help">{HELP[ruler.tool]}</p>}
+      <div className="buttons">
+        <button className="primary" disabled={!ruler.done} onClick={props.onSave}>
+          {strings.saveToPlaces}
+        </button>
+        {(ruler.tool === 'line' || ruler.tool === 'path') && (
+          <button disabled={!ruler.done} onClick={props.onProfile}>
+            {strings.profile}
+          </button>
+        )}
+        <button disabled={!ruler.points.length} onClick={() => props.onTool(ruler.tool)}>
+          {strings.clear}
+        </button>
         <UnitsSelect value={props.unitsSetting} onChange={props.onUnits} />
-        <div className="buttons">
-          <button disabled={!ruler.done} onClick={props.onSave}>
-            {strings.saveToPlaces}
-          </button>
-          {(ruler.tool === 'line' || ruler.tool === 'path') && (
-            <button disabled={!ruler.done} onClick={props.onProfile}>
-              {strings.profile}
-            </button>
-          )}
-          <button disabled={!ruler.points.length} onClick={() => props.onTool(ruler.tool)}>
-            {strings.clear}
-          </button>
-        </div>
       </div>
     </section>
   );

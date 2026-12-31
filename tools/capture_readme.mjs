@@ -64,7 +64,28 @@ const key = async (name, code) => {
   await sleep(500);
 };
 
+/** Settings → Layout: float, rail or max (black and white). */
+async function layout(value) {
+  await press('Settings');
+  await js(`(() => {
+    const s = [...document.querySelectorAll('dialog select')].find((s) => [...s.options].some((o) => o.value === 'max'));
+    s.value = '${value}';
+    s.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await press('Close', 'dialog');
+  await sleep(1000);
+}
+
 const shots = {
+  /** The black and white design, from space. */
+  async globe() {
+    await layout('max');
+    await go('Europe');
+    await press('Zoom out');
+    await sleep(3000);
+    await shot('globe');
+    await layout('float');
+  },
   async window() {
     await go('Utrecht');
     await shot('window');
@@ -102,6 +123,19 @@ const shots = {
     await shot('measure', area);
     await key('Escape', 27);
   },
+  /** The other layout, in light mode, with a placemark being edited. */
+  async rail() {
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
+    await layout('rail');
+    await go('Utrecht');
+    await press('Park', '.tree');
+    await press('Properties', '.places');
+    await sleep(1000);
+    await shot('rail');
+    await press('Cancel', '.properties');
+    await layout('float');
+    await send('Emulation.setEmulatedMedia', { features: [] });
+  },
   async tour() {
     await press('Play tour', '.tree');
     await sleep(9000);
@@ -111,6 +145,8 @@ const shots = {
 };
 
 mkdirSync(OUT, { recursive: true });
+// Every picture starts from the floating panels, whatever was last chosen.
+await layout('float');
 // The tour needs its own start: run the app with tests/fixtures/tour.kml only and ask for `tour`.
 for (const name of process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(shots).filter((n) => n !== 'tour'))
   await shots[name]();

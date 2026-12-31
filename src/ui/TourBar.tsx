@@ -4,7 +4,7 @@ import type { Feature } from '../kml/model';
 import { walk } from '../kml/tree';
 import type { Library } from '../library/library';
 import { strings } from '../strings';
-import { Icon } from './icons';
+import { PanelHead } from './PanelHead';
 import { readTour } from '../tour/read';
 import { timeline, type Changes, type Timeline } from '../tour/timeline';
 
@@ -128,12 +128,7 @@ export function TourBar({ id, globe, library, onBalloon, onError, onClose }: Pro
   const ended = !!line && time >= line.duration;
   return (
     <section className="tour-bar" aria-label={strings.tour}>
-      <header>
-        <strong>{feature.name || strings.unnamed}</strong>
-        <button aria-label={strings.close} onClick={onClose}>
-          <Icon name="close" />
-        </button>
-      </header>
+      <PanelHead title={feature.name || strings.unnamed} onClose={onClose} />
       {!tour.steps.length ? (
         <p>{strings.emptyTour}</p>
       ) : !line ? (
@@ -141,6 +136,7 @@ export function TourBar({ id, globe, library, onBalloon, onError, onClose }: Pro
       ) : (
         <div className="scrub">
           <button
+            className="primary"
             onClick={() => {
               if (ended) seek(0);
               setPlaying(ended || !playing);

@@ -9,6 +9,8 @@
   --line: #10213f1c;
   --accent: #a8761f;
   --shadow: 0 6px 24px #0000004d;
+  /* Height of the status bar, measured in App; panels end above it. */
+  --footer: 40px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -213,7 +215,7 @@ aside {
   top: 12px;
   left: 12px;
   width: 280px;
-  max-height: calc(100% - 64px);
+  max-height: calc(100% - 20px - var(--footer));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -265,46 +267,61 @@ nav {
 }
 .zoom {
   right: 12px;
-  bottom: 56px;
+  bottom: calc(var(--footer) + 8px);
   display: flex;
   flex-direction: column;
   gap: 2px;
   padding: 4px;
 }
+/* The status bar lies on the globe itself. Always dark: the Cesium logo is made for that. */
 footer {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 3;
+  z-index: 1;
   display: flex;
   align-items: flex-end;
-  gap: 12px;
+  gap: 24px;
+  box-sizing: border-box;
+  padding: 28px 16px 8px;
+  color: #f5f6f7;
+  background: linear-gradient(transparent, #000000b8 60%);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;
 }
 .readout {
   display: flex;
-  gap: 16px;
-  margin: 0 0 10px 12px;
-  padding: 6px 12px;
-  border-radius: 10px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
-  pointer-events: auto;
+  gap: 20px;
+  color: #d3d6da;
+}
+.readout b,
+.scale b {
+  color: #fff;
+  font-weight: 600;
 }
 .coords {
-  min-width: 25ch;
+  min-width: 23ch;
 }
-/* Always dark: the Cesium ion logo and credit links are made for a dark background. */
+/* Its length is a round distance in the middle of the map. */
+.scale {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-width: 160px;
+}
+.scale span {
+  height: 5px;
+  border: solid #fff;
+  border-width: 0 1.5px 1.5px;
+}
 .credits {
   margin-left: auto;
   min-width: 0;
-  padding: 2px 10px;
-  border-top-left-radius: 8px;
-  background: #070f24e6;
-  color: #e9e6dc;
+  max-width: 720px;
+  color: #d3d6da;
   white-space: normal;
   text-align: right;
   font-size: 11px;
@@ -320,7 +337,12 @@ footer {
   text-shadow: none;
 }
 footer a {
-  color: #f5d78e !important;
+  color: #fff !important;
+}
+@media (max-width: 1100px) {
+  .scale {
+    display: none;
+  }
 }
 .notices {
   position: absolute;
@@ -343,7 +365,7 @@ footer a {
 /* A rail of icons with one panel, and the status bar along the bottom. */
 .rail-layout #root {
   display: grid;
-  grid-template: 'rail side globe' minmax(0, 1fr) 'status status status' auto / auto auto minmax(0, 1fr);
+  grid-template: 'rail side globe' minmax(0, 1fr) / auto auto minmax(0, 1fr);
 }
 .rail-layout main {
   grid-area: globe;
@@ -393,26 +415,11 @@ footer a {
   align-self: start;
   left: auto;
 }
-.rail-layout .zoom {
-  bottom: 40px;
-}
 .rail-layout footer {
-  grid-area: status;
-  position: static;
-  align-items: center;
-  border-top: 1px solid var(--line);
-  background: var(--panel);
-  pointer-events: auto;
-}
-.rail-layout .readout {
-  margin: 0;
-  padding: 6px 12px;
-  background: none;
-  box-shadow: none;
-}
-.rail-layout .credits {
-  align-self: stretch;
-  border-radius: 0;
+  grid-area: globe;
+  position: relative;
+  align-self: end;
+  min-width: 0;
 }
 .rail-layout .notices {
   left: 8px;
@@ -433,11 +440,128 @@ footer a {
   left: 8px;
 }
 .full.rail-layout #root {
-  grid-template: 'globe' minmax(0, 1fr) 'status' auto / minmax(0, 1fr);
+  grid-template: 'globe' minmax(0, 1fr) / minmax(0, 1fr);
 }
 .leave-full {
   justify-self: start;
   opacity: 0.8;
+}
+
+/* The black and white design gathers these in one bar; here each stands on its own. */
+.bar {
+  display: contents;
+}
+.hint,
+.tour-bar,
+.profile,
+.timeline,
+.ruler {
+  z-index: 3;
+}
+.rail-layout .bar > section {
+  grid-area: globe;
+}
+.hint {
+  position: absolute;
+  top: 64px;
+  left: 304px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.rail-layout .hint {
+  left: 8px;
+}
+.bar:has(> .hint) ~ main .notices {
+  top: 116px;
+}
+.ruler {
+  position: absolute;
+  top: 64px;
+  right: 12px;
+  width: 340px;
+  max-height: calc(100% - 72px - var(--footer));
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 8px 12px 12px;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.layers-card ~ .bar > .ruler {
+  right: 284px;
+}
+.ruler > header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ruler > header .segments {
+  flex: 1;
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+  opacity: 0.75;
+}
+.brand img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.search form .mark {
+  display: none;
+}
+.result {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.result .icon {
+  width: 17px;
+  height: 17px;
+}
+.row .text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.colour {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.colour input[type='color'] {
+  width: 44px;
+  height: 28px;
+  flex: none;
+  padding: 0;
+}
+.colour input[type='range'] {
+  flex: 1;
+  min-width: 0;
+}
+.balloon > .panel-head {
+  padding: 6px 8px 0 12px;
+}
+.buttons.end {
+  justify-content: flex-end;
+  align-items: center;
+}
+button.danger {
+  color: #e5484d;
+}
+.settings .field {
+  grid-template-columns: 150px 1fr;
+}
+.settings .key {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0 8px;
 }
 
 /* Search, places and layers. */
@@ -454,7 +578,6 @@ footer a {
   padding: 8px 8px 8px 0;
 }
 .result {
-  display: block;
   width: 100%;
   text-align: left;
   margin: 2px 0;
@@ -598,7 +721,7 @@ footer a {
   top: 64px;
   right: 12px;
   width: 340px;
-  max-height: calc(100% - 112px);
+  max-height: calc(100% - 72px - var(--footer));
   display: flex;
   flex-direction: column;
   border-radius: 14px;
@@ -671,8 +794,13 @@ footer a {
   margin: 6px 0;
   opacity: 0.75;
 }
+.ruler dl > div {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 6px;
+}
 .ruler dl {
-  margin: 0 0 8px;
+  margin: 8px 0;
   font-variant-numeric: tabular-nums;
 }
 .ruler dd {
@@ -700,7 +828,7 @@ footer a {
 .profile p {
   margin: 4px 0;
 }
-.profile svg {
+.profile svg:not(.icon) {
   display: block;
   width: 100%;
   touch-action: none;
@@ -717,6 +845,9 @@ footer a {
 }
 .profile .cross {
   stroke-opacity: 0.6;
+}
+.profile .ground {
+  fill: color-mix(in srgb, var(--dim) 14%, transparent);
 }
 .profile .series {
   fill: none;
@@ -782,13 +913,13 @@ footer a {
 /* Floating panels and the globe's own panels keep out of each other's way. */
 .profile {
   left: 304px;
-  bottom: 56px;
+  bottom: calc(var(--footer) + 8px);
   width: min(640px, calc(100% - 320px));
   border-radius: 14px;
 }
 .timeline {
   right: 64px;
-  bottom: 56px;
+  bottom: calc(var(--footer) + 8px);
   border-radius: 14px;
 }
 .tour-bar {
@@ -797,11 +928,11 @@ footer a {
 }
 .rail-layout .profile {
   left: 8px;
-  bottom: 8px;
+  bottom: calc(var(--footer) + 8px);
   width: min(640px, calc(100% - 16px));
 }
 .rail-layout .timeline {
-  bottom: 8px;
+  right: 64px;
 }
 .markers {
   display: flex;

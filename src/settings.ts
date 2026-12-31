@@ -9,9 +9,11 @@ export interface Settings {
   showTerrain: boolean;
   nominatimUrl: string;
   units: UnitsSetting;
-  /** Panels floating over the globe, or a rail of icons with one panel. */
-  layout: 'float' | 'rail';
+  /** Panels floating over the globe, a rail of icons with one panel, or the black and white design with the altitude dial. */
+  layout: 'float' | 'rail' | 'max';
 }
+
+export const STORAGE_KEY = 'orbis.settings';
 
 export const defaultSettings: Settings = {
   sharpness: 1,
@@ -31,7 +33,7 @@ const valid: { [K in keyof Settings]: (value: unknown) => boolean } = {
   showBuildings: (v) => typeof v === 'boolean',
   showTerrain: (v) => typeof v === 'boolean',
   nominatimUrl: (v) => typeof v === 'string' && v.startsWith('https://'),
-  layout: (v) => v === 'float' || v === 'rail',
+  layout: (v) => v === 'float' || v === 'rail' || v === 'max',
   units: (v) => v === 'system' || v === 'metric' || v === 'imperial' || v === 'nautical',
 };
 

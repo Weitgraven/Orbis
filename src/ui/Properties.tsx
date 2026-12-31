@@ -5,6 +5,7 @@ import type { Props } from '../kml/edit';
 import type { AltitudeMode, Feature, FullStyle, Geometry, Rgba } from '../kml/model';
 import { dataUrlBytes, drawMarker, markerFile, markerOf, MARKERS, type Marker } from '../render/markers';
 import { strings } from '../strings';
+import { PanelHead } from './PanelHead';
 
 const hex = (c: Rgba) => `#${c.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 let pictures: string[] | undefined;
@@ -60,8 +61,10 @@ export function Properties(props: {
     const picked = () => changed.current.style?.[part]?.color ?? current;
     return (
       <Field label={label}>
-        <input type="color" aria-label={label} defaultValue={hex(current)} onChange={(e) => setStyle(part, { color: rgba(e.target.value, picked()[3]) })} />
-        <input type="range" aria-label={`${label}: ${strings.opacity}`} title={strings.opacity} min={0} max={255} defaultValue={current[3]} onChange={(e) => setStyle(part, { color: rgba(hex(picked()), Number(e.target.value)) })} />
+        <span className="colour">
+          <input type="color" aria-label={label} defaultValue={hex(current)} onChange={(e) => setStyle(part, { color: rgba(e.target.value, picked()[3]) })} />
+          <input type="range" aria-label={`${label}: ${strings.opacity}`} title={strings.opacity} min={0} max={255} defaultValue={current[3]} onChange={(e) => setStyle(part, { color: rgba(hex(picked()), Number(e.target.value)) })} />
+        </span>
       </Field>
     );
   };
@@ -105,6 +108,7 @@ export function Properties(props: {
         void apply();
       }}
     >
+      <PanelHead title={strings.properties} onClose={props.onClose} />
       <div className="balloon-body">
         <Field label={strings.nameField}>
           <input autoFocus defaultValue={feature.name} onChange={(e) => set({ name: e.target.value })} />
@@ -234,9 +238,11 @@ export function Properties(props: {
             {strings.profile}
           </button>
         )}
-        <button type="submit">{strings.apply}</button>
         <button type="button" onClick={props.onClose}>
           {strings.cancel}
+        </button>
+        <button type="submit" className="primary">
+          {strings.apply}
         </button>
       </div>
     </form>

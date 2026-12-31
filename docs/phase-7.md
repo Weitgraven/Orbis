@@ -68,3 +68,35 @@ A way out: when the window is resized and `isFullscreen()` is false while the pa
 **Still open from the check above:** `src-tauri` did not change and the full screen code neither, so the grey icon frame and the green button are as they were.
 
 **Not tested:** a narrow window, the tour bar in the new design.
+
+## Polish of the new design (2026-12-31, PC, branch Test-Fancy-Basic)
+
+- The compass point of the logo, a gold diamond, marks what is live: tool, selected row, chosen segment and the handle of every slider.
+- Every panel has the same head (`src/ui/PanelHead.tsx`): title left, close right. OK, Play and Done stand out; discarding or deleting is red.
+- The compass button turns with the globe.
+- Panels end above the credits, whatever number of lines these take, and leave the zoom buttons free. Ruler and Layers, and profile and time slider, no longer overlap. In a narrow window the tour bar goes to the bottom.
+- Status bar: eye altitude first, so nothing moves when the pointer enters the globe. Settings in rows. Thin scrollbars; the Places list uses the height of the window.
+- The colour field has a size of its own, meant to cure the thin line on macOS.
+- Checked on Windows in the dev app: both layouts, dark and light, 1280 x 800 and 900 x 600, search results, balloon, properties, ruler with profile, time slider, tour and the question about unsaved changes. Not checked: macOS (WebKit draws sliders and colour fields itself), Esri keys, the drawing hint and error messages.
+
+## Black, white and the altitude dial (2026-12-31, PC, branch Test-Fancy-Max)
+
+- The owner turned down a first version in the style of a nautical chart and asked for modern and sleek. Nothing of it is left.
+- The idea: the only colour on screen comes from the earth and from the user's own places. The interface is black, white and grey; what is on is inverted. Red is for north and for deleting or discarding. In Places each icon has the colour the item has on the globe.
+- The altitude dial (`src/ui/Altimeter.tsx`, sums and tests in `src/globe/altitude.ts`) runs from 50 m to 30,000 km; every tenfold takes the same room. Dragging or clicking glides the eye there and keeps the middle of the screen in place (`eyeTo` in `globe.ts`). Arrow keys and Page Up/Down work too. It also holds north up and zoom out/in.
+- One bar for the tools. Drawing, the ruler, the elevation profile, the time slider and a tour open inside it instead of in separate windows.
+- The globe fills the whole window. Coordinates, the new scale bar and the credits lie on it, on a dark fade. Eye altitude moved to the dial; in full screen, where the dial is hidden, the status bar shows it.
+- The eye of a shown item appears when the pointer is on the row; a hidden item always shows it. The buttons for the selected item appear when something is selected. Messages show at the bottom of the window.
+- Sidebar: the mark of the logo stands in the search field; the word mark is not used in the app now. The logo files and the map markers are unchanged.
+- Changed: Orbis starts with the whole earth in view (16,000 km) instead of 600 km above the Netherlands (`START_HEIGHT` in `globe.ts`).
+- Checked on Windows in the dev app: both layouts, dark and light, 1440 x 900 and 900 x 600, dragging the dial up and down, search results, balloon, properties, layers, ruler with profile, time slider, tour, settings, drawing hint, full screen, the dial with the arrow keys. Not checked: macOS, the dial in high mountains, Esri keys, error messages.
+
+## Three layouts (2026-12-31, PC)
+
+- The owner kept all designs: Settings → Layout has Floating panels (default), Icon rail and "Black and white, altitude dial". The two test branches are merged into `main`.
+- Each look has its own stylesheet (`src/styles/classic.css` for the first two, `max.css`); `src/ui/style.ts` turns one of them on. The components are shared.
+- All three have the status bar of the black and white design: scale bar, bold values and credits on a dark fade over the globe.
+- The black and white design has floating panels only; its own icon rail variant was left out.
+- Its first view is the whole earth; the other two start over the Netherlands as before. This is read when the app starts.
+- Checked on Windows in the dev app: all three, the rail in light mode, ruler with profile, time slider, properties, drawing hint, full screen. Not checked: macOS, a narrow window, the tour bar in the first two layouts.
+

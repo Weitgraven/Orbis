@@ -13,17 +13,20 @@ export function Ask({ question, onClose }: { question: Question; onClose: () => 
   return (
     <dialog ref={dialog} onClose={onClose}>
       <p>{question.text}</p>
-      <button
-        onClick={() => {
-          onClose();
-          question.yes();
-        }}
-      >
-        {question.confirm}
-      </button>
-      <button autoFocus onClick={onClose}>
-        {strings.cancel}
-      </button>
+      <div className="buttons end">
+        <button autoFocus onClick={onClose}>
+          {strings.cancel}
+        </button>
+        <button
+          className="danger"
+          onClick={() => {
+            onClose();
+            question.yes();
+          }}
+        >
+          {question.confirm}
+        </button>
+      </div>
     </dialog>
   );
 }

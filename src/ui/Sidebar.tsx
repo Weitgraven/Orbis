@@ -15,7 +15,7 @@ interface Group {
   places: Place[];
 }
 
-function Search({ settings, onGo }: { settings: Settings; onGo: (place: Place) => void }) {
+function Search({ settings, mark, onGo }: { settings: Settings; mark: boolean; onGo: (place: Place) => void }) {
   const [query, setQuery] = useState('');
   const [groups, setGroups] = useState<Group[]>();
   const [problem, setProblem] = useState('');
@@ -55,6 +55,8 @@ function Search({ settings, onGo }: { settings: Settings; onGo: (place: Place) =
           void submit();
         }}
       >
+        {/* The stylesheet shows the mark or the magnifying glass. */}
+        {mark && <img className="mark" src="/favicon.png" alt={APP_NAME} />}
         <Icon name="search" />
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={strings.searchHint} aria-label={strings.search} />
       </form>
@@ -67,14 +69,15 @@ function Search({ settings, onGo }: { settings: Settings; onGo: (place: Place) =
           <div key={group.title}>
             <h4>{group.title}</h4>
             {group.places.map((place, i) => (
-              <button key={i} className="result" onClick={() => go(place)}>
-                {place.name}
+              <button key={i} className="result" title={place.name} onClick={() => go(place)}>
+                <Icon name="placemark" />
+                <span>{place.name}</span>
               </button>
             ))}
           </div>
         ))}
       {selected && (
-        <button onClick={() => openLink(`https://www.google.com/maps/search/?api=1&query=${selected.lat},${selected.lon}`)}>
+        <button className="in-maps" onClick={() => openLink(`https://www.google.com/maps/search/?api=1&query=${selected.lat},${selected.lon}`)}>
           {strings.openInMaps}
         </button>
       )}
@@ -92,7 +95,7 @@ function Layers({ settings, hasEsriKey, change }: { settings: Settings; hasEsriK
   );
   const esri = settings.worldImagery === 'esri' && hasEsriKey;
   return (
-    <section>
+    <section className="layers">
       <header className="panel-head">
         <h2>{strings.layers}</h2>
       </header>
@@ -160,13 +163,13 @@ export function Sidebar(props: {
       {/* Search and places stay mounted when hidden: they keep their results and open folders. */}
       <aside hidden={rail ? !section : collapsed}>
         {!rail && (
-          <picture>
+          <picture className="brand">
             <source media="(prefers-color-scheme: dark)" srcSet="/logo-dark.png" />
-            <img className="brand" src="/logo-light.png" alt={APP_NAME} />
+            <img src="/logo-light.png" alt={APP_NAME} />
           </picture>
         )}
         <div hidden={rail && section !== 'search'}>
-          <Search settings={props.settings} onGo={props.onGo} />
+          <Search settings={props.settings} mark={!rail} onGo={props.onGo} />
         </div>
         <div className="places-panel" hidden={rail && section !== 'places'}>
           <Places {...props.places} onCollapse={rail ? undefined : () => setCollapsed(true)} />

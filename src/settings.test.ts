@@ -38,3 +38,10 @@ describe('layout setting', () => {
     expect(parseSettings('{"layout":"other"}').layout).toBe('float');
   });
 });
+
+describe('layout', () => {
+  it('keeps the black and white design when chosen', () => {
+    expect(parseSettings('{"layout":"max"}').layout).toBe('max');
+    expect(parseSettings('{"layout":"other"}').layout).toBe('float');
+  });
+});
