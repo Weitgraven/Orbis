@@ -23,7 +23,7 @@ import { screenOverlayStyle } from './kml/screenOverlay';
 import { desktopIO } from './library/io';
 import { Library } from './library/library';
 import { DocumentLayer } from './render/layer';
-import { getKey, openLink, setWindowFullScreen } from './native';
+import { getKey, openLink, setWindowFullScreen, type KeyName } from './native';
 import { parseSettings, STORAGE_KEY, type Settings } from './settings';
 import { runBenchmark } from './spike/benchmark';
 import { strings } from './strings';
@@ -36,6 +36,7 @@ import { SettingsDialog } from './ui/SettingsDialog';
 import type { Action } from './ui/Places';
 import { Properties } from './ui/Properties';
 import { Sidebar } from './ui/Sidebar';
+import { around } from './search/results';
 import { findRoute, type Travel } from './search/route';
 import { showStyle } from './ui/style';
 
@@ -48,6 +49,9 @@ export function App() {
   const globe = useRef<Globe>(null);
   const [settings, setSettings] = useState(() => parseSettings(localStorage.getItem(STORAGE_KEY)));
   const [hasEsriKey, setHasEsriKey] = useState(false);
+  const [hasRouteKey, setHasRouteKey] = useState(false);
+  /** Set when a stop was searched for: it may be off the screen, so the view follows the route. */
+  const showWholeRoute = useRef(false);
   const [status, setStatus] = useState<Status>({ eyeAltitude: 0, heading: 0 });
   const [errors, setErrors] = useState<string[]>([]);
   const [dialog, setDialog] = useState(false);
@@ -88,7 +92,8 @@ export function App() {
 
   const addError = (message: string) =>
     setErrors((previous) => (previous.includes(message) ? previous : [...previous, message]));
-  const checkKeys = () => getKey('esri').then((key) => setHasEsriKey(key !== null), () => setHasEsriKey(false));
+  const has = (name: KeyName, set: (stored: boolean) => void) => getKey(name).then((key) => set(key !== null), () => set(false));
+  const checkKeys = () => Promise.all([has('esri', setHasEsriKey), has('ors', setHasRouteKey)]);
 
   function play(feature: Feature) {
     stopDrawing();
@@ -130,7 +135,12 @@ export function App() {
       tool === 'line' || tool === 'path' || tool === 'route' ? { type: 'line', positions: flat, tessellate: true, ...ground } : { type: 'polygon', outer: flat, holes: [], ...ground };
     const name = { line: strings.measuredLine, path: strings.measuredPath, polygon: strings.measuredArea, circle: strings.measuredCircle, route: strings.routeName }[tool];
     stopDrawing();
-    void add((doc) => edits.createPlacemark(doc, name, geometry), library.roots[0]!.id);
+    void add((doc) => {
+      const placemark = edits.createPlacemark(doc, name, geometry);
+      // The licence of a route travels with it into the file.
+      if (tool === 'route') edits.setProps(placemark, { description: strings.routeCredit });
+      return placemark;
+    }, library.roots[0]!.id);
   }
 
   /** New items go into the selection, or into My Places when that cannot take them. */
@@ -301,11 +311,15 @@ export function App() {
   // The router is asked once for every set of points; a late answer for other points is dropped.
   const waypoints = ruler?.state.tool === 'route' && ruler.state.points.length > 1 ? ruler.state.points : undefined;
   useEffect(() => {
-    if (!waypoints) return;
+    if (!waypoints || !hasRouteKey) return;
     let wanted = true;
     findRoute(travel, waypoints).then(
       (via) => {
-        if (wanted) draw.current?.showRoute(waypoints, via);
+        if (!wanted) return;
+        draw.current?.showRoute(waypoints, via);
+        if (!showWholeRoute.current) return;
+        showWholeRoute.current = false;
+        void globe.current?.flyTo(around(via.line, strings.routeName));
       },
       (error: unknown) => {
         if (wanted) addError(`${strings.routeFailed} ${error instanceof Error ? error.message : String(error)}`);
@@ -314,7 +328,7 @@ export function App() {
     return () => {
       wanted = false;
     };
-  }, [waypoints, travel]);
+  }, [waypoints, travel, hasRouteKey]);
 
   useEffect(() => {
     showStyle(settings.layout);
@@ -575,6 +589,14 @@ export function App() {
             units={units}
             unitsSetting={settings.units}
             travel={travel}
+            hasRouteKey={hasRouteKey}
+            nominatimUrl={settings.nominatimUrl}
+            onStop={(place) => {
+              draw.current?.addStop([place.lon, place.lat]);
+              showWholeRoute.current = true;
+              // With one stop there is no route yet to show.
+              if (!ruler.state.points.length) void globe.current?.flyTo(place);
+            }}
             onTravel={setTravel}
             onTool={measure}
             onUnits={(value) => change({ units: value })}

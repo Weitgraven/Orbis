@@ -34,7 +34,7 @@ function place(element: HTMLElement, at: Point) {
 /** The part of a window that is for using, not for dragging it. */
 function used(element: HTMLElement, event: PointerEvent | MouseEvent) {
   const target = event.target as Element;
-  if (target.closest('button, input, select, textarea, a, label, svg')) return true;
+  if (target.closest('button, input, select, textarea, a, label, svg, ol')) return true;
   // What an item says can be selected; only its first line drags the window.
   return !!target.closest('.balloon-body') && event.clientY - element.getBoundingClientRect().top > 44;
 }

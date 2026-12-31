@@ -6,6 +6,8 @@ import { IconButton } from './IconButton';
 import { movable } from './movable';
 import { openLink } from '../native';
 import type { Travel } from '../search/route';
+import type { Place } from '../search/results';
+import { RouteStop } from './RouteStop';
 
 const TOOLS: [RulerTool, string][] = [
   ['line', strings.line],
@@ -32,6 +34,9 @@ export function RulerPanel(props: {
   unitsSetting: UnitsSetting;
   travel: Travel;
   onTravel: (travel: Travel) => void;
+  hasRouteKey: boolean;
+  nominatimUrl: string;
+  onStop: (place: Place) => void;
   onTool: (tool: RulerTool) => void;
   onUnits: (units: UnitsSetting) => void;
   onSave: () => void;
@@ -85,12 +90,26 @@ export function RulerPanel(props: {
       )}
       {!ruler.done && <p className="help">{HELP[ruler.tool]}</p>}
       {ruler.tool === 'route' && (
-        <p className="help">
-          {strings.routeBy}{' '}
-          <button className="link" onClick={() => openLink('https://www.openstreetmap.org/fixthemap')}>
-            {strings.fixMap}
-          </button>
-        </p>
+        <>
+          {!props.hasRouteKey && <p className="help">{strings.routeNeedsKey}</p>}
+          <RouteStop nominatimUrl={props.nominatimUrl} onPick={props.onStop} />
+          {!!ruler.via?.steps?.length && (
+            <ol className="steps" aria-label={strings.directions}>
+              {ruler.via.steps.map((step, i) => (
+                <li key={i}>
+                  <span>{step.text}</span>
+                  {step.distance > 0 && <span className="muted">{formatLength(step.distance, units)}</span>}
+                </li>
+              ))}
+            </ol>
+          )}
+          <p className="help">
+            {strings.routeBy}{' '}
+            <button type="button" className="link" onClick={() => openLink('https://account.heigit.org/info/tos')}>
+              {strings.terms}
+            </button>
+          </p>
+        </>
       )}
       <div className="buttons">
         <button className="primary" disabled={!ready} onClick={props.onSave}>

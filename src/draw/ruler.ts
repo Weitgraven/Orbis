@@ -10,6 +10,8 @@ export interface Via {
   distance: number;
   /** Seconds. */
   duration: number;
+  /** The directions, one line for each turn. */
+  steps?: { text: string; distance: number }[];
 }
 
 export interface Ruler {
@@ -39,7 +41,7 @@ export function addPoint(ruler: Ruler, at: LonLat): Ruler {
 export function finishRuler(ruler: Ruler): Ruler {
   const { points } = ruler;
   const enough = points.length >= (ruler.tool === 'polygon' ? 3 : 2);
-  return enough ? { tool: ruler.tool, points, done: true } : ruler;
+  return enough ? { ...ruler, done: true } : ruler;
 }
 
 export const removeLastPoint = (ruler: Ruler): Ruler => ({ tool: ruler.tool, points: ruler.points.slice(0, -1), done: false });

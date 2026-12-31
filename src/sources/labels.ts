@@ -31,4 +31,4 @@ function labels(id: string, name: string, url: string, maximumLevel: number, att
 }
 
 export const dutchNames = labels('pdok-brt-labels', 'PDOK', PDOK_URL, 19, 'Plaatsnamen © Kadaster (BRT), CC BY 4.0', true);
-export const worldNames = labels('eox-overlay', 'EOX', EOX_URL, 14, 'Names and borders: data © OpenStreetMap contributors, rendering © EOX and MapServer', false);
+export const worldNames = labels('eox-overlay', 'EOX', EOX_URL, 14, 'Names and borders: data © OpenStreetMap contributors, rendering © <a href="https://maps.eox.at/">EOX::Maps</a> and MapServer', false);

@@ -8,6 +8,16 @@ export interface Place {
 
 const RANGE_BY_TYPE: Record<string, number> = { adres: 250, pand: 250, postcode: 500, weg: 800, woonplaats: 8000, gemeente: 25000, provincie: 150000 };
 
+/** A view that shows the whole of a line. */
+export function around(line: [number, number][], name: string): Place {
+  const lons = line.map((p) => p[0]);
+  const lats = line.map((p) => p[1]);
+  const lat = (Math.min(...lats) + Math.max(...lats)) / 2;
+  const lon = (Math.min(...lons) + Math.max(...lons)) / 2;
+  const span = Math.max(Math.max(...lats) - Math.min(...lats), (Math.max(...lons) - Math.min(...lons)) * Math.cos((lat * Math.PI) / 180)) * 111_000;
+  return { name, lat, lon, range: Math.max(400, span * 1.8) };
+}
+
 export function parseLocatieserver(body: unknown): Place[] {
   const docs = (body as { response?: { docs?: unknown } } | null)?.response?.docs;
   if (!Array.isArray(docs)) return [];

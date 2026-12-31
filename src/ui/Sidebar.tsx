@@ -3,7 +3,7 @@ import { APP_NAME } from '../config';
 import { parseCoordinates, formatLatLon } from '../geo/coords';
 import { openLink } from '../native';
 import type { Place } from '../search/results';
-import { searchNetherlands, searchWorld } from '../search/search';
+import { searchPlaces } from '../search/search';
 import type { Settings } from '../settings';
 import { strings } from '../strings';
 import { IconButton } from './IconButton';
@@ -36,16 +36,13 @@ function Search({ settings, mark, onGo }: { settings: Settings; mark: boolean; o
     const point = parseCoordinates(text);
     if (point) return go({ ...point, name: formatLatLon(point.lat, point.lon), range: 1500 });
     setBusy(true);
-    const results = await Promise.allSettled([searchNetherlands(text), searchWorld(text, settings.nominatimUrl)]);
+    const found = await searchPlaces(text, settings.nominatimUrl);
     setBusy(false);
-    setGroups(
-      results.map((result, i) => ({
-        title: i === 0 ? strings.inNetherlands : strings.world,
-        places: result.status === 'fulfilled' ? result.value : [],
-      })),
-    );
-    const failed = results.flatMap((r) => (r.status === 'rejected' ? [String(r.reason)] : []));
-    if (failed.length) setProblem(`${strings.searchFailed} ${failed.join('; ')}`);
+    setGroups([
+      { title: strings.inNetherlands, places: found.netherlands },
+      { title: strings.world, places: found.world },
+    ]);
+    if (found.failed.length) setProblem(`${strings.searchFailed} ${found.failed.join('; ')}`);
   }
 
   return (

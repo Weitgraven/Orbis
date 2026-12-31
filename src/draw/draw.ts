@@ -93,6 +93,11 @@ export class Draw {
     this.spot.add({ position, pixelSize: 11, color: Color.ORANGE, outlineColor: Color.WHITE, outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY });
   }
 
+  /** A stop of a route that was searched for instead of clicked. */
+  addStop(at: LonLat) {
+    if (this.mode?.kind === 'measure' && this.mode.ruler.tool === 'route') this.measured(addPoint({ ...this.mode.ruler, done: false }, at));
+  }
+
   /** The router's answer for these points; too late when they have changed meanwhile. */
   showRoute(points: LonLat[], via: Via) {
     if (this.mode?.kind === 'measure' && this.mode.ruler.points === points) this.measured({ ...this.mode.ruler, via });

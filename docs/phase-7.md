@@ -122,3 +122,11 @@ A way out: when the window is resized and `isFullscreen()` is false while the pa
 - From the Mac check: Escape in Settings no longer clears a measurement; "10,000 km" fits on the dial; a covered tour bar can be dragged away.
 - Checked on Windows in the dev app: names in Utrecht, a bicycle route with profile, dragging ruler and profile, both sheets with a moved ruler, full screen, hiding the interface, Escape in Settings. Not checked: car and foot in the app, saving a route, names outside the Netherlands, macOS.
 
+## Routes through openrouteservice (2026-12-31, PC)
+
+- Replaces the FOSSGIS server: only terms that could be read are used. Needs the user's own free key (Settings, kept in the keychain, read by Rust only).
+- Stops can be typed (address or coordinates); directions are listed under the route; Enter or a double click no longer drops a finished route.
+- Settings can be dragged. World place names stop close by instead of growing huge.
+- Checked on Windows: typed stops, the message without a key and with a refused key, dragging Settings, names over Paris. **Not checked: a real route with a valid key** (nobody has entered one), so also not the directions list in the app.
+- The owner chose next: routes computed by Orbis itself from downloaded road data.
+

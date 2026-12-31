@@ -87,7 +87,7 @@ No key is needed. Under **Settings** you can add your own [Esri](https://locatio
 | R | Look straight down, north up |
 | F11 or F | Full screen; the panels stay |
 | H | Hide the interface: only the globe and the status bar |
-| Ruler → Route | Click start, stops and end: a route by car, bicycle or on foot, with distance, time and elevation profile |
+| Ruler → Route | Click start, stops and end: a route by car, bicycle or on foot, with distance, time, directions and elevation profile; stops can be typed as addresses. Needs a free openrouteservice key |
 | Layers | Place names and borders on or off |
 | Drag a window | Measuring, profile, time slider and other windows stay where you put them; double-click puts one back |
 | Bar in the status bar | The scale in the middle of the map |
@@ -126,7 +126,7 @@ No key is needed. Under **Settings** you can add your own [Esri](https://locatio
 - Dutch buildings: roofs show the aerial photo, walls have one plain colour (no open facade photos found). This uses a part of Cesium that it calls experimental.
 - Very large filled areas can show a thin dark arc or short streaks near the edge of the globe.
 - Made after 0.2.1 and not yet in a download: aerial photos on building roofs, the new logo and design with three layouts, Orbis' own icons and map markers, the altitude dial, the scale bar, full screen, place names, the route planner and windows you can drag.
-- Routes come from the free server of FOSSGIS: your route points are sent there, and it may be busy or unavailable.
+- Routes need your own free openrouteservice key (Settings); your route points are sent to openrouteservice.
 - Not planned: Street View, accounts, cloud sync, mobile and telemetry.
 
 Details per part: [viewer](docs/phase-1.md), [opening KML](docs/phase-2.md), [editing](docs/phase-3.md), [measuring](docs/phase-4.md), [time slider](docs/phase-5.md), [releases](docs/phase-6.md), [tours](docs/phase-7.md).
@@ -214,7 +214,7 @@ On GitHub, under **Releases → Draft a new release**, choose the tag `v<version
 | World terrain with a token | Cesium World Terrain | Cesium ion's terms |
 | Search | PDOK Locatieserver; OpenStreetMap Nominatim | not verified; ODbL |
 | Place names | PDOK BRT; EOX overlay with OpenStreetMap data | CC BY 4.0; ODbL |
-| Routes | OSRM server of FOSSGIS, OpenStreetMap data | ODbL |
+| Routes | openrouteservice by HeiGIT, OpenStreetMap data | CC BY-SA 4.0 |
 | World terrain | Terrain Tiles by Mapzen on AWS | [per source](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
 
 More on sources, terms and height references: [docs/data-sources.md](docs/data-sources.md).

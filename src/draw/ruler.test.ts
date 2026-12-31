@@ -73,6 +73,10 @@ describe('route', () => {
     expect(results('route', picked.points)).toEqual({});
   });
 
+  it('keeps the road when the route is finished', () => {
+    expect(finishRuler({ ...picked, via }).via).toEqual(via);
+  });
+
   it('forgets the road when the points change', () => {
     expect(addPoint({ ...picked, via }, [2, 0]).via).toBeUndefined();
     expect(removeLastPoint({ ...picked, via }).via).toBeUndefined();

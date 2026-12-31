@@ -203,7 +203,9 @@ export class Globe {
 
     if (settings.showNames && !this.names.length) {
       // Above the photos; image overlays of files are added later and stay on top.
-      this.names = await Promise.all([worldNames, dutchNames].map(async (source) => new ImageryLayer(await source.create(this.onError))));
+      this.names = await Promise.all([worldNames, dutchNames].map(async (source) =>
+        // The world overlay stops at level 14: close by, its names would be huge and blurred.
+        new ImageryLayer(await source.create(this.onError), source === worldNames ? { maximumTerrainLevel: 14 } : {})));
       if (this.viewer.isDestroyed()) return;
       this.names.forEach((layer, i) => this.viewer.imageryLayers.add(layer, this.viewer.imageryLayers.indexOf(this.photos!) + 1 + i));
     }
