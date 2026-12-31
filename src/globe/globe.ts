@@ -45,6 +45,7 @@ export interface Status {
 export class Globe {
   readonly viewer: CesiumWidget;
   buildings?: Cesium3DTileset;
+  private roofsId?: string;
   /** Called with a feature id when something from a KML file is clicked. */
   onPick: (id: string) => void = () => {};
   /** True while clicks belong to drawing. */
@@ -205,6 +206,16 @@ export class Globe {
       }
     }
     if (this.buildings) this.buildings.show = showBuildings;
+    await this.skinBuildings(settings.showPhotos ? photos : undefined);
+  }
+
+  /** Lays the aerial photos that are on the ground over the roofs too. */
+  private async skinBuildings(photos?: string) {
+    if (!this.buildings || this.roofsId === photos) return;
+    this.roofsId = photos;
+    const layers = this.buildings.imageryLayers;
+    layers.removeAll();
+    if (photos) layers.add(new ImageryLayer(await pdokImagery(photos).create(this.onError)));
   }
 
   setTime(time?: string) {
