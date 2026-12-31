@@ -14,7 +14,7 @@ const PDOK_CREDIT = 'Luchtfoto © Beeldmateriaal.nl, CC BY 4.0';
 const EOX_CREDIT =
   'EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)';
 
-function watch(provider: UrlTemplateImageryProvider, name: string, onError: ReportError) {
+export function watch(provider: UrlTemplateImageryProvider, name: string, onError: ReportError) {
   // A dropped connection is normal; only report a tile that keeps failing.
   provider.errorEvent.addEventListener((error: TileProviderError) => {
     if (error.timesRetried < 3) error.retry = true;
@@ -38,13 +38,15 @@ export const eoxImagery: ImagerySource = {
 const mercatorY = (lat: number, n: number) =>
   ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n;
 
-/** Makes everything outside the Dutch border transparent, so the world layer shows through. */
-function clipToNetherlands(image: CanvasImageSource, x: number, y: number, level: number) {
+/** Makes one side of the Dutch border transparent: everything outside it, or with `outside` what is inside. */
+export function clipToNetherlands(image: CanvasImageSource, x: number, y: number, level: number, outside = false) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 256;
   const g = canvas.getContext('2d')!;
   const n = 2 ** level;
   g.beginPath();
+  // With the whole tile as an extra ring, even-odd keeps what the border leaves out.
+  if (outside) g.rect(0, 0, 256, 256);
   for (const ring of nlPolygons.flat()) {
     ring.forEach(([lon, lat], i) => {
       const px = (((lon + 180) / 360) * n - x) * 256;

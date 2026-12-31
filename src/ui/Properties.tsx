@@ -5,6 +5,7 @@ import type { Props } from '../kml/edit';
 import type { AltitudeMode, Feature, FullStyle, Geometry, Rgba } from '../kml/model';
 import { dataUrlBytes, drawMarker, markerFile, markerOf, MARKERS, type Marker } from '../render/markers';
 import { strings } from '../strings';
+import { movable } from './movable';
 import { PanelHead } from './PanelHead';
 
 const hex = (c: Rgba) => `#${c.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join('')}`;
@@ -101,6 +102,7 @@ export function Properties(props: {
   return (
     <form
       className="balloon properties"
+      {...movable('properties')}
       // The cursor starts in the name field, where the window's own shortcuts stay out of the way.
       onKeyDown={(event) => event.key === 'Escape' && props.onClose()}
       onSubmit={(event) => {

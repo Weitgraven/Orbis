@@ -8,6 +8,7 @@ import type { Settings } from '../settings';
 import { strings } from '../strings';
 import { IconButton } from './IconButton';
 import { Icon, type IconName } from './icons';
+import { movable } from './movable';
 import { Places } from './Places';
 
 interface Group {
@@ -86,7 +87,7 @@ function Search({ settings, mark, onGo }: { settings: Settings; mark: boolean; o
 }
 
 function Layers({ settings, hasEsriKey, change }: { settings: Settings; hasEsriKey: boolean; change: (patch: Partial<Settings>) => void }) {
-  const toggle = (icon: IconName, key: 'showPhotos' | 'showBuildings' | 'showTerrain', label: string, disabled = false) => (
+  const toggle = (icon: IconName, key: 'showPhotos' | 'showNames' | 'showBuildings' | 'showTerrain', label: string, disabled = false) => (
     <label className="layer">
       <Icon name={icon} />
       <span>{label}</span>
@@ -100,6 +101,7 @@ function Layers({ settings, hasEsriKey, change }: { settings: Settings; hasEsriK
         <h2>{strings.layers}</h2>
       </header>
       {toggle('photos', 'showPhotos', strings.photos)}
+      {toggle('names', 'showNames', strings.names)}
       {toggle('buildings', 'showBuildings', strings.buildings, !settings.showTerrain)}
       {toggle('terrain', 'showTerrain', strings.terrain)}
       {!settings.showTerrain && <p className="muted">{strings.buildingsNeedTerrain}</p>}
@@ -176,7 +178,7 @@ export function Sidebar(props: {
         </div>
         {rail && section === 'layers' && layers}
       </aside>
-      {!rail && layersOpen && <div className="layers-card">{layers}</div>}
+      {!rail && layersOpen && <div className="layers-card" {...movable('layers')}>{layers}</div>}
     </>
   );
 }

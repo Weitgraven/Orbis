@@ -31,6 +31,8 @@ const ICONS = {
   redo: `<path d="M16 8H9a5 5 0 0 0 0 10h6"/><path ${g} d="M21 8l-6-4.5v9z"/>`,
   ruler: `<path d="M3 16 16 3l5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2"/><circle ${g} cx="7.5" cy="17" r="1.5"/>`,
   time: `<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5"/><path ${g} d="M11 11l6 3.5-1 1.7-6-3.2z"/>`,
+  names: `<path d="M12 21s-6-5.500-6-10.500a6 6 0 0 1 12 0c0 5-6 10.500-6 10.500z"/><path ${g} d="M9 8h6v1.800h-2.100V14h-1.800V9.800H9z"/>`,
+  hide: `<path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6zM4 20 20 4"/>`,
   fullScreen: `<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path ${g} d="M12 8.5l3.5 3.5-3.5 3.5L8.5 12z"/>`,
   photos: `<path d="M3 6h18v12H3zM3 12h7v6M10 12l4-6M14 12h7"/><path ${g} d="M13 13h7v4h-7z"/>`,
   buildings: `<path d="M3 20h18M5 20V9l6-3v14"/><path ${g} d="M13 20V8l6 3v9z"/>`,

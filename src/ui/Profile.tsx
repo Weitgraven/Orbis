@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { along, climb, formatHeight, formatLength, type LonLat, type Station, type Units } from '../geo/measure';
 import { strings } from '../strings';
+import { movable } from './movable';
 import { PanelHead } from './PanelHead';
 
 const SAMPLES = 240;
@@ -107,7 +108,7 @@ export function Profile(props: {
   }
 
   return (
-    <section className="profile" aria-label={strings.profile}>
+    <section className="profile" aria-label={strings.profile} {...movable('profile')}>
       <PanelHead title={strings.profile} onClose={props.onClose} />
       {body}
     </section>

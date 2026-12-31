@@ -45,3 +45,10 @@ describe('layout', () => {
     expect(parseSettings('{"layout":"other"}').layout).toBe('float');
   });
 });
+
+describe('place names', () => {
+  it('are shown unless switched off', () => {
+    expect(parseSettings(null).showNames).toBe(true);
+    expect(parseSettings('{"showNames":false}').showNames).toBe(false);
+  });
+});

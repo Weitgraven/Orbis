@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { createRowMask } from '../geo/nlMask';
 import { strings } from '../strings';
 import { Icon } from './icons';
+import { movable } from './movable';
 import { PanelHead } from './PanelHead';
 import { releasesAt, takenAt, years, type Spot } from '../time/fetch';
 import { stepFor, type Release, type Year } from '../time/history';
@@ -84,7 +85,7 @@ export function TimeSlider(props: {
   const moment = range && (props.moment ?? range[1]);
 
   return (
-    <section className="timeline" aria-label={strings.timeSlider}>
+    <section className="timeline" aria-label={strings.timeSlider} {...movable('time')}>
       <PanelHead title={chosen ? ('layer' in chosen ? chosen.label : chosen.date) : strings.now} onClose={props.onClose} />
       {!dutch && !hasEsriKey ? (
         <p>{strings.historyNeedsKey}</p>

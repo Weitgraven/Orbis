@@ -16,6 +16,9 @@ Checked against the live services on 2026-12-25. "Not verified" means exactly th
 | World terrain, keyed | Cesium World Terrain | user's ion token | Cesium ion terms | ellipsoidal (not verified) |
 | World terrain, keyless | AWS Terrain Tiles (Terrarium) | none | mixed, attribution required | sea level, per source |
 | World search | Nominatim | none | ODbL + usage policy | n/a |
+| NL place names | PDOK BRT Achtergrondkaart, WMTS layer `labels` | none | CC BY 4.0 | n/a |
+| World place names and borders | EOX `overlay_bright_3857` | none | OpenStreetMap data, attribution (EOX and MapServer) | n/a |
+| Routes | OSRM of FOSSGIS, routing.openstreetmap.de | none | ODbL + usage policy | n/a |
 | 3D cities (phase 7) | Google Photorealistic 3D Tiles via ion | user's ion token | Google Maps Platform terms | ellipsoidal (not verified) |
 
 ## PDOK aerial photos
@@ -107,6 +110,18 @@ Checked 2026-12-26: tiles at `wayback.maptiles.arcgis.com/.../MapServer/tile/{re
 - At most 1 request per second, counted over **all users of the app together**. No autocomplete. Identifying User-Agent or Referer. Show attribution (`© OpenStreetMap contributors`). Cache results.
 - The app must be able to switch service without a software update, so the URL is a setting.
 - The User-Agent must be set from Rust; a webview cannot set it.
+
+## Place names (checked 2026-12-31)
+
+- PDOK: `https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/labels/EPSG:3857/{z}/{x}/{y}.png`, from the live capabilities. The older "Luchtfotolabels" service is gone (404).
+- EOX: layer `overlay_bright_3857` from <https://tiles.maps.eox.at/wmts/1.0.0/WMTSCapabilities.xml>; tiles exist up to level 14 (z17 gives 404). The capabilities give the attribution; <https://maps.eox.at> offers the maps free with attribution.
+
+## Routes (checked 2026-12-31)
+
+- <https://routing.openstreetmap.de/about.html>: at most one request per second, a valid User-Agent, the attribution and a link to "fix the map", no scraping or heavy use.
+- The full policy (German, fossgis.de) could not be read: the site's bot protection refused. Read it before offering Orbis to many users; the admins are at fossgis-routing-server@openstreetmap.de.
+- Addresses `https://routing.openstreetmap.de/routed-{car,bike,foot}/route/v1/driving/...`, each tried once against the live server.
+- Requests are logged on the server. Orbis asks only when a route has two points or more, and says so in the ruler.
 
 ## Google Photorealistic 3D Tiles (phase 7)
 

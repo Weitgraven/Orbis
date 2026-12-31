@@ -20,6 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
+- [ ] Place names, route planner, draggable windows, full screen with panels (for 0.3.0): `git pull --rebase`, build. In all three layouts: Layers → place names on and off; Ruler → Route by car, bicycle and on foot, profile, save to My Places; drag the ruler, profile, time slider, tour bar and Properties, close and reopen them; the full screen button keeps the panels, H hides them; Escape in Settings leaves a measurement. See the end of `phase-7.md`.
 - [x] Three layouts on `main` (Settings → Layout): `git switch main`, `git pull --rebase`, build the `.app`. In all three check the new status bar (scale bar, credits), sliders and colour fields in Properties, ruler with profile, time slider and a tour; switch between the three while something is open. In the black and white one also drag the altitude dial with mouse and trackpad. See the end of `phase-7.md`.
 - [x] New design with two layouts and own markers (for 0.3.0): `git pull --rebase`, build the `.app`. Check both layouts (Settings → Layout) in light and dark mode, the icon buttons and their names on hover, the eye toggles (also a partly shown folder), hiding and showing the panel, zoom and north buttons, full screen in both layouts, and Properties → Marker (pick one, save as .kmz, reopen). See the end of `phase-7.md`.
 - [x] Full screen (for 0.3.0): the toolbar button, F and Escape hide and bring back the toolbar and sidebar; the status bar with attribution stays. Also try F11 and the green window button.
@@ -146,3 +147,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-31, PC: a second, bolder design on branch `Test-Fancy-Max` (built on `Test-Fancy-Basic`), tested on Windows. Next: the owner chooses between the two.
 - 2026-12-31, PC: the black and white design is merged into `main` as a third layout; the other two have its status bar. Tested on Windows. Next: Mac check.
 - 2026-12-31, Mac: the three layouts, the altitude dial and the colour field work. One bug (Escape in Settings clears a measurement) and two small layout points. Version is still 0.2.1, so no .dmg built. Next: PC fixes these, the icon frame and the green button, then sets 0.3.0 and builds.
+- 2026-12-31, PC: place names, route planner, draggable windows, full screen keeps the panels (H hides them); fixed the Escape bug, the dial label and, by dragging, the covered tour bar. Tested on Windows. Next: Mac check.

@@ -1,6 +1,7 @@
 mod files;
 mod places;
 mod remote;
+mod route;
 mod search;
 mod secrets;
 
@@ -112,6 +113,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .manage(files::Opened::default())
         .manage(search::Nominatim::default())
+        .manage(route::Router::default())
         .on_window_event(|window, event| {
             if let WindowEvent::DragDrop(DragDropEvent::Drop { paths, .. }) = event {
                 files::open(window.app_handle(), paths.iter().cloned());
@@ -123,6 +125,7 @@ pub fn run() {
             quit,
             open_link,
             search::nominatim_search,
+            route::find_route,
             secrets::set_key,
             secrets::get_key,
             secrets::delete_key,

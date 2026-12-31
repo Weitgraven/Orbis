@@ -349,19 +349,19 @@ aside > * {
   z-index: 5;
   justify-self: center;
   box-sizing: border-box;
-  width: 392px;
+  width: 436px;
   max-height: calc(100% - var(--gap) - var(--footer) - 8px);
   overflow: hidden auto;
   transition: width 0.32s var(--glide);
 }
-.bar:has(> section) {
+.bar:has(> section:not(.moved)) {
   width: 580px;
 }
 /* The names of the tools show below the bar. */
-.bar:not(:has(> section)) {
+.bar:not(:has(> section:not(.moved))) {
   overflow: visible;
 }
-.bar:has(> section) nav .icon-button[data-tip]:hover::before {
+.bar:has(> section:not(.moved)) nav .icon-button[data-tip]:hover::before {
   top: 5px;
   left: calc(100% + 4px);
   transform: none;
@@ -501,7 +501,7 @@ nav {
   bottom: calc(var(--footer) + 8px);
   max-height: 520px;
   margin: auto 0;
-  width: 76px;
+  width: 82px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -654,13 +654,13 @@ footer a {
 }
 
 /* Full screen keeps the status bar: the sources require their credits on screen. */
-.full aside,
-.full nav,
-.full .corner,
-.full .reopen,
-.full .layers-card,
-.full .altimeter,
-.full .bar:not(:has(> section)) {
+.bare aside,
+.bare nav,
+.bare .corner,
+.bare .reopen,
+.bare .layers-card,
+.bare .altimeter,
+.bare .bar:not(:has(> section)) {
   display: none;
 }
 
@@ -1149,7 +1149,7 @@ dialog pre {
 }
 /* An open bar and a balloon would meet: the balloon gives way. */
 @media (max-width: 1500px) {
-  .bar:has(> section) ~ main .balloon {
+  .bar:has(> section:not(.moved)) ~ main .balloon {
     top: auto;
     bottom: calc(var(--footer) + 8px);
     max-height: calc(100% - 300px - var(--footer));
@@ -1167,4 +1167,40 @@ dialog pre {
   ::backdrop {
     transition: none !important;
   }
+}
+
+/* A window that was dragged stays where it was left, above the other panels. */
+[data-movable] {
+  touch-action: none;
+}
+[data-movable] .panel-head {
+  cursor: grab;
+}
+.moved {
+  position: fixed !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  translate: none !important;
+  transform: none !important;
+  z-index: 7 !important;
+}
+.travel {
+  margin: 8px 0;
+}
+button.link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+}
+.bar > section.moved {
+  width: 548px;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }

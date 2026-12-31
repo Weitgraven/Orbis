@@ -36,6 +36,7 @@ import { SettingsDialog } from './ui/SettingsDialog';
 import type { Action } from './ui/Places';
 import { Properties } from './ui/Properties';
 import { Sidebar } from './ui/Sidebar';
+import { findRoute, type Travel } from './search/route';
 import { showStyle } from './ui/style';
 
 const ground = { altitudeMode: 'clampToGround' as const, extrude: false };
@@ -66,6 +67,9 @@ export function App() {
   const [slider, setSlider] = useState(false);
   /** Only the globe and the status bar, over the whole screen. */
   const [full, setFull] = useState(false);
+  /** Only the globe and the status bar; apart from full screen, which keeps the panels. */
+  const [bare, setBare] = useState(false);
+  const [travel, setTravel] = useState<Travel>('car');
   const [loading, setLoading] = useState(false);
   /** A just made item: cancelling its properties takes it away again. */
   const fresh = useRef<string>(undefined);
@@ -118,12 +122,13 @@ export function App() {
   }
 
   function saveMeasurement() {
-    if (!library || !ruler?.state.done) return;
-    const { tool, points } = ruler.state;
-    const flat = (tool === 'circle' ? outline(tool, points).slice(0, -1) : points).map(([lon, lat]) => [lon, lat, 0] as [number, number, number]);
+    if (!library || !ruler) return;
+    const { tool, points, done, via } = ruler.state;
+    if (tool === 'route' ? !via : !done) return;
+    const flat = (tool === 'circle' ? outline(tool, points).slice(0, -1) : (via?.line ?? points)).map(([lon, lat]) => [lon, lat, 0] as [number, number, number]);
     const geometry: Geometry =
-      tool === 'line' || tool === 'path' ? { type: 'line', positions: flat, tessellate: true, ...ground } : { type: 'polygon', outer: flat, holes: [], ...ground };
-    const name = { line: strings.measuredLine, path: strings.measuredPath, polygon: strings.measuredArea, circle: strings.measuredCircle }[tool];
+      tool === 'line' || tool === 'path' || tool === 'route' ? { type: 'line', positions: flat, tessellate: true, ...ground } : { type: 'polygon', outer: flat, holes: [], ...ground };
+    const name = { line: strings.measuredLine, path: strings.measuredPath, polygon: strings.measuredArea, circle: strings.measuredCircle, route: strings.routeName }[tool];
     stopDrawing();
     void add((doc) => edits.createPlacemark(doc, name, geometry), library.roots[0]!.id);
   }
@@ -284,9 +289,32 @@ export function App() {
 
   function toggleFullScreen(on = !full) {
     setFull(on);
-    document.documentElement.classList.toggle('full', on);
     setWindowFullScreen(on);
+    // Nothing stays hidden after leaving.
+    if (!on) setBare(false);
   }
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('bare', bare);
+  }, [bare]);
+
+  // The router is asked once for every set of points; a late answer for other points is dropped.
+  const waypoints = ruler?.state.tool === 'route' && ruler.state.points.length > 1 ? ruler.state.points : undefined;
+  useEffect(() => {
+    if (!waypoints) return;
+    let wanted = true;
+    findRoute(travel, waypoints).then(
+      (via) => {
+        if (wanted) draw.current?.showRoute(waypoints, via);
+      },
+      (error: unknown) => {
+        if (wanted) addError(`${strings.routeFailed} ${error instanceof Error ? error.message : String(error)}`);
+      },
+    );
+    return () => {
+      wanted = false;
+    };
+  }, [waypoints, travel]);
 
   useEffect(() => {
     showStyle(settings.layout);
@@ -295,7 +323,9 @@ export function App() {
   // Keyboard shortcuts read the latest state through this.
   const onKey = useRef<(event: KeyboardEvent) => void>(() => {});
   onKey.current = (event) => {
-    const typing = !!(event.target as HTMLElement).closest('input:not([type=checkbox]), textarea, select, dialog');
+    // A dialog handles its own keys; Escape there must not also clear what is being measured.
+    if ((event.target as HTMLElement).closest('dialog')) return;
+    const typing = !!(event.target as HTMLElement).closest('input:not([type=checkbox]), textarea, select');
     const command = event.ctrlKey || event.metaKey;
     const key = event.key.toLowerCase();
     if (draw.current?.active) {
@@ -305,6 +335,8 @@ export function App() {
       else return;
     } else if (typing) return;
     else if (isFullScreenKey(event)) toggleFullScreen();
+    else if (key === 'h' && !command && !event.altKey) setBare(!bare);
+    else if (key === 'escape' && bare) setBare(false);
     else if (key === 'escape' && tour) setTour(undefined);
     else if (key === 'escape' && full && !editing) toggleFullScreen(false);
     else if (key === 'escape') cancelEditing();
@@ -523,7 +555,8 @@ export function App() {
           <IconButton tip icon="ruler" label={strings.ruler} disabled={!ready} aria-pressed={!!ruler} onClick={() => (ruler ? stopDrawing() : measure('line'))} />
           <IconButton tip icon="time" label={strings.timeSlider} disabled={!ready} aria-pressed={slider} onClick={() => (slider ? closeSlider() : setSlider(true))} />
           <span className="divider" />
-          <IconButton tip icon="fullScreen" label={`${strings.fullScreen} (F11)`} onClick={() => toggleFullScreen(true)} />
+          <IconButton tip icon="fullScreen" label={`${strings.fullScreen} (F11)`} onClick={() => toggleFullScreen()} aria-pressed={full} />
+          <IconButton tip icon="hide" label={`${strings.hideInterface} (H)`} onClick={() => setBare(true)} />
         </nav>
         {hint && (
           <section className="hint">
@@ -541,10 +574,12 @@ export function App() {
             pointer={ruler.pointer}
             units={units}
             unitsSetting={settings.units}
+            travel={travel}
+            onTravel={setTravel}
             onTool={measure}
             onUnits={(value) => change({ units: value })}
             onSave={saveMeasurement}
-            onProfile={() => setProfile(ruler.state.points)}
+            onProfile={() => setProfile(ruler.state.via?.line ?? ruler.state.points)}
             onClose={stopDrawing}
           />
         )}
@@ -586,8 +621,13 @@ export function App() {
         )}
         {library?.screens().map((s) => <img key={s.id} className="screen-overlay" alt="" src={s.url} style={screenOverlayStyle(s.screen)} />)}
         <div className="notices">
-          {full && (
-            <button className="leave-full" title="F11 / F / Esc" onClick={() => toggleFullScreen(false)}>
+          {bare && (
+            <button className="leave-full" title="H / Esc" onClick={() => setBare(false)}>
+              {strings.showInterface}
+            </button>
+          )}
+          {bare && full && (
+            <button className="leave-full" title="F11 / F" onClick={() => toggleFullScreen(false)}>
               {strings.leaveFullScreen}
             </button>
           )}
@@ -642,7 +682,7 @@ export function App() {
         )}
         <div className="readout">
           {/* The altimeter shows it otherwise. */}
-          {(full || !max) && (
+          {(bare || !max) && (
             <span className="eye-altitude">
               {strings.eyeAltitude} <b>{formatAltitude(status.eyeAltitude, units)}</b>
             </span>

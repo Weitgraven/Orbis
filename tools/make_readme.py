@@ -65,7 +65,7 @@ def steps(name, items):
 
 CARDS = [
     ('card_kml', crop('kml', (310, 60, 1350, 650)), 'KML and KMZ', 'Open, organise, edit and save. What Orbis cannot show, it keeps in the file.'),
-    ('card_measure', crop('measure', (292, 310, 1202, 880)), 'Measure', 'Lines, paths, areas and circles, with an elevation profile.'),
+    ('card_measure', crop('measure', (292, 310, 1202, 880)), 'Measure', 'Lines, paths, areas, circles and routes, with an elevation profile.'),
     ('card_time', crop('time', (760, 465, 1420, 846)), 'Time slider', 'Older Dutch aerial photos, and items with a date in your KML.'),
     ('card_tour', crop('tour', (330, 40, 1310, 600)), 'Tours', 'Play the tours in a KML file: flights, waits and balloons. No sound.'),
     ('card_buildings', crop('buildings', (300, 70, 1380, 834)), '3D Netherlands', 'Aerial photos, terrain and buildings from PDOK, with the photo on the roofs. No key needed.'),
@@ -173,14 +173,18 @@ No key is needed. Under **Settings** you can add your own [Esri](https://locatio
 | Middle-drag or Shift-drag | Tilt and rotate |
 | N | North up |
 | R | Look straight down, north up |
-| F11 or F | Full screen: only the globe and the status bar |
+| F11 or F | Full screen; the panels stay |
+| H | Hide the interface: only the globe and the status bar |
+| Ruler → Route | Click start, stops and end: a route by car, bicycle or on foot, with distance, time and elevation profile |
+| Layers | Place names and borders on or off |
+| Drag a window | Measuring, profile, time slider and other windows stay where you put them; double-click puts one back |
 | Bar in the status bar | The scale in the middle of the map |
 | Settings → Layout | Floating panels, a rail of icons with one panel, or black and white with an altitude dial |
 | Drag the altitude dial (black and white) | Go to any height, from the street to space |
 | Properties → Marker | Ten markers of Orbis' own, in any colour |
 | Enter | Finish a drawing |
 | Backspace while drawing | Take the last point back |
-| Escape | Stop drawing, close a tour, leave full screen or cancel editing |
+| Escape | Stop drawing, close a tour, show the interface, leave full screen or cancel editing |
 | Ctrl or Cmd + Z | Undo |
 | Ctrl or Cmd + Y, or Shift + Z | Redo |
 | Ctrl or Cmd + S | Save |
@@ -207,7 +211,8 @@ No key is needed. Under **Settings** you can add your own [Esri](https://locatio
 - Scripts in balloons are not run; the balloon says so.
 - Dutch buildings: roofs show the aerial photo, walls have one plain colour (no open facade photos found). This uses a part of Cesium that it calls experimental.
 - Very large filled areas can show a thin dark arc or short streaks near the edge of the globe.
-- Made after 0.2.1 and not yet in a download: aerial photos on building roofs, the new logo and design with three layouts, Orbis' own icons and map markers, the altitude dial, the scale bar, and full screen.
+- Made after 0.2.1 and not yet in a download: aerial photos on building roofs, the new logo and design with three layouts, Orbis' own icons and map markers, the altitude dial, the scale bar, full screen, place names, the route planner and windows you can drag.
+- Routes come from the free server of FOSSGIS: your route points are sent there, and it may be busy or unavailable.
 - Not planned: Street View, accounts, cloud sync, mobile and telemetry.
 
 Details per part: [viewer](docs/phase-1.md), [opening KML](docs/phase-2.md), [editing](docs/phase-3.md), [measuring](docs/phase-4.md), [time slider](docs/phase-5.md), [releases](docs/phase-6.md), [tours](docs/phase-7.md).
@@ -290,6 +295,8 @@ On GitHub, under **Releases → Draft a new release**, choose the tag `v<version
 | World imagery with a key | Esri World Imagery | Esri's terms |
 | World terrain with a token | Cesium World Terrain | Cesium ion's terms |
 | Search | PDOK Locatieserver; OpenStreetMap Nominatim | not verified; ODbL |
+| Place names | PDOK BRT; EOX overlay with OpenStreetMap data | CC BY 4.0; ODbL |
+| Routes | OSRM server of FOSSGIS, OpenStreetMap data | ODbL |
 | World terrain | Terrain Tiles by Mapzen on AWS | [per source](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
 
 More on sources, terms and height references: [docs/data-sources.md](docs/data-sources.md).

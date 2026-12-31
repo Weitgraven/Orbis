@@ -426,20 +426,20 @@ footer a {
 }
 
 /* Full screen keeps the status bar: the sources require their credits on screen. */
-.full aside,
-.full nav,
-.full .rail,
-.full .corner,
-.full .reopen,
-.full .layers-card,
-.full .zoom {
+.bare aside,
+.bare nav,
+.bare .rail,
+.bare .corner,
+.bare .reopen,
+.bare .layers-card,
+.bare .zoom {
   display: none;
 }
-.full .notices {
+.bare .notices {
   top: 8px;
   left: 8px;
 }
-.full.rail-layout #root {
+.bare.rail-layout #root {
   grid-template: 'globe' minmax(0, 1fr) / minmax(0, 1fr);
 }
 .leave-full {
@@ -961,4 +961,31 @@ button.danger {
   display: flex;
   background: none;
   padding: 2px 4px;
+}
+
+/* A window that was dragged stays where it was left, above the other panels. */
+[data-movable] {
+  touch-action: none;
+}
+[data-movable] .panel-head {
+  cursor: grab;
+}
+.moved {
+  position: fixed !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  translate: none !important;
+  transform: none !important;
+  z-index: 7 !important;
+}
+.travel {
+  margin: 8px 0;
+}
+button.link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
 }

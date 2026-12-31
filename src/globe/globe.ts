@@ -33,6 +33,7 @@ import { cameraPose, type Pose } from '../tour/pose';
 import type { Step } from '../tour/read';
 import type { Stop } from '../tour/timeline';
 import { renderWhenNeeded } from './idle';
+import { dutchNames, worldNames } from '../sources/labels';
 
 export interface Status {
   lat?: number;
@@ -52,6 +53,7 @@ const START = { near: [5.3, 52.2, 600_000], space: [5.3, 40, 16_000_000] } as co
 export class Globe {
   readonly viewer: CesiumWidget;
   buildings?: Cesium3DTileset;
+  private names: ImageryLayer[] = [];
   private roofsId?: string;
   /** Called with a feature id when something from a KML file is clicked. */
   onPick: (id: string) => void = () => {};
@@ -198,6 +200,14 @@ export class Globe {
       this.photosId = photos;
     }
     this.photos.show = settings.showPhotos;
+
+    if (settings.showNames && !this.names.length) {
+      // Above the photos; image overlays of files are added later and stay on top.
+      this.names = await Promise.all([worldNames, dutchNames].map(async (source) => new ImageryLayer(await source.create(this.onError))));
+      if (this.viewer.isDestroyed()) return;
+      this.names.forEach((layer, i) => this.viewer.imageryLayers.add(layer, this.viewer.imageryLayers.indexOf(this.photos!) + 1 + i));
+    }
+    for (const layer of this.names) layer.show = settings.showNames;
 
     if (settings.showTerrain && (!this.terrain || this.terrainKey !== ionKey)) {
       let ion: CesiumTerrainProvider | undefined;

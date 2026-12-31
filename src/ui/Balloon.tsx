@@ -5,6 +5,7 @@ import { resolveStyle } from '../kml/styles';
 import type { Library } from '../library/library';
 import { strings } from '../strings';
 import { Icon } from './icons';
+import { movable } from './movable';
 
 export function Balloon({ library, id, version, onClose }: { library: Library; id: string; version: number; onClose: () => void }) {
   const body = useRef<HTMLDivElement>(null);
@@ -26,6 +27,7 @@ export function Balloon({ library, id, version, onClose }: { library: Library; i
   return (
     <section
       className="balloon"
+      {...movable('balloon')}
       style={{ background: style?.bgColor && css(style.bgColor), color: style?.textColor && css(style.textColor) }}
     >
       <button className="balloon-close" aria-label={strings.close} onClick={onClose}>

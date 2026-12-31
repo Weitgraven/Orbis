@@ -17,7 +17,7 @@ import {
 import { along, type LonLat } from '../geo/measure';
 import type { Position } from '../kml/model';
 import { pin } from '../render/pin';
-import { addPoint, finishRuler, newRuler, outline, removeLastPoint, shownPoints, type Ruler, type RulerTool } from './ruler';
+import { addPoint, finishRuler, newRuler, outline, removeLastPoint, shownPoints, type Ruler, type RulerTool, type Via } from './ruler';
 import { handles, insertVertex, moveVertex, overlayCorner, removeVertex, resizeOverlay, rings, type Editable, type Handle } from './shape';
 
 /** After this long a drag no longer makes the camera glide. */
@@ -91,6 +91,11 @@ export class Draw {
     const c = Cartographic.fromDegrees(...at);
     const position = Cartesian3.fromRadians(c.longitude, c.latitude, (this.viewer.scene.globe.getHeight(c) ?? 0) + 2);
     this.spot.add({ position, pixelSize: 11, color: Color.ORANGE, outlineColor: Color.WHITE, outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY });
+  }
+
+  /** The router's answer for these points; too late when they have changed meanwhile. */
+  showRoute(points: LonLat[], via: Via) {
+    if (this.mode?.kind === 'measure' && this.mode.ruler.points === points) this.measured({ ...this.mode.ruler, via });
   }
 
   private measured(ruler: Ruler) {
@@ -287,7 +292,7 @@ export class Draw {
     } else if (mode.kind === 'measure') {
       const { ruler } = mode;
       // Sampled along the geodesic, which also keeps long legs above the ground.
-      const path = along(outline(ruler.tool, shownPoints(ruler, this.pointer)), 400).map((s) => s.at);
+      const path = along(outline(ruler.tool, shownPoints(ruler, this.pointer), ruler.via), ruler.via ? 2000 : 400).map((s) => s.at);
       if (path.length) this.lines.add({ positions: path.map(at), width: 3, material: Material.fromType('Color', { color: Color.ORANGE }) });
       for (const p of ruler.points) dot(p, undefined, 9);
     } else if (mode.kind === 'shape') {

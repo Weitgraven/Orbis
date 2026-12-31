@@ -112,3 +112,13 @@ A way out: when the window is resized and `isFullscreen()` is false while the pa
 - Small, at the default window size: in the icon rail Properties and the balloon cover the right end of the tour bar, with its time and close button. Properties also covers part of the time slider there and in the floating panels.
 - Seen once: "Terrain could not be loaded from PDOK / AWS" while asking for a profile of 163 km. The cause was not looked into; it did not come back during the rest of the check.
 - Not tested: a narrow window, F11, light mode of the first two layouts, Esri keys. The icon frame and the green button were not tested again.
+
+## Place names, routes and windows (2026-12-31, PC)
+
+- Layers → "Place names and borders": the Dutch names of the BRT inside the Netherlands, an OpenStreetMap overlay of EOX outside it (`src/sources/labels.ts`). On by default. 3D buildings can cover a name close up.
+- Ruler → Route: click start, stops and end (at most 25 points); car, bicycle or on foot; distance, time, elevation profile and "Save to My Places" (as a path). The request goes through Rust (`src-tauri/src/route.rs`), at most one per second. No typing of addresses and no turn-by-turn directions.
+- Every window over the globe can be dragged and stays there, also after closing it and in the next session; a double-click puts it back (`src/ui/movable.ts`). Dialogs (Settings, questions) stay in the middle.
+- The full screen button and F keep the panels; "Hide the interface" (H) hides them, in and out of full screen.
+- From the Mac check: Escape in Settings no longer clears a measurement; "10,000 km" fits on the dial; a covered tour bar can be dragged away.
+- Checked on Windows in the dev app: names in Utrecht, a bicycle route with profile, dragging ruler and profile, both sheets with a moved ruler, full screen, hiding the interface, Escape in Settings. Not checked: car and foot in the app, saving a route, names outside the Netherlands, macOS.
+

@@ -4,6 +4,7 @@ import type { Feature } from '../kml/model';
 import { walk } from '../kml/tree';
 import type { Library } from '../library/library';
 import { strings } from '../strings';
+import { movable } from './movable';
 import { PanelHead } from './PanelHead';
 import { readTour } from '../tour/read';
 import { timeline, type Changes, type Timeline } from '../tour/timeline';
@@ -127,7 +128,7 @@ export function TourBar({ id, globe, library, onBalloon, onError, onClose }: Pro
 
   const ended = !!line && time >= line.duration;
   return (
-    <section className="tour-bar" aria-label={strings.tour}>
+    <section className="tour-bar" aria-label={strings.tour} {...movable('tour')}>
       <PanelHead title={feature.name || strings.unnamed} onClose={onClose} />
       {!tour.steps.length ? (
         <p>{strings.emptyTour}</p>

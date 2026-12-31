@@ -5,6 +5,8 @@ export interface Settings {
   sharpness: 1 | 1.5 | 2;
   worldImagery: 'eox' | 'esri';
   showPhotos: boolean;
+  /** Place names and borders over the imagery. */
+  showNames: boolean;
   showBuildings: boolean;
   showTerrain: boolean;
   nominatimUrl: string;
@@ -19,6 +21,7 @@ export const defaultSettings: Settings = {
   sharpness: 1,
   worldImagery: 'eox',
   showPhotos: true,
+  showNames: true,
   showBuildings: true,
   showTerrain: true,
   nominatimUrl: 'https://nominatim.openstreetmap.org',
@@ -30,6 +33,7 @@ const valid: { [K in keyof Settings]: (value: unknown) => boolean } = {
   sharpness: (v) => v === 1 || v === 1.5 || v === 2,
   worldImagery: (v) => v === 'eox' || v === 'esri',
   showPhotos: (v) => typeof v === 'boolean',
+  showNames: (v) => typeof v === 'boolean',
   showBuildings: (v) => typeof v === 'boolean',
   showTerrain: (v) => typeof v === 'boolean',
   nominatimUrl: (v) => typeof v === 'string' && v.startsWith('https://'),
