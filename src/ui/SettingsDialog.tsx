@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { deleteKey, getKey, setKey, type KeyName } from '../native';
 import type { Settings } from '../settings';
 import { strings } from '../strings';
+import { PanelHead } from './PanelHead';
 import { UnitsSelect } from './UnitsSelect';
 
 function KeyField({ name, label, onChange }: { name: KeyName; label: string; onChange: () => void }) {
@@ -23,20 +24,23 @@ function KeyField({ name, label, onChange }: { name: KeyName; label: string; onC
     }, fail);
 
   return (
-    <div>
-      <label>
-        {label}
+    <div className="key">
+      <label className="field">
+        <span>{label}</span>
         {/* A stored key is never shown again. */}
         <input type="password" value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" />
       </label>
-      <button disabled={!value.trim()} onClick={() => void run(setKey(name, value), true)}>
-        {strings.save}
-      </button>
-      {stored && (
-        <>
-          <button onClick={() => void run(deleteKey(name), false)}>{strings.remove}</button> {strings.keySaved}
-        </>
-      )}
+      <div className="buttons end">
+        {stored && (
+          <>
+            <span className="muted">{strings.keySaved}</span>
+            <button onClick={() => void run(deleteKey(name), false)}>{strings.remove}</button>
+          </>
+        )}
+        <button disabled={!value.trim()} onClick={() => void run(setKey(name, value), true)}>
+          {strings.save}
+        </button>
+      </div>
       {problem && <p className="error">{problem}</p>}
     </div>
   );
@@ -51,21 +55,24 @@ export function SettingsDialog(props: {
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [url, setUrl] = useState(props.settings.nominatimUrl);
-  useEffect(() => dialog.current?.showModal(), []);
+  useEffect(() => {
+    dialog.current?.showModal();
+    dialog.current?.querySelector('select')?.focus();
+  }, []);
 
   return (
-    <dialog ref={dialog} onClose={props.onClose}>
-      <h3>{strings.settings}</h3>
-      <label>
-        {strings.sharpness}
+    <dialog ref={dialog} className="settings" aria-label={strings.settings} onClose={props.onClose}>
+      <PanelHead title={strings.settings} onClose={() => dialog.current?.close()} />
+      <label className="field">
+        <span>{strings.sharpness}</span>
         <select value={props.settings.sharpness} onChange={(e) => props.change({ sharpness: Number(e.target.value) as Settings['sharpness'] })}>
           <option value={1}>{strings.sharpness1}</option>
           <option value={1.5}>{strings.sharpness15}</option>
           <option value={2}>{strings.sharpness2}</option>
         </select>
       </label>
-      <label>
-        {strings.layout}
+      <label className="field">
+        <span>{strings.layout}</span>
         <select value={props.settings.layout} onChange={(e) => props.change({ layout: e.target.value as Settings['layout'] })}>
           <option value="float">{strings.layoutFloat}</option>
           <option value="rail">{strings.layoutRail}</option>
@@ -80,10 +87,7 @@ export function SettingsDialog(props: {
         <input value={url} onChange={(e) => setUrl(e.target.value)} onBlur={() => url.startsWith('https://') && props.change({ nominatimUrl: url })} />
       </label>
       <h4>{strings.diagnostics}</h4>
-      {props.children}
-      <p>
-        <button onClick={() => dialog.current?.close()}>{strings.close}</button>
-      </p>
+      <div className="buttons">{props.children}</div>
     </dialog>
   );
 }

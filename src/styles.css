@@ -1,4 +1,5 @@
-/* Colours of the logo: night blue, deep blue and gold. Flat panels; gold only for what is active. */
+/* Colours of the logo: night blue, deep blue and gold. Flat panels; gold only for what is active.
+   The compass point of the logo (a gold diamond) marks whatever is live: tool, row, choice, slider. */
 :root {
   color-scheme: light dark;
   font: 13px/1.4 system-ui, sans-serif;
@@ -8,7 +9,15 @@
   --dim: #56607a;
   --line: #10213f1c;
   --accent: #a8761f;
+  --danger: #b3261e;
+  --primary: #10213f;
+  --on-primary: #f7f4ec;
   --shadow: 0 6px 24px #0000004d;
+  /* Height of the status bar, measured in App; panels end above it. */
+  --footer: 46px;
+  --above-footer: calc(var(--footer) + 10px);
+  /* The zoom buttons, which panels on the right leave free. */
+  --zoom: 118px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -18,6 +27,9 @@
     --dim: #98a0b5;
     --line: #ffffff14;
     --accent: #d9a441;
+    --danger: #ff9b93;
+    --primary: #d9a441;
+    --on-primary: #0d1830;
   }
 }
 button,
@@ -31,7 +43,28 @@ textarea {
   border-radius: 8px;
 }
 button {
-  padding: 4px 10px;
+  padding: 5px 12px;
+  transition: background-color 0.12s, border-color 0.12s;
+}
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+}
+button:active:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 30%, var(--control));
+}
+button.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+button.primary:active:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 80%, var(--panel));
+}
+button.danger {
+  color: var(--danger);
+  border-color: currentColor;
 }
 button:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
@@ -47,8 +80,7 @@ button[aria-pressed='true'] {
   outline-offset: 1px;
 }
 input[type='checkbox'],
-input[type='radio'],
-input[type='range'] {
+input[type='radio'] {
   accent-color: var(--accent);
 }
 dialog {
@@ -58,6 +90,33 @@ dialog {
   border: 1px solid var(--line);
   border-radius: 14px;
   box-shadow: var(--shadow);
+}
+dialog > p + .buttons {
+  margin-top: 14px;
+}
+dialog::backdrop {
+  background: #070f2480;
+}
+.settings {
+  padding: 6px 14px 16px;
+}
+.settings .field {
+  grid-template-columns: 150px 1fr;
+  margin: 6px 0;
+}
+.settings h4 {
+  margin: 14px 0 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.settings .key {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 6px;
+}
+.settings .key .error {
+  grid-column: 1 / -1;
 }
 dialog pre {
   max-height: 30vh;
@@ -96,8 +155,47 @@ select {
   box-sizing: border-box;
   padding: 5px 8px;
 }
+/* A slider is a scale with the compass point on it. */
+input[type='range'] {
+  appearance: none;
+  height: 24px;
+  padding: 0;
+  background: linear-gradient(var(--dim), var(--dim)) center / 100% 2px no-repeat;
+  border: 0;
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--panel);
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+input[type='range']:hover:not(:disabled)::-webkit-slider-thumb {
+  transform: rotate(45deg) scale(1.2);
+}
+input[type='range']:disabled {
+  opacity: 0.4;
+}
+input[type='color'] {
+  width: 44px;
+  height: 28px;
+  flex: none;
+  padding: 3px;
+}
+input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: 5px;
+}
 .error {
-  color: #e5484d;
+  color: var(--danger);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--dim) 60%, transparent) transparent;
 }
 html,
 body {
@@ -252,11 +350,14 @@ nav {
   padding: 4px;
 }
 .layers-card {
-  top: 60px;
+  top: 64px;
   right: 12px;
   z-index: 4;
-  width: 260px;
-  padding: 10px;
+  width: 280px;
+  max-height: calc(100% - 76px - var(--above-footer) - var(--zoom));
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 10px 12px;
 }
 .reopen {
   top: 12px;
@@ -265,7 +366,7 @@ nav {
 }
 .zoom {
   right: 12px;
-  bottom: 56px;
+  bottom: var(--above-footer);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -294,8 +395,21 @@ footer {
   box-shadow: var(--shadow);
   pointer-events: auto;
 }
+.readout {
+  color: var(--dim);
+}
+.readout b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.eye-altitude {
+  min-width: 17ch;
+}
 .coords {
-  min-width: 25ch;
+  min-width: 23ch;
+}
+.compass .icon {
+  transform: rotate(var(--turn));
 }
 /* Always dark: the Cesium ion logo and credit links are made for a dark background. */
 .credits {
@@ -326,18 +440,20 @@ footer a {
   position: absolute;
   top: 64px;
   left: 304px;
-  max-width: 480px;
+  z-index: 2;
+  max-width: min(480px, calc(100% - 316px));
   display: grid;
   gap: 4px;
 }
 .notices > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
   padding: 8px 12px;
   border-radius: 10px;
   background: var(--panel);
   box-shadow: var(--shadow);
-}
-.notices button {
-  margin-left: 8px;
 }
 
 /* A rail of icons with one panel, and the status bar along the bottom. */
@@ -393,8 +509,9 @@ footer a {
   align-self: start;
   left: auto;
 }
-.rail-layout .zoom {
-  bottom: 40px;
+/* Here the status bar is not over the globe. */
+.rail-layout {
+  --above-footer: 12px;
 }
 .rail-layout footer {
   grid-area: status;
@@ -415,7 +532,8 @@ footer a {
   border-radius: 0;
 }
 .rail-layout .notices {
-  left: 8px;
+  left: 12px;
+  max-width: min(480px, calc(100% - 24px));
 }
 
 /* Full screen keeps the status bar: the sources require their credits on screen. */
@@ -454,10 +572,23 @@ footer a {
   padding: 8px 8px 8px 0;
 }
 .result {
-  display: block;
   width: 100%;
+  display: flex;
+  gap: 8px;
+  padding: 5px 4px;
+  background: none;
   text-align: left;
-  margin: 2px 0;
+}
+.result:hover {
+  background: var(--control);
+}
+.result .icon {
+  width: 17px;
+  height: 17px;
+}
+.in-maps {
+  width: 100%;
+  margin-top: 6px;
 }
 .panel-head {
   display: flex;
@@ -520,6 +651,7 @@ footer a {
   background: var(--control);
 }
 .segments button {
+  position: relative;
   flex: 1;
   background: none;
   color: var(--dim);
@@ -529,8 +661,19 @@ footer a {
   color: var(--ink);
   box-shadow: none;
 }
+.segments button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 2.5px);
+  bottom: -2.5px;
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
 .tree {
-  max-height: 40vh;
+  /* The rest of the panel and the status bar take 290 px. */
+  max-height: max(120px, calc(100vh - 290px));
   overflow: auto;
   margin-top: 4px;
 }
@@ -549,8 +692,17 @@ footer a {
   background: color-mix(in srgb, var(--control) 60%, transparent);
 }
 .row.selected {
+  position: relative;
   background: var(--control);
-  box-shadow: inset 3px 0 var(--accent);
+}
+.row.selected::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  transform: rotate(45deg);
 }
 .row button {
   border: 0;
@@ -570,6 +722,14 @@ footer a {
   overflow: hidden;
   text-align: left;
   touch-action: none;
+}
+.row .text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row em {
+  flex: none;
+  color: var(--dim);
 }
 .row .twisty,
 .row .eye,
@@ -598,22 +758,30 @@ footer a {
   top: 64px;
   right: 12px;
   width: 340px;
-  max-height: calc(100% - 112px);
+  max-height: max(200px, calc(100% - 76px - var(--above-footer) - var(--zoom)));
   display: flex;
   flex-direction: column;
   border-radius: 14px;
   background: var(--panel);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow);
+}
+/* Panels over the globe share one head: title left, close right. */
+.balloon > .panel-head {
+  flex: none;
+  padding: 6px 6px 2px 12px;
 }
 .balloon-note {
   margin: 0;
-  padding: 0 12px 8px;
+  padding: 12px 44px 0 12px;
   opacity: 0.7;
 }
 .balloon-close {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  right: 6px;
   display: flex;
-  align-self: flex-end;
-  margin: 4px 4px 0 0;
+  padding: 5px;
 }
 /* contain keeps content from a file inside its box, whatever its styles say. */
 .balloon-body {
@@ -622,6 +790,20 @@ footer a {
   padding: 0 12px 12px;
   overflow-wrap: anywhere;
 }
+/* What a file says starts beside the close button, not under it. */
+.balloon-close ~ .balloon-body {
+  padding-top: 12px;
+}
+.balloon-close + .balloon-body::before {
+  content: '';
+  float: right;
+  width: 32px;
+  height: 26px;
+}
+.balloon-body > h3:first-child {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
 .balloon-body img {
   max-width: 100%;
 }
@@ -629,6 +811,11 @@ footer a {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+}
+.buttons.end {
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
 }
 .row.drop-before {
   box-shadow: inset 0 2px var(--accent);
@@ -643,10 +830,11 @@ footer a {
 .properties .balloon-body {
   display: grid;
   gap: 6px;
-  padding-top: 10px;
+  padding-top: 4px;
 }
 .properties .buttons {
   padding: 8px 12px;
+  border-top: 1px solid var(--line);
   justify-content: flex-end;
 }
 .field {
@@ -655,8 +843,10 @@ footer a {
   align-items: center;
   gap: 6px;
 }
-.field > :nth-child(3) {
-  grid-column: 2;
+.colour {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .field input,
 .field textarea,
@@ -675,8 +865,13 @@ footer a {
   margin: 0 0 8px;
   font-variant-numeric: tabular-nums;
 }
+.ruler dt {
+  color: var(--dim);
+}
 .ruler dd {
   margin: 0;
+  font-size: 16px;
+  font-weight: 600;
 }
 .ruler > .balloon-body > .buttons {
   margin-top: 8px;
@@ -690,12 +885,8 @@ footer a {
   box-sizing: border-box;
   border-radius: 8px;
   background: var(--panel);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow);
   font-variant-numeric: tabular-nums;
-}
-.profile header {
-  display: flex;
-  justify-content: space-between;
 }
 .profile p {
   margin: 4px 0;
@@ -740,18 +931,15 @@ footer a {
   box-sizing: border-box;
   border-radius: 8px;
   background: var(--panel);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow);
   font-variant-numeric: tabular-nums;
-}
-.timeline header {
-  display: flex;
-  justify-content: space-between;
 }
 .timeline p {
   margin: 4px 0;
 }
 .scrub {
   display: flex;
+  align-items: center;
   gap: 6px;
 }
 .scrub input {
@@ -768,12 +956,7 @@ footer a {
   padding: 6px 10px;
   border-radius: 8px;
   background: var(--panel);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
-}
-.tour-bar header {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
+  box-shadow: var(--shadow);
 }
 .tour-bar p {
   margin: 4px 0 0;
@@ -782,13 +965,13 @@ footer a {
 /* Floating panels and the globe's own panels keep out of each other's way. */
 .profile {
   left: 304px;
-  bottom: 56px;
-  width: min(640px, calc(100% - 320px));
+  bottom: var(--above-footer);
+  width: min(640px, calc(100% - 368px));
   border-radius: 14px;
 }
 .timeline {
   right: 64px;
-  bottom: 56px;
+  bottom: var(--above-footer);
   border-radius: 14px;
 }
 .tour-bar {
@@ -796,12 +979,16 @@ footer a {
   border-radius: 14px;
 }
 .rail-layout .profile {
-  left: 8px;
-  bottom: 8px;
-  width: min(640px, calc(100% - 16px));
+  left: 12px;
+  width: min(640px, calc(100% - 76px));
 }
-.rail-layout .timeline {
-  bottom: 8px;
+/* With the panel put away, its room is free. */
+html:not(.rail-layout) aside[hidden] ~ main .notices {
+  left: 12px;
+}
+html:not(.rail-layout, .full) aside[hidden] ~ main:not(:has(.timeline)) .profile {
+  left: 12px;
+  width: min(640px, calc(100% - 76px));
 }
 .markers {
   display: flex;
@@ -819,15 +1006,44 @@ footer a {
 }
 /* The layers card takes the right edge; panels of the globe move aside for it. */
 .layers-card ~ main .balloon {
-  right: 284px;
+  right: 304px;
 }
+/* The balloon's own colour, so text scrolling under the button stays readable. */
 .balloon .balloon-close {
-  background: none;
+  background: inherit;
 }
-.timeline header button,
-.profile header button,
-.tour-bar header button {
-  display: flex;
-  background: none;
-  padding: 2px 4px;
+/* World search gives full addresses; two lines tell them apart, the rest is in the title. */
+.result span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+/* Side by side with the time slider (380 px) while there is room. */
+@media (min-width: 1100px) {
+  main:has(.timeline) .profile {
+    width: min(640px, calc(100% - 758px));
+  }
+  .rail-layout main:has(.timeline) .profile {
+    width: min(640px, calc(100% - 466px));
+  }
+}
+/* Too narrow for the tour next to a balloon: it goes to the bottom. */
+@media (max-width: 1220px) {
+  .tour-bar {
+    top: auto;
+    bottom: var(--above-footer);
+    left: 304px;
+    width: min(460px, calc(100% - 368px));
+    transform: none;
+  }
+}
+@media (max-width: 1520px) {
+  .rail-layout .tour-bar {
+    top: auto;
+    bottom: var(--above-footer);
+    left: 12px;
+    width: min(460px, calc(100% - 76px));
+    transform: none;
+  }
 }

@@ -67,14 +67,15 @@ function Search({ settings, onGo }: { settings: Settings; onGo: (place: Place) =
           <div key={group.title}>
             <h4>{group.title}</h4>
             {group.places.map((place, i) => (
-              <button key={i} className="result" onClick={() => go(place)}>
-                {place.name}
+              <button key={i} className="result" title={place.name} onClick={() => go(place)}>
+                <Icon name="placemark" />
+                <span>{place.name}</span>
               </button>
             ))}
           </div>
         ))}
       {selected && (
-        <button onClick={() => openLink(`https://www.google.com/maps/search/?api=1&query=${selected.lat},${selected.lon}`)}>
+        <button className="in-maps" onClick={() => openLink(`https://www.google.com/maps/search/?api=1&query=${selected.lat},${selected.lon}`)}>
           {strings.openInMaps}
         </button>
       )}

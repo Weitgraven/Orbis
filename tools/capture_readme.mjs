@@ -102,6 +102,28 @@ const shots = {
     await shot('measure', area);
     await key('Escape', 27);
   },
+  /** The other layout, in light mode, with a placemark being edited. */
+  async rail() {
+    const layout = async (value) => {
+      await press('Settings');
+      await js(`(() => {
+        const s = [...document.querySelectorAll('dialog select')].find((s) => [...s.options].some((o) => o.value === 'rail'));
+        s.value = '${value}';
+        s.dispatchEvent(new Event('change', { bubbles: true }));
+      })()`);
+      await press('Close', 'dialog');
+    };
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
+    await layout('rail');
+    await go('Utrecht');
+    await press('Park', '.tree');
+    await press('Properties', '.places');
+    await sleep(1000);
+    await shot('rail');
+    await press('Cancel', '.properties');
+    await layout('float');
+    await send('Emulation.setEmulatedMedia', { features: [] });
+  },
   async tour() {
     await press('Play tour', '.tree');
     await sleep(9000);

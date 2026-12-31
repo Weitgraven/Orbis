@@ -2,7 +2,7 @@ import { results, shownPoints, type Ruler, type RulerTool } from '../draw/ruler'
 import { formatArea, formatLength, type LonLat, type Units, type UnitsSetting } from '../geo/measure';
 import { UnitsSelect } from './UnitsSelect';
 import { strings } from '../strings';
-import { Icon } from './icons';
+import { PanelHead } from './PanelHead';
 
 const TOOLS: [RulerTool, string][] = [
   ['line', strings.line],
@@ -34,11 +34,9 @@ export function RulerPanel(props: {
   ];
   return (
     <section className="balloon ruler" aria-label={strings.ruler}>
-      <button className="balloon-close" aria-label={strings.close} onClick={props.onClose}>
-        <Icon name="close" />
-      </button>
+      <PanelHead title={strings.ruler} onClose={props.onClose} />
       <div className="balloon-body">
-        <div className="buttons">
+        <div className="segments">
           {TOOLS.map(([tool, label]) => (
             <button key={tool} aria-pressed={tool === ruler.tool} onClick={() => props.onTool(tool)}>
               {label}
@@ -46,7 +44,7 @@ export function RulerPanel(props: {
           ))}
         </div>
         <p className="help">{HELP[ruler.tool]}</p>
-        <dl>
+        <dl className="readings">
           {rows.map(
             ([label, value]) =>
               value !== undefined && (

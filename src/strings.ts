@@ -36,7 +36,7 @@ export const strings = {
   worldImagery: 'World imagery',
   eox: 'Sentinel-2 cloudless 2016',
   esri: 'Esri World Imagery',
-  needsEsriKey: 'needs an Esri key (Settings)',
+  needsEsriKey: 'Esri needs a key. Add yours in Settings.',
   settings: 'Settings',
   close: 'Close',
   sharpness: 'Sharpness',

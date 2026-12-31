@@ -5,7 +5,7 @@ import { strings } from '../strings';
 export function UnitsSelect(props: { value: UnitsSetting; onChange: (units: UnitsSetting) => void }) {
   return (
     <label className="field">
-      {strings.units}
+      <span>{strings.units}</span>
       <select value={props.value} onChange={(e) => props.onChange(e.target.value as UnitsSetting)}>
         <option value="system">{strings.systemDefault}</option>
         <option value="metric">{strings.metric}</option>

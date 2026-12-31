@@ -68,3 +68,13 @@ A way out: when the window is resized and `isFullscreen()` is false while the pa
 **Still open from the check above:** `src-tauri` did not change and the full screen code neither, so the grey icon frame and the green button are as they were.
 
 **Not tested:** a narrow window, the tour bar in the new design.
+
+## Polish of the new design (2026-12-31, PC, branch Test-Fancy-Basic)
+
+- The compass point of the logo, a gold diamond, marks what is live: tool, selected row, chosen segment and the handle of every slider.
+- Every panel has the same head (`src/ui/PanelHead.tsx`): title left, close right. OK, Play and Done stand out; discarding or deleting is red.
+- The compass button turns with the globe.
+- Panels end above the credits, whatever number of lines these take, and leave the zoom buttons free. Ruler and Layers, and profile and time slider, no longer overlap. In a narrow window the tour bar goes to the bottom.
+- Status bar: eye altitude first, so nothing moves when the pointer enters the globe. Settings in rows. Thin scrollbars; the Places list uses the height of the window.
+- The colour field has a size of its own, meant to cure the thin line on macOS.
+- Checked on Windows in the dev app: both layouts, dark and light, 1280 x 800 and 900 x 600, search results, balloon, properties, ruler with profile, time slider, tour and the question about unsaved changes. Not checked: macOS (WebKit draws sliders and colour fields itself), Esri keys, the drawing hint and error messages.

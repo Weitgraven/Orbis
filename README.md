@@ -40,6 +40,10 @@
 
 <p align="center"><sub>Pictures from the app: aerial photos © Beeldmateriaal.nl (CC BY 4.0), buildings © Kadaster (CC BY 4.0), Sentinel-2 cloudless by EOX (contains modified Copernicus Sentinel data 2016, CC BY 4.0), <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles by Mapzen</a>.</sub></p>
 
+<img src="docs/pictures/rail.jpg" width="100%" alt="The other layout in light mode: a rail of icons on the left with the Places panel beside it, and the Properties window of a polygon with its colours open over Utrecht">
+
+<p align="center"><sub>The same places in light mode, with the rail of icons (Settings → Layout). Orbis follows the light or dark mode of your system.</sub></p>
+
 <img src="docs/readme/head_how.svg" width="100%" alt="How it works">
 
 <img src="docs/readme/steps.svg" width="100%" alt="1. Open: Use Open…, drop a KML or KMZ file on the window, or double-click it. 2. Look: Double-click an item in Places to fly to it. Tick boxes show and hide. 3. Edit: Add placemarks, paths, polygons and image overlays. Undo and redo. 4. Save: Save as KML or KMZ. My Places is saved by itself, with a backup.">
@@ -78,6 +82,7 @@ No key is needed. Under **Settings** you can add your own [Esri](https://locatio
 | N | North up |
 | R | Look straight down, north up |
 | F11 or F | Full screen: only the globe and the status bar |
+| Compass button | North up; its needle turns with the globe |
 | Settings → Layout | Floating panels, or a rail of icons with one panel |
 | Properties → Marker | Ten markers of Orbis' own, in any colour |
 | Enter | Finish a drawing |
@@ -111,7 +116,7 @@ No key is needed. Under **Settings** you can add your own [Esri](https://locatio
 - Scripts in balloons are not run; the balloon says so.
 - Dutch buildings: roofs show the aerial photo, walls have one plain colour (no open facade photos found). This uses a part of Cesium that it calls experimental.
 - Very large filled areas can show a thin dark arc or short streaks near the edge of the globe.
-- Made after 0.2.1 and not yet in a download: aerial photos on building roofs, the new logo and design with two layouts, Orbis' own icons and map markers, and full screen.
+- Made after 0.2.1 and not yet in a download: aerial photos on building roofs, the new logo and design with two layouts, Orbis' own icons and map markers, a compass that turns with the globe, and full screen.
 - Not planned: Street View, accounts, cloud sync, mobile and telemetry.
 
 Details per part: [viewer](docs/phase-1.md), [opening KML](docs/phase-2.md), [editing](docs/phase-3.md), [measuring](docs/phase-4.md), [time slider](docs/phase-5.md), [releases](docs/phase-6.md), [tours](docs/phase-7.md).

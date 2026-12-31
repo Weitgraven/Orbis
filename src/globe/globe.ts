@@ -40,6 +40,8 @@ export interface Status {
   /** Metres above sea level. */
   elevation?: number;
   eyeAltitude: number;
+  /** Whole degrees clockwise from north. */
+  heading: number;
 }
 
 export class Globe {
@@ -116,7 +118,10 @@ export class Globe {
   private status(pointer?: Cartesian2): Status {
     const eye = this.viewer.camera.positionCartographic;
     const lonLat = (c: Cartographic) => [CesiumMath.toDegrees(c.longitude), CesiumMath.toDegrees(c.latitude)] as const;
-    const status: Status = { eyeAltitude: ellipsoidToSeaLevel(eye.height, ...lonLat(eye)) };
+    const status: Status = {
+      eyeAltitude: ellipsoidToSeaLevel(eye.height, ...lonLat(eye)),
+      heading: Math.round(CesiumMath.toDegrees(this.viewer.camera.heading)) % 360,
+    };
     const ray = pointer && this.viewer.camera.getPickRay(pointer);
     const hit = ray && this.viewer.scene.globe.pick(ray, this.viewer.scene);
     if (hit) {

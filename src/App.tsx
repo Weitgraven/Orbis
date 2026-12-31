@@ -1,7 +1,7 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { APP_NAME } from './config';
 import { formatLatLon } from './geo/coords';
 import { Globe, type Status } from './globe/globe';
@@ -41,10 +41,11 @@ const ground = { altitudeMode: 'clampToGround' as const, extrude: false };
 export function App() {
   const container = useRef<HTMLDivElement>(null);
   const credits = useRef<HTMLDivElement>(null);
+  const footer = useRef<HTMLElement>(null);
   const globe = useRef<Globe>(null);
   const [settings, setSettings] = useState(() => parseSettings(localStorage.getItem(STORAGE_KEY)));
   const [hasEsriKey, setHasEsriKey] = useState(false);
-  const [status, setStatus] = useState<Status>({ eyeAltitude: 0 });
+  const [status, setStatus] = useState<Status>({ eyeAltitude: 0, heading: 0 });
   const [errors, setErrors] = useState<string[]>([]);
   const [dialog, setDialog] = useState(false);
   const [running, setRunning] = useState(false);
@@ -422,6 +423,13 @@ export function App() {
     // The globe is created once; later changes go through change().
   }, []);
 
+  // The credits take one to three lines; what floats above them moves along.
+  useEffect(() => {
+    const observer = new ResizeObserver(() => document.documentElement.style.setProperty('--footer', `${footer.current!.offsetHeight}px`));
+    observer.observe(footer.current!);
+    return () => observer.disconnect();
+  }, []);
+
   function change(patch: Partial<Settings>) {
     const next = { ...settings, ...patch };
     setSettings(next);
@@ -511,8 +519,8 @@ export function App() {
       </nav>
       <main>
         <div ref={container} className="globe" />
-        <div className="zoom">
-          <IconButton tip icon="north" label={`${strings.northUp} (N)`} disabled={!ready} onClick={() => ready?.northUp()} />
+        <div className="zoom" style={{ '--turn': `${-status.heading}deg` } as CSSProperties}>
+          <IconButton tip className="compass" icon="north" label={`${strings.northUp} (N)`} disabled={!ready} onClick={() => ready?.northUp()} />
           <IconButton tip icon="zoomIn" label={strings.zoomIn} disabled={!ready} onClick={() => ready?.zoom(1)} />
           <IconButton tip icon="zoomOut" label={strings.zoomOut} disabled={!ready} onClick={() => ready?.zoom(-1)} />
         </div>
@@ -527,7 +535,7 @@ export function App() {
           {hint && (
             <div>
               {hint}
-              <button onClick={() => keep.current()}>{strings.done}</button>
+              <button className="primary" onClick={() => keep.current()}>{strings.done}</button>
               <button onClick={stopDrawing}>{strings.cancel}</button>
             </div>
           )}
@@ -542,9 +550,7 @@ export function App() {
           {errors.map((message) => (
             <div key={message} className="error">
               {message}
-              <button aria-label={strings.close} onClick={() => setErrors((all) => all.filter((m) => m !== message))}>
-                ×
-              </button>
+              <IconButton icon="close" label={strings.close} onClick={() => setErrors((all) => all.filter((m) => m !== message))} />
             </div>
           ))}
         </div>
@@ -613,11 +619,18 @@ export function App() {
           library && selected && !hint && <Balloon library={library} id={selected} version={version} onClose={() => setSelected(undefined)} />
         )}
       </main>
-      <footer>
+      <footer ref={footer}>
         <div className="readout">
-          <span className="coords">{status.lat !== undefined && formatLatLon(status.lat, status.lon!)}</span>
-          <span>{status.elevation !== undefined && `${strings.elevation} ${formatHeight(status.elevation, units)}`}</span>
-          <span>{`${strings.eyeAltitude} ${formatAltitude(status.eyeAltitude, units)}`}</span>
+          {/* What is always known comes first, so nothing moves when the pointer enters or leaves the globe. */}
+          <span className="eye-altitude">
+            {strings.eyeAltitude} <b>{formatAltitude(status.eyeAltitude, units)}</b>
+          </span>
+          {status.lat !== undefined && <b className="coords">{formatLatLon(status.lat, status.lon!)}</b>}
+          {status.elevation !== undefined && (
+            <span>
+              {strings.elevation} <b>{formatHeight(status.elevation, units)}</b>
+            </span>
+          )}
           {imageryLabel && <span>{imageryLabel}</span>}
           {loading && <span aria-live="polite">{strings.loadingMap}</span>}
         </div>

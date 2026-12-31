@@ -180,7 +180,7 @@ export function Places(props: {
                     }}
                   >
                     <Icon name={icon(feature)} />
-                    {feature.name || strings.unnamed}
+                    <span className="text">{feature.name || strings.unnamed}</span>
                     {roots.includes(feature) && library!.dirty(feature.id) && feature !== roots[0] && <em> ({strings.unsavedMark})</em>}
                   </button>
                   {feature.kind === 'tour' && <IconButton icon="play" label={strings.playTour} onClick={() => props.onPlay(feature)} />}
