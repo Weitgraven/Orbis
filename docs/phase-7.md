@@ -124,3 +124,15 @@ A way out: when the window is resized and `isFullscreen()` is false while the pa
 A route planner was built the same day and removed again at the owner's wish (commits 3aa6e4b and after). A finished version is not coming back without a new request; a worldwide one needs an online service with a key or with permission.
 
 - Kept from that work: Settings can be dragged, world place names stop close by instead of growing huge, and EOX gets its link back.
+
+### macOS check of place names and windows (2026-12-31, commit 9480e23)
+
+245 tests and lint pass. Done in a separate test copy of the app, in all three layouts, with the default window size.
+
+- Works: place names on and off; dragging the ruler, profile, time slider, tour bar and Properties, and finding the first, third, fourth and fifth in the same place after closing and reopening (the profile was only reopened in the floating panels); double-click puts the profile back; the ruler keeps its place after a restart; dragging Settings; full screen keeps the panels, H hides them and H or Escape brings them back; Escape in Settings leaves the measurement and profile alone; "10,000 km" fits on the dial.
+- **No Dutch names from far away.** In the start view of the floating panels (600 km) the names around the Netherlands show, but the country itself has none. The BRT label tiles hold no names at levels 5, 6 and 7 (all tiles over the country checked); they start at level 8, and `labels.ts` keeps the world names out there. A way out: let the world names cover the Netherlands too up to level 7.
+- **Keys do nothing after leaving full screen**, until the page is clicked: seen with H, in the floating panels and the icon rail. A click on the title bar does not help. Probably the web view loses the keyboard focus; giving it back in `setWindowFullScreen` was not tried.
+- Dragging selects text in the window (blue bars) in the floating panels and the icon rail. The black and white layout does not, because `max.css` has `user-select: none` on the page and `classic.css` has not.
+- Leaving full screen the macOS way (tried with Ctrl+Cmd+F) no longer hides anything, but Orbis still thinks it is full screen: the next click on the full screen button does nothing.
+- Small: the place of a window is shared by the layouts, while the black and white windows are wider. A ruler dragged to the right in the icon rail covered the top of the altitude dial there.
+- Not tested: the icon frame again, F11, light mode, a narrow window, dragging the balloon and the Layers card, double-click on the other windows, the trackpad.

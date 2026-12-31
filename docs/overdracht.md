@@ -20,7 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
-- [ ] Place names, draggable windows, full screen with panels (for 0.3.0): `git pull --rebase`, build. In all three layouts: Layers → place names on and off; drag the ruler, profile, time slider, tour bar and Properties, close and reopen them; the full screen button keeps the panels, H hides them; Escape in Settings leaves a measurement. See the end of `phase-7.md`.
+- [x] Place names, draggable windows, full screen with panels (for 0.3.0): `git pull --rebase`, build. In all three layouts: Layers → place names on and off; drag the ruler, profile, time slider, tour bar and Properties, close and reopen them; the full screen button keeps the panels, H hides them; Escape in Settings leaves a measurement. See the end of `phase-7.md`.
 - [x] Three layouts on `main` (Settings → Layout): `git switch main`, `git pull --rebase`, build the `.app`. In all three check the new status bar (scale bar, credits), sliders and colour fields in Properties, ruler with profile, time slider and a tour; switch between the three while something is open. In the black and white one also drag the altitude dial with mouse and trackpad. See the end of `phase-7.md`.
 - [x] New design with two layouts and own markers (for 0.3.0): `git pull --rebase`, build the `.app`. Check both layouts (Settings → Layout) in light and dark mode, the icon buttons and their names on hover, the eye toggles (also a partly shown folder), hiding and showing the panel, zoom and north buttons, full screen in both layouts, and Properties → Marker (pick one, save as .kmz, reopen). See the end of `phase-7.md`.
 - [x] Full screen (for 0.3.0): the toolbar button, F and Escape hide and bring back the toolbar and sidebar; the status bar with attribution stays. Also try F11 and the green window button.
@@ -70,11 +70,14 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - [x] Add a macOS results section to `phase-0.md` next to the Windows one, including what the owner noticed (stutter, fan, memory).
 
 **PC chat**
-- [ ] Escape in Settings clears a measurement and leaves Settings open. Cause at the end of `phase-7.md`.
-- [ ] Small layout points from the macOS check: the "10,000 km" label of the dial, and Properties over the tour bar and time slider. See the end of `phase-7.md`.
+- [x] Escape in Settings clears a measurement and leaves Settings open. Cause at the end of `phase-7.md`.
+- [x] Small layout points from the macOS check: the "10,000 km" label of the dial, and Properties over the tour bar and time slider. See the end of `phase-7.md`.
 - [x] Colour field in Properties is a thin line on macOS. Fixed; checked on the Mac.
+- [ ] Place names: none inside the Netherlands from far away (start view), because the BRT tiles are empty up to level 7. See the end of `phase-7.md`.
+- [ ] macOS: keys (H, F) do nothing after leaving full screen until the page is clicked. See the end of `phase-7.md`.
+- [ ] Dragging a window selects its text in the floating panels and the icon rail (`user-select` is missing in `classic.css`).
 - [ ] macOS icon: grey frame at 48 and 64 px, caused by the 64 px image in `icon.icns`. See the end of `phase-7.md`.
-- [ ] Full screen: leaving with the green button or the View menu keeps the bars hidden. See the end of `phase-7.md`.
+- [ ] Full screen: leaving with the green button or the View menu keeps the bars hidden. (Since 9480e23 smaller: only the next click on the full screen button does nothing.) See the end of `phase-7.md`.
 - [ ] Release 0.3.0 (the owner says it is ready): after the fixes above, set the version, build the Windows installer and make the draft release `v0.3.0` on that commit. Then the Mac checks the fixes and builds the .dmg.
 - [x] Zone fills in a tilted view: a flat patch of colour covers the ground further away (end of `tour.kml` with the zones on). See the end of `phase-2.md`. Check whether Windows shows it too.
 - [x] Zone fills on macOS: short streaks, a long thin arc and a dotted line are left. Views to look at are at the end of `phase-2.md`.
@@ -149,3 +152,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-31, Mac: the three layouts, the altitude dial and the colour field work. One bug (Escape in Settings clears a measurement) and two small layout points. Version is still 0.2.1, so no .dmg built. Next: PC fixes these, the icon frame and the green button, then sets 0.3.0 and builds.
 - 2026-12-31, PC: place names, route planner, draggable windows, full screen keeps the panels (H hides them); fixed the Escape bug, the dial label and, by dragging, the covered tour bar. Tested on Windows. Next: Mac check.
 - 2026-12-31, PC: the route planner is out again (owner's choice); place names, draggable windows and full screen stay. The Mac check no longer covers routes.
+- 2026-12-31, Mac: place names, draggable windows, full screen with panels and the Escape fix work in all three layouts. Three points for the PC: no Dutch names from far away, keys dead after full screen, text selected while dragging. Version is still 0.2.1, so no .dmg built. Next: PC fixes these, the icon frame and the green button, then sets 0.3.0 and builds.
