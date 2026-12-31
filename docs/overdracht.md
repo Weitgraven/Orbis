@@ -20,6 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
+- [ ] The black and white design with the altitude dial, on branch `Test-Fancy-Max` (only once the owner has chosen it): drag the dial with mouse and trackpad, check the sliders, the bar opening and closing (without animation is fine), the letter, and whether it stays smooth. See the end of `phase-7.md`.
 - [ ] Polish of the new design, on branch `Test-Fancy-Basic`: `git fetch`, `git switch Test-Fancy-Basic`, build. Check the colour field and the sliders (gold diamond) in Properties, time slider and tour bar, and that the compass button turns with the globe. See the end of `phase-7.md`.
 - [x] New design with two layouts and own markers (for 0.3.0): `git pull --rebase`, build the `.app`. Check both layouts (Settings → Layout) in light and dark mode, the icon buttons and their names on hover, the eye toggles (also a partly shown folder), hiding and showing the panel, zoom and north buttons, full screen in both layouts, and Properties → Marker (pick one, save as .kmz, reopen). See the end of `phase-7.md`.
 - [x] Full screen (for 0.3.0): the toolbar button, F and Escape hide and bring back the toolbar and sidebar; the status bar with attribution stays. Also try F11 and the green window button.
@@ -140,3 +141,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-31, Mac: logo, colours and full screen work; two bugs found (icon frame, green button). The owner is ready for 0.3.0. Next: PC fixes both, then sets the version and builds.
 - 2026-12-31, Mac: the new design, both layouts and the markers work. One small point (colour field); the icon frame and the green button are still open. Version is still 0.2.1, so no .dmg built. Next: PC fixes these, then sets 0.3.0 and builds.
 - 2026-12-31, PC: polished the new design on branch `Test-Fancy-Basic`, not on `main`; tested on Windows. Next: the owner's opinion, then a Mac check.
+- 2026-12-31, PC: a second, bolder design on branch `Test-Fancy-Max` (built on `Test-Fancy-Basic`), tested on Windows. Next: the owner chooses between the two.

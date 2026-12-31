@@ -1,5 +1,7 @@
-import { useRef, useState } from 'react';
-import type { Feature } from '../kml/model';
+import { useRef, useState, type CSSProperties } from 'react';
+import type { Feature, KmlDocument } from '../kml/model';
+import { resolveStyle } from '../kml/styles';
+import { css } from '../render/pin';
 import { checkState } from '../kml/tree';
 import type { Library } from '../library/library';
 import { ancestors, visibleRows } from '../library/rows';
@@ -24,6 +26,17 @@ const icon = (feature: Feature): IconName => {
   const type = feature.geometry?.type;
   return type === 'line' || type === 'track' ? 'path' : type === 'polygon' ? 'polygon' : type === 'multi' ? 'multi' : 'placemark';
 };
+
+/** The colour an item has on the globe, so that the list shows it too; none for what has no colour of its own. */
+function colourOf(doc: KmlDocument | undefined, feature: Feature): string | undefined {
+  const type = feature.geometry?.type;
+  if (!doc || !type) return undefined;
+  const style = resolveStyle(doc, feature);
+  const colour = type === 'line' || type === 'track' ? style.line.color : type === 'polygon' ? (style.poly.fill ? style.poly.color : style.line.color) : style.icon.color;
+  // White is the default and means nothing here; a pin without a colour is gold.
+  if (colour.slice(0, 3).every((v) => v === 255)) return type === 'point' && !style.icon.href ? '#d9a441' : undefined;
+  return css([colour[0], colour[1], colour[2], 255]);
+}
 
 /** Shows or hides an item; a folder of which only part is shown has its own sign. */
 function Eye({ feature, onChange }: { feature: Feature; onChange: (visible: boolean) => void }) {
@@ -97,6 +110,8 @@ export function Places(props: {
   if (fresh.length) setOpen(new Set([...open, ...fresh]));
 
   const rows = visibleRows(roots, open);
+  // An id starts with the number of its file.
+  const docs = new Map(roots.map((root) => [root.id.split('-')[0], library!.find(root.id)?.doc]));
   const first = Math.max(0, Math.min(Math.floor(scroll / ROW) - 5, rows.length - 40));
   const toggle = (id: string) => {
     const next = new Set(open);
@@ -145,7 +160,7 @@ export function Places(props: {
                   data-id={feature.id}
                   data-container={feature.kind === 'folder' || feature.kind === 'document'}
                   className={`row${feature.id === props.selected ? ' selected' : ''}${drop?.id === feature.id ? ` drop-${drop.where}` : ''}`}
-                  style={{ paddingLeft: depth * 14 }}
+                  style={{ paddingLeft: depth * 16, '--own': colourOf(docs.get(feature.id.split('-')[0]), feature) } as CSSProperties}
                 >
                   <button className="twisty" aria-label={strings.expand} style={{ visibility: feature.children.length && !feature.hideChildren ? 'visible' : 'hidden' }} onClick={() => toggle(feature.id)}>
                     <Icon name={open.has(feature.id) ? 'opened' : 'closed'} />
@@ -192,7 +207,7 @@ export function Places(props: {
           </div>
         </div>
       )}
-      <div className="actions">{(['properties', 'copy', 'paste', 'saveAs', 'delete'] as const).map(action)}</div>
+      {props.selected && <div className="actions">{(['properties', 'copy', 'paste', 'saveAs', 'delete'] as const).map(action)}</div>}
     </section>
   );
 }

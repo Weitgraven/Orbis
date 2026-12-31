@@ -1,10 +1,11 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { APP_NAME } from './config';
 import { formatLatLon } from './geo/coords';
 import { Globe, type Status } from './globe/globe';
+import { scaleBar } from './globe/altitude';
 import { Draw } from './draw/draw';
 import { isEditable } from './draw/shape';
 import { outline, type Ruler, type RulerTool } from './draw/ruler';
@@ -27,6 +28,7 @@ import { parseSettings, type Settings } from './settings';
 import { runBenchmark } from './spike/benchmark';
 import { strings } from './strings';
 import { isFullScreenKey } from './ui/fullScreen';
+import { Altimeter } from './ui/Altimeter';
 import { Ask, type Question } from './ui/Ask';
 import { Balloon } from './ui/Balloon';
 import { IconButton } from './ui/IconButton';
@@ -461,6 +463,8 @@ export function App() {
     if (!quit) setDialog(true);
   }
 
+  const bar = scaleBar(status.scale ?? NaN, 110, units);
+
   return (
     <>
       <Sidebar
@@ -486,74 +490,71 @@ export function App() {
           onPlay: play,
         }}
       />
-      <nav>
-        {(
-          [
-            ['placemark', strings.placemark, () => newShape('point')],
-            ['path', strings.path, () => newShape('line')],
-            ['polygon', strings.polygon, () => newShape('polygon')],
-            ['overlay', strings.overlay, () => imageInput.current!.click()],
-          ] as const
-        ).map(([icon, label, start]) => (
-          <IconButton tip key={icon} icon={icon} label={label} disabled={!library} onClick={start} />
-        ))}
-        <input
-          ref={imageInput}
-          type="file"
-          accept="image/png,image/jpeg,image/gif,image/webp"
-          hidden
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            e.target.value = '';
-            if (file) void newOverlay(file).catch(failed(strings.imageFailed));
-          }}
-        />
-        <span className="divider" />
-        <IconButton tip icon="undo" label={strings.undo} disabled={!library?.canUndo} onClick={() => void library?.undo()} />
-        <IconButton tip icon="redo" label={strings.redo} disabled={!library?.canRedo} onClick={() => void library?.redo()} />
-        <span className="divider" />
-        <IconButton tip icon="ruler" label={strings.ruler} disabled={!ready} aria-pressed={!!ruler} onClick={() => (ruler ? stopDrawing() : measure('line'))} />
-        <IconButton tip icon="time" label={strings.timeSlider} disabled={!ready} aria-pressed={slider} onClick={() => (slider ? closeSlider() : setSlider(true))} />
-        <span className="divider" />
-        <IconButton tip icon="fullScreen" label={`${strings.fullScreen} (F11)`} onClick={() => toggleFullScreen(true)} />
-      </nav>
-      <main>
-        <div ref={container} className="globe" />
-        <div className="zoom" style={{ '--turn': `${-status.heading}deg` } as CSSProperties}>
-          <IconButton tip className="compass" icon="north" label={`${strings.northUp} (N)`} disabled={!ready} onClick={() => ready?.northUp()} />
-          <IconButton tip icon="zoomIn" label={strings.zoomIn} disabled={!ready} onClick={() => ready?.zoom(1)} />
-          <IconButton tip icon="zoomOut" label={strings.zoomOut} disabled={!ready} onClick={() => ready?.zoom(-1)} />
-        </div>
-        {library?.screens().map((s) => <img key={s.id} className="screen-overlay" alt="" src={s.url} style={screenOverlayStyle(s.screen)} />)}
-        <div className="notices">
-          {full && (
-            <button className="leave-full" title="F11 / F / Esc" onClick={() => toggleFullScreen(false)}>
-              {strings.leaveFullScreen}
-            </button>
-          )}
-          {opening && <div>{strings.opening}</div>}
-          {hint && (
-            <div>
-              {hint}
-              <button className="primary" onClick={() => keep.current()}>{strings.done}</button>
-              <button onClick={stopDrawing}>{strings.cancel}</button>
-            </div>
-          )}
-          {library?.pendingHosts.map((host) => (
-            <div key={host}>
-              {strings.wantsHost} <strong>{host}</strong>.
-              <button onClick={() => void library.allowHost(host)}>{strings.allow}</button>
-              <button onClick={() => library.refuseHost(host)}>{strings.notNow}</button>
-            </div>
+      {/* One bar: whatever is being done opens inside it. */}
+      <div className="bar">
+        <nav>
+          {(
+            [
+              ['placemark', strings.placemark, () => newShape('point')],
+              ['path', strings.path, () => newShape('line')],
+              ['polygon', strings.polygon, () => newShape('polygon')],
+              ['overlay', strings.overlay, () => imageInput.current!.click()],
+            ] as const
+          ).map(([icon, label, start]) => (
+            <IconButton tip key={icon} icon={icon} label={label} disabled={!library} onClick={start} />
           ))}
-          {running && <div>{strings.running}</div>}
-          {errors.map((message) => (
-            <div key={message} className="error">
-              {message}
-              <IconButton icon="close" label={strings.close} onClick={() => setErrors((all) => all.filter((m) => m !== message))} />
-            </div>
-          ))}
-        </div>
+          <input
+            ref={imageInput}
+            type="file"
+            accept="image/png,image/jpeg,image/gif,image/webp"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (file) void newOverlay(file).catch(failed(strings.imageFailed));
+            }}
+          />
+          <span className="divider" />
+          <IconButton tip icon="undo" label={strings.undo} disabled={!library?.canUndo} onClick={() => void library?.undo()} />
+          <IconButton tip icon="redo" label={strings.redo} disabled={!library?.canRedo} onClick={() => void library?.redo()} />
+          <span className="divider" />
+          <IconButton tip icon="ruler" label={strings.ruler} disabled={!ready} aria-pressed={!!ruler} onClick={() => (ruler ? stopDrawing() : measure('line'))} />
+          <IconButton tip icon="time" label={strings.timeSlider} disabled={!ready} aria-pressed={slider} onClick={() => (slider ? closeSlider() : setSlider(true))} />
+          <span className="divider" />
+          <IconButton tip icon="fullScreen" label={`${strings.fullScreen} (F11)`} onClick={() => toggleFullScreen(true)} />
+        </nav>
+        {hint && (
+          <section className="hint">
+            <p>{hint}</p>
+            <button className="primary" onClick={() => keep.current()}>{strings.done}</button>
+            <button onClick={stopDrawing}>{strings.cancel}</button>
+          </section>
+        )}
+        {tour && ready && library?.find(tour) && (
+          <TourBar key={tour} id={tour} globe={ready} library={library} onBalloon={setSelected} onError={addError} onClose={() => setTour(undefined)} />
+        )}
+        {ruler && (
+          <RulerPanel
+            ruler={ruler.state}
+            pointer={ruler.pointer}
+            units={units}
+            unitsSetting={settings.units}
+            onTool={measure}
+            onUnits={(value) => change({ units: value })}
+            onSave={saveMeasurement}
+            onProfile={() => setProfile(ruler.state.points)}
+            onClose={stopDrawing}
+          />
+        )}
+        {profile && (
+          <Profile
+            points={profile}
+            units={units}
+            sample={(points) => globe.current!.groundProfile(points)}
+            onHover={(at) => draw.current?.mark(at)}
+            onClose={() => setProfile(undefined)}
+          />
+        )}
         {slider && (
           <TimeSlider
             spot={spot}
@@ -569,31 +570,34 @@ export function App() {
             onClose={closeSlider}
           />
         )}
-        {tour && ready && library?.find(tour) && (
-          <TourBar key={tour} id={tour} globe={ready} library={library} onBalloon={setSelected} onError={addError} onClose={() => setTour(undefined)} />
-        )}
-        {profile && (
-          <Profile
-            points={profile}
-            units={units}
-            sample={(points) => globe.current!.groundProfile(points)}
-            onHover={(at) => draw.current?.mark(at)}
-            onClose={() => setProfile(undefined)}
-          />
-        )}
-        {ruler ? (
-          <RulerPanel
-            ruler={ruler.state}
-            pointer={ruler.pointer}
-            units={units}
-            unitsSetting={settings.units}
-            onTool={measure}
-            onUnits={(value) => change({ units: value })}
-            onSave={saveMeasurement}
-            onProfile={() => setProfile(ruler.state.points)}
-            onClose={stopDrawing}
-          />
-        ) : library && editing && library.find(editing) ? (
+      </div>
+      <main>
+        <div ref={container} className="globe" />
+        <Altimeter globe={ready} altitude={status.eyeAltitude} heading={status.heading} units={units} />
+        {library?.screens().map((s) => <img key={s.id} className="screen-overlay" alt="" src={s.url} style={screenOverlayStyle(s.screen)} />)}
+        <div className="notices">
+          {full && (
+            <button className="leave-full" title="F11 / F / Esc" onClick={() => toggleFullScreen(false)}>
+              {strings.leaveFullScreen}
+            </button>
+          )}
+          {opening && <div>{strings.opening}</div>}
+          {library?.pendingHosts.map((host) => (
+            <div key={host}>
+              {strings.wantsHost} <strong>{host}</strong>.
+              <button onClick={() => void library.allowHost(host)}>{strings.allow}</button>
+              <button onClick={() => library.refuseHost(host)}>{strings.notNow}</button>
+            </div>
+          ))}
+          {running && <div>{strings.running}</div>}
+          {errors.map((message) => (
+            <div key={message} className="error">
+              {message}
+              <IconButton icon="close" label={strings.close} onClick={() => setErrors((all) => all.filter((m) => m !== message))} />
+            </div>
+          ))}
+        </div>
+        {!ruler && library && editing && library.find(editing) ? (
           <Properties
             key={editing}
             units={units}
@@ -616,15 +620,23 @@ export function App() {
             onClose={cancelEditing}
           />
         ) : (
-          library && selected && !hint && <Balloon library={library} id={selected} version={version} onClose={() => setSelected(undefined)} />
+          !ruler && library && selected && !hint && <Balloon library={library} id={selected} version={version} onClose={() => setSelected(undefined)} />
         )}
       </main>
       <footer ref={footer}>
+        {bar && (
+          <div className="scale" role="img" aria-label={`${strings.scale}: ${bar.label}`}>
+            <span style={{ width: bar.pixels }} />
+            <b>{bar.label}</b>
+          </div>
+        )}
         <div className="readout">
-          {/* What is always known comes first, so nothing moves when the pointer enters or leaves the globe. */}
-          <span className="eye-altitude">
-            {strings.eyeAltitude} <b>{formatAltitude(status.eyeAltitude, units)}</b>
-          </span>
+          {/* The altimeter shows it otherwise. */}
+          {full && (
+            <span className="eye-altitude">
+              {strings.eyeAltitude} <b>{formatAltitude(status.eyeAltitude, units)}</b>
+            </span>
+          )}
           {status.lat !== undefined && <b className="coords">{formatLatLon(status.lat, status.lon!)}</b>}
           {status.elevation !== undefined && (
             <span>

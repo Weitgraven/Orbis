@@ -15,7 +15,7 @@ interface Group {
   places: Place[];
 }
 
-function Search({ settings, onGo }: { settings: Settings; onGo: (place: Place) => void }) {
+function Search({ settings, mark, onGo }: { settings: Settings; mark: boolean; onGo: (place: Place) => void }) {
   const [query, setQuery] = useState('');
   const [groups, setGroups] = useState<Group[]>();
   const [problem, setProblem] = useState('');
@@ -55,7 +55,7 @@ function Search({ settings, onGo }: { settings: Settings; onGo: (place: Place) =
           void submit();
         }}
       >
-        <Icon name="search" />
+        {mark ? <img src="/favicon.png" alt={APP_NAME} /> : <Icon name="search" />}
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={strings.searchHint} aria-label={strings.search} />
       </form>
       {busy && <p>{strings.searching}</p>}
@@ -93,7 +93,7 @@ function Layers({ settings, hasEsriKey, change }: { settings: Settings; hasEsriK
   );
   const esri = settings.worldImagery === 'esri' && hasEsriKey;
   return (
-    <section>
+    <section className="layers">
       <header className="panel-head">
         <h2>{strings.layers}</h2>
       </header>
@@ -160,14 +160,8 @@ export function Sidebar(props: {
       )}
       {/* Search and places stay mounted when hidden: they keep their results and open folders. */}
       <aside hidden={rail ? !section : collapsed}>
-        {!rail && (
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcSet="/logo-dark.png" />
-            <img className="brand" src="/logo-light.png" alt={APP_NAME} />
-          </picture>
-        )}
         <div hidden={rail && section !== 'search'}>
-          <Search settings={props.settings} onGo={props.onGo} />
+          <Search settings={props.settings} mark={!rail} onGo={props.onGo} />
         </div>
         <div className="places-panel" hidden={rail && section !== 'places'}>
           <Places {...props.places} onCollapse={rail ? undefined : () => setCollapsed(true)} />

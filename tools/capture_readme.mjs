@@ -65,6 +65,12 @@ const key = async (name, code) => {
 };
 
 const shots = {
+  async globe() {
+    await go('Europe');
+    await press('Zoom out');
+    await sleep(3000);
+    await shot('globe');
+  },
   async window() {
     await go('Utrecht');
     await shot('window');

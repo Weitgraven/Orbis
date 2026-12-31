@@ -1,6 +1,6 @@
 /**
  * Orbis' own icons on a 24 by 24 field: a line in the colour of the text, with the thing the icon
- * is about filled in gold (class "g").
+ * is about filled (class "g"): softly, or in the colour the item has on the globe.
  */
 const g = 'class="g"';
 const ICONS = {
@@ -35,7 +35,7 @@ const ICONS = {
   photos: `<path d="M3 6h18v12H3zM3 12h7v6M10 12l4-6M14 12h7"/><path ${g} d="M13 13h7v4h-7z"/>`,
   buildings: `<path d="M3 20h18M5 20V9l6-3v14"/><path ${g} d="M13 20V8l6 3v9z"/>`,
   terrain: `<path d="M2 19 9 7l4 7 3-4 6 9z"/><path ${g} d="M9 7l2.3 4-2.3-1.2L6.7 11z"/>`,
-  north: `<circle cx="12" cy="12" r="9"/><path ${g} d="M12 4.5 15 12H9z"/><path d="M9 12l3 7.5 3-7.5"/>`,
+  north: `<path class="n" d="M12 2.500 16 12H8z"/><path class="s" d="M12 21.500 8 12h8z"/>`,
   zoomIn: `<path d="M12 5v14M5 12h14"/>`,
   zoomOut: `<path d="M5 12h14"/>`,
   visible: `<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle ${g} cx="12" cy="12" r="2.8"/>`,

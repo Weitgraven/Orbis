@@ -42,7 +42,12 @@ export interface Status {
   eyeAltitude: number;
   /** Whole degrees clockwise from north. */
   heading: number;
+  /** Metres per pixel in the middle of the screen. */
+  scale?: number;
 }
+
+/** The whole earth, Europe towards the viewer. */
+const START_HEIGHT = 16_000_000;
 
 export class Globe {
   readonly viewer: CesiumWidget;
@@ -94,7 +99,7 @@ export class Globe {
     ];
     controller.lookEventTypes = [{ eventType: CameraEventType.LEFT_DRAG, modifier: KeyboardEventModifier.ALT }];
 
-    this.viewer.camera.setView({ destination: Cartesian3.fromDegrees(5.3, 52.2, 600_000) });
+    this.viewer.camera.setView({ destination: Cartesian3.fromDegrees(5.3, 40, START_HEIGHT) });
     window.addEventListener('keydown', this.onKey);
 
     let pointer: Cartesian2 | undefined;
@@ -122,6 +127,7 @@ export class Globe {
       eyeAltitude: ellipsoidToSeaLevel(eye.height, ...lonLat(eye)),
       heading: Math.round(CesiumMath.toDegrees(this.viewer.camera.heading)) % 360,
     };
+    status.scale = this.scale();
     const ray = pointer && this.viewer.camera.getPickRay(pointer);
     const hit = ray && this.viewer.scene.globe.pick(ray, this.viewer.scene);
     if (hit) {
@@ -132,6 +138,14 @@ export class Globe {
       if (this.viewer.terrainProvider !== this.flat) status.elevation = ellipsoidToSeaLevel(c.height, lon, lat);
     }
     return status;
+  }
+
+  private scale(): number | undefined {
+    const { camera, canvas } = this.viewer;
+    const [x, y] = [canvas.clientWidth / 2, canvas.clientHeight / 2];
+    const left = camera.pickEllipsoid(new Cartesian2(x - 30, y));
+    const right = camera.pickEllipsoid(new Cartesian2(x + 30, y));
+    return left && right && Cartesian3.distance(left, right) / 60;
   }
 
   /** Brings the globe in line with the settings and stored keys. Calls run one after another. */
@@ -339,6 +353,31 @@ export class Globe {
     const above = Math.max(at.height - (this.viewer.scene.globe.getHeight(at) ?? 0), 20);
     if (direction > 0) camera.zoomIn(above * 0.4);
     else camera.zoomOut(above * 0.65);
+  }
+
+  /** Metres above sea level. */
+  eyeAltitude(): number {
+    const { height, longitude, latitude } = this.viewer.camera.positionCartographic;
+    return ellipsoidToSeaLevel(height, CesiumMath.toDegrees(longitude), CesiumMath.toDegrees(latitude));
+  }
+
+  /** Brings the eye to a height above sea level, towards or away from the middle of the screen. */
+  eyeTo(altitude: number) {
+    const { camera, scene, canvas } = this.viewer;
+    camera.cancelFlight();
+    const at = camera.positionCartographic;
+    const floor = Math.max(scene.globe.getHeight(at) ?? 0, 0) + 20;
+    const wanted = Math.min(Math.max(altitude + at.height - this.eyeAltitude(), floor), 30_000_000);
+    const ray = camera.getPickRay(new Cartesian2(canvas.clientWidth / 2, canvas.clientHeight / 2));
+    const target = ray && scene.globe.pick(ray, scene);
+    const base = target ? Cartographic.fromCartesian(target).height : 0;
+    if (!target || at.height - base < 1) {
+      camera.position = Cartesian3.fromRadians(at.longitude, at.latitude, wanted);
+      return;
+    }
+    // Along the line of sight, so that what is in the middle stays there.
+    const share = Math.max(wanted - base, 20) / (at.height - base);
+    camera.position = Cartesian3.lerp(target, camera.position, share, new Cartesian3());
   }
 
   private readonly onKey = (event: KeyboardEvent) => {

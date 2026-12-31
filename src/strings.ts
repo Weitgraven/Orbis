@@ -180,6 +180,8 @@ export const strings = {
   placesUpTo: 'Places up to',
   elevation: 'Elevation',
   eyeAltitude: 'Eye altitude',
+  scale: 'Scale in the middle of the map',
+  now: 'Now',
   esriFailed: 'Esri imagery is not available:',
   ionFailed: 'Cesium World Terrain is not available; check the ion token.',
 };

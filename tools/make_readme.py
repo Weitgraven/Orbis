@@ -120,7 +120,11 @@ page = f"""<!-- Made by tools/make_readme.py. Change the text there, not here. -
 
 {kit.grid(BUTTONS, per=3, links=LINKS)}
 
-<img src="{PICTURES}/window.jpg" width="100%" alt="The Orbis window: floating Places panel and tool bar over Utrecht, with placemarks, a path and a polygon on Dutch aerial photos and 3D buildings">
+<img src="{PICTURES}/globe.jpg" width="100%" alt="The Orbis window from afar: the whole earth among the stars, the Places panel on the left, a small bar of tools on top and an altitude dial on the right that reads about 18,000 km">
+
+<img src="{PICTURES}/window.jpg" width="100%" alt="The same window close by: Utrecht with placemarks, a path and a polygon on Dutch aerial photos and 3D buildings, and the altitude dial at about 1.4 km">
+
+Drag the altitude dial on the right to go from space to the street and back. The bar on top opens up for what you are doing: drawing, measuring, older photos or a tour. The only colour comes from the earth and from your own places.
 
 <p align="center"><sub>Orbis on Windows, with example places made up for this picture. Taken with <code>tools/capture_readme.mjs</code>.</sub></p>
 
@@ -171,6 +175,8 @@ No key is needed. Under **Settings** you can add your own [Esri](https://locatio
 | R | Look straight down, north up |
 | F11 or F | Full screen: only the globe and the status bar |
 | Compass button | North up; its needle turns with the globe |
+| Drag the altitude dial | Go to any height, from the street to space |
+| Bar in the status bar | The scale in the middle of the map |
 | Settings → Layout | Floating panels, or a rail of icons with one panel |
 | Properties → Marker | Ten markers of Orbis' own, in any colour |
 | Enter | Finish a drawing |
@@ -202,7 +208,7 @@ No key is needed. Under **Settings** you can add your own [Esri](https://locatio
 - Scripts in balloons are not run; the balloon says so.
 - Dutch buildings: roofs show the aerial photo, walls have one plain colour (no open facade photos found). This uses a part of Cesium that it calls experimental.
 - Very large filled areas can show a thin dark arc or short streaks near the edge of the globe.
-- Made after 0.2.1 and not yet in a download: aerial photos on building roofs, the new logo and design with two layouts, Orbis' own icons and map markers, a compass that turns with the globe, and full screen.
+- Made after 0.2.1 and not yet in a download: aerial photos on building roofs, the new logo and design with two layouts, Orbis' own icons and map markers, a compass that turns with the globe, the altitude dial, the scale bar, and full screen.
 - Not planned: Street View, accounts, cloud sync, mobile and telemetry.
 
 Details per part: [viewer](docs/phase-1.md), [opening KML](docs/phase-2.md), [editing](docs/phase-3.md), [measuring](docs/phase-4.md), [time slider](docs/phase-5.md), [releases](docs/phase-6.md), [tours](docs/phase-7.md).

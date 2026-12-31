@@ -93,6 +93,7 @@ export function Profile(props: {
           <text x={WIDTH - PLOT.right} y={HEIGHT - 6} textAnchor="end">
             {formatLength(total, units)}
           </text>
+          <polygon className="ground" points={[...samples.map((s) => `${x(s.metres)},${y(s.height)}`), `${x(total)},${HEIGHT - PLOT.bottom}`, `${PLOT.left},${HEIGHT - PLOT.bottom}`].join(' ')} />
           <polyline className="series" points={samples.map((s) => `${x(s.metres)},${y(s.height)}`).join(' ')} />
           {point && (
             <>

@@ -1,224 +1,223 @@
-/* Colours of the logo: night blue, deep blue and gold. Flat panels; gold only for what is active.
-   The compass point of the logo (a gold diamond) marks whatever is live: tool, row, choice, slider. */
+/* The only colour on screen comes from the earth and from the user's own places; everything else is
+   black, white and grey. What is on is inverted. Red is for north and for what cannot be undone. */
 :root {
   color-scheme: light dark;
-  font: 13px/1.4 system-ui, sans-serif;
-  --panel: #f7f4ec;
-  --control: #ece6d6;
-  --ink: #10213f;
-  --dim: #56607a;
-  --line: #10213f1c;
-  --accent: #a8761f;
-  --danger: #b3261e;
-  --primary: #10213f;
-  --on-primary: #f7f4ec;
-  --shadow: 0 6px 24px #0000004d;
+  font: 13px/1.45 'Segoe UI Variable Text', system-ui, sans-serif;
+  --figures: 'Segoe UI Variable Display', system-ui, sans-serif;
+  --surface: #ffffff;
+  --raise: #f0f1f3;
+  --hover: #e4e6e9;
+  --ink: #141517;
+  --dim: #5f646b;
+  --line: #00000014;
+  --edge: 0 0 0 1px #0000000f;
+  --shadow: var(--edge), 0 2px 6px #0000001f, 0 16px 40px #00000038;
+  --north: #e5383b;
+  --danger: #c92a2a;
+  --glide: cubic-bezier(0.2, 0.85, 0.25, 1);
+  --gap: 16px;
   /* Height of the status bar, measured in App; panels end above it. */
-  --footer: 46px;
-  --above-footer: calc(var(--footer) + 10px);
-  /* The zoom buttons, which panels on the right leave free. */
-  --zoom: 118px;
+  --footer: 40px;
+  interpolate-size: allow-keywords;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --panel: #0d1830;
-    --control: #17264a;
-    --ink: #e9e6dc;
-    --dim: #98a0b5;
+    --surface: #17181a;
+    --raise: #25272a;
+    --hover: #33363a;
+    --ink: #f5f6f7;
+    --dim: #9ba1a8;
     --line: #ffffff14;
-    --accent: #d9a441;
-    --danger: #ff9b93;
-    --primary: #d9a441;
-    --on-primary: #0d1830;
+    --edge: inset 0 0 0 1px #ffffff12;
+    --shadow: var(--edge), 0 2px 6px #00000052, 0 16px 40px #00000073;
+    --north: #ff5a52;
+    --danger: #ff7d73;
   }
-}
-button,
-input:not([type='checkbox'], [type='radio']),
-select,
-textarea {
-  font: inherit;
-  color: var(--ink);
-  background: var(--control);
-  border: 1px solid transparent;
-  border-radius: 8px;
-}
-button {
-  padding: 5px 12px;
-  transition: background-color 0.12s, border-color 0.12s;
-}
-@media (prefers-reduced-motion: reduce) {
-  button {
-    transition: none;
-  }
-}
-button:active:not(:disabled) {
-  background: color-mix(in srgb, var(--accent) 30%, var(--control));
-}
-button.primary {
-  background: var(--primary);
-  color: var(--on-primary);
-  font-weight: 600;
-}
-button.primary:active:not(:disabled) {
-  background: color-mix(in srgb, var(--primary) 80%, var(--panel));
-}
-button.danger {
-  color: var(--danger);
-  border-color: currentColor;
-}
-button:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-}
-button:disabled {
-  opacity: 0.4;
-}
-button[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-input[type='checkbox'],
-input[type='radio'] {
-  accent-color: var(--accent);
-}
-dialog {
-  width: min(460px, 90vw);
-  color: var(--ink);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: var(--shadow);
-}
-dialog > p + .buttons {
-  margin-top: 14px;
-}
-dialog::backdrop {
-  background: #070f2480;
-}
-.settings {
-  padding: 6px 14px 16px;
-}
-.settings .field {
-  grid-template-columns: 150px 1fr;
-  margin: 6px 0;
-}
-.settings h4 {
-  margin: 14px 0 6px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-.settings .key {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 0 6px;
-}
-.settings .key .error {
-  grid-column: 1 / -1;
-}
-dialog pre {
-  max-height: 30vh;
-  overflow: auto;
-}
-summary {
-  font-weight: 600;
-  color: var(--accent);
-}
-details {
-  margin-bottom: 10px;
-}
-h2 {
-  font-size: 14px;
-  font-weight: 600;
-  margin: 0;
-}
-h4 {
-  margin: 8px 0 2px;
-}
-p {
-  margin: 4px 0;
-}
-.muted {
-  color: var(--dim);
-  font-size: 12px;
-}
-label {
-  display: block;
-  margin: 3px 0;
-}
-input:not([type='checkbox'], [type='radio']),
-select {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 5px 8px;
-}
-/* A slider is a scale with the compass point on it. */
-input[type='range'] {
-  appearance: none;
-  height: 24px;
-  padding: 0;
-  background: linear-gradient(var(--dim), var(--dim)) center / 100% 2px no-repeat;
-  border: 0;
-}
-input[type='range']::-webkit-slider-thumb {
-  appearance: none;
-  width: 13px;
-  height: 13px;
-  border: 2px solid var(--panel);
-  background: var(--accent);
-  transform: rotate(45deg);
-}
-input[type='range']:hover:not(:disabled)::-webkit-slider-thumb {
-  transform: rotate(45deg) scale(1.2);
-}
-input[type='range']:disabled {
-  opacity: 0.4;
-}
-input[type='color'] {
-  width: 44px;
-  height: 28px;
-  flex: none;
-  padding: 3px;
-}
-input[type='color']::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-input[type='color']::-webkit-color-swatch {
-  border: 0;
-  border-radius: 5px;
-}
-.error {
-  color: var(--danger);
 }
 * {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--dim) 60%, transparent) transparent;
+  scrollbar-color: color-mix(in srgb, var(--dim) 50%, transparent) transparent;
 }
 html,
 body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: var(--panel);
+  background: #000;
   color: var(--ink);
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* What one may want to copy. */
+.balloon-body,
+.readout,
+.ruler dd,
+.error,
+input,
+textarea,
+pre {
+  -webkit-user-select: text;
+  user-select: text;
+}
+[hidden] {
+  display: none !important;
 }
 
-/* Icons: a line in the colour of the text, the thing itself in gold. */
+/* Controls. */
+button,
+input:not([type='checkbox'], [type='radio']),
+select,
+textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--raise);
+  border: 0;
+  border-radius: 10px;
+}
+button {
+  padding: 7px 14px;
+  font-weight: 500;
+  transition: background-color 0.12s, color 0.12s, scale 0.12s;
+}
+button:hover:not(:disabled) {
+  background: var(--hover);
+}
+button:active:not(:disabled) {
+  scale: 0.96;
+}
+button.primary {
+  background: var(--ink);
+  color: var(--surface);
+}
+button.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 86%, var(--surface));
+}
+button.danger {
+  background: var(--danger);
+  color: var(--surface);
+}
+button.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 86%, var(--ink));
+}
+button:disabled {
+  opacity: 0.35;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']),
+select,
+textarea {
+  padding: 7px 10px;
+}
+input:not([type='checkbox'], [type='radio']),
+select,
+textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']):focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline-offset: -2px;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--ink);
+  margin: 0 8px 0 0;
+  vertical-align: -2px;
+}
+::placeholder {
+  color: var(--dim);
+  opacity: 1;
+}
+/* A slider is a row of marks with one bright line on it, like the altimeter lying down. */
+input[type='range'] {
+  --steps: 24;
+  appearance: none;
+  height: 28px;
+  padding: 0;
+  border-radius: 4px;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--dim) 65%, transparent) 0 1px, transparent 1px calc((100% - 1px) / var(--steps))) center / calc(100% - 4px) 8px no-repeat;
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 4px;
+  height: 24px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 0 3px var(--surface);
+}
+input[type='range']:disabled {
+  opacity: 0.35;
+}
+input[type='color'] {
+  width: 44px;
+  height: 28px;
+  flex: none;
+  padding: 0;
+  overflow: hidden;
+}
+input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+input[type='color']::-webkit-color-swatch {
+  border: 0;
+}
+
+/* Text. */
+h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+h4 {
+  margin: 10px 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+}
+p {
+  margin: 4px 0;
+}
+label {
+  display: block;
+  margin: 3px 0;
+}
+.muted,
+.help {
+  color: var(--dim);
+}
+.muted {
+  font-size: 12px;
+}
+.error {
+  color: var(--danger);
+}
+
+/* Icons: one line, with the thing itself filled. */
 .icon {
   width: 20px;
   height: 20px;
   flex: none;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.6;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .icon .g {
-  fill: var(--accent);
+  fill: var(--own, currentColor);
+  stroke: none;
+}
+.icon .n {
+  fill: var(--north);
+  stroke: none;
+}
+.icon .s {
+  fill: var(--dim);
   stroke: none;
 }
 .icon-button {
@@ -226,39 +225,30 @@ body {
   display: grid;
   place-items: center;
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   background: none;
 }
-.icon-button:hover:not(:disabled),
-.icon-button[aria-pressed='true'] {
-  background: var(--control);
-  border-color: transparent;
+.icon-button:hover:not(:disabled) {
+  background: var(--raise);
 }
-.icon-button[aria-pressed='true'] {
-  box-shadow: none;
-}
-.icon-button[aria-pressed='true']::after {
-  content: '';
-  position: absolute;
-  bottom: 2px;
-  width: 5px;
-  height: 5px;
-  background: var(--accent);
-  transform: rotate(45deg);
+.icon-button[aria-pressed='true'],
+.icon-button[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--surface);
 }
 .icon-button[data-tip]:hover::before {
   content: attr(data-tip);
   position: absolute;
-  top: 38px;
+  top: calc(100% + 12px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: #070f24;
-  color: #e9e6dc;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--surface);
   font-size: 12px;
   white-space: nowrap;
   pointer-events: none;
@@ -270,155 +260,357 @@ body {
 }
 .rail .icon-button[data-tip]:hover::before,
 .reopen .icon-button[data-tip]:hover::before {
-  top: 6px;
-  left: 46px;
+  top: 5px;
+  left: calc(100% + 12px);
   transform: none;
 }
-.zoom .icon-button[data-tip]:hover::before {
-  top: 6px;
+.altimeter .icon-button[data-tip]:hover::before {
+  top: 5px;
   left: auto;
-  right: 40px;
+  right: calc(100% + 12px);
   transform: none;
 }
 
-/* Floating panels (the default): the globe fills the window. */
+/* The globe fills the window; everything floats on it. */
 #root {
-  position: relative;
   height: 100%;
+  display: grid;
+  grid-template: 'globe' minmax(0, 1fr) / minmax(0, 1fr);
 }
 main {
-  position: absolute;
-  inset: 0;
-  background: #000;
+  grid-area: globe;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
 }
 .globe {
   position: absolute;
   inset: 0;
 }
 aside,
-nav,
+.bar,
 .corner,
 .reopen,
-.zoom,
-.layers-card {
-  position: absolute;
-  z-index: 2;
-  background: var(--panel);
-  border-radius: 14px;
+.layers-card,
+.altimeter,
+.balloon,
+.notices > div,
+dialog {
+  background: var(--surface);
+  border-radius: 18px;
   box-shadow: var(--shadow);
 }
+aside,
+.bar,
+.corner,
+.reopen,
+.layers-card {
+  grid-area: globe;
+  position: relative;
+  z-index: 2;
+  align-self: start;
+  justify-self: start;
+  margin: var(--gap);
+}
 aside {
-  top: 12px;
-  left: 12px;
-  width: 280px;
-  max-height: calc(100% - 64px);
+  width: 292px;
+  max-height: calc(100% - var(--gap) - var(--footer) - 8px);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 10px;
   overflow: auto;
+  padding: 8px;
 }
 aside > * {
   flex: none;
 }
-.brand {
-  display: block;
-  width: 150px;
-  height: auto;
-  margin: 0 auto;
+.corner,
+.reopen {
+  padding: 6px;
+  border-radius: 16px;
+}
+.corner {
+  justify-self: end;
+  display: flex;
+  gap: 2px;
+}
+.layers-card {
+  justify-self: end;
+  z-index: 4;
+  width: 292px;
+  margin: 76px 100px 0 0;
+  max-height: calc(100% - 84px - var(--footer));
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 8px;
+}
+
+/* The bar: tools on top, and inside it whatever is being done. */
+.bar {
+  z-index: 5;
+  justify-self: center;
+  box-sizing: border-box;
+  width: 392px;
+  max-height: calc(100% - var(--gap) - var(--footer) - 8px);
+  overflow: hidden auto;
+  transition: width 0.32s var(--glide);
+}
+.bar:has(> section) {
+  width: 580px;
+}
+/* The names of the tools show below the bar. */
+.bar:not(:has(> section)) {
+  overflow: visible;
+}
+.bar:has(> section) nav .icon-button[data-tip]:hover::before {
+  top: 5px;
+  left: calc(100% + 4px);
+  transform: none;
 }
 nav {
-  top: 12px;
-  left: max(304px, calc(50% - 180px));
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 2px;
-  padding: 4px;
+  padding: 6px;
 }
 .divider {
   width: 1px;
-  height: 20px;
-  margin: 0 4px;
+  height: 18px;
+  margin: 0 6px;
   background: var(--line);
 }
-.corner {
-  top: 12px;
-  right: 12px;
+.bar > section {
+  height: auto;
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  transition: height 0.32s var(--glide), padding 0.32s var(--glide), opacity 0.2s;
+  @starting-style {
+    height: 0;
+    padding-block: 0;
+    opacity: 0;
+  }
+}
+.hint {
   display: flex;
-  gap: 2px;
-  padding: 4px;
+  align-items: center;
+  gap: 8px;
 }
-.layers-card {
-  top: 64px;
-  right: 12px;
-  z-index: 4;
-  width: 280px;
-  max-height: calc(100% - 76px - var(--above-footer) - var(--zoom));
+.hint p {
+  flex: 1;
+}
+.ruler > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: -8px;
+}
+.ruler .segments {
+  width: 340px;
+}
+.ruler dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 32px;
+  margin: 12px 0 8px;
+}
+.ruler dt {
+  color: var(--dim);
+}
+.ruler dd {
+  margin: 0;
+}
+.ruler dd,
+.timeline h2 {
+  font: 600 28px/1.2 var(--figures);
+  letter-spacing: -0.02em;
+}
+.ruler .help {
+  margin: 10px 0;
+}
+.ruler .field {
+  display: flex;
+  margin: 0 0 0 auto;
+}
+.ruler .field > span {
+  color: var(--dim);
+}
+.ruler .field select {
+  width: auto;
+}
+.bar .panel-head {
+  margin-right: -8px;
+}
+.scrub {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.scrub input {
+  flex: 1;
+  min-width: 0;
+}
+.scrub > button:not(.primary) {
+  display: grid;
+  padding: 6px;
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 42px;
+  color: var(--dim);
+  font-size: 12px;
+}
+.profile svg:not(.icon) {
+  display: block;
+  width: 100%;
+  touch-action: none;
+}
+.profile text {
+  font-size: 12px;
+  fill: var(--dim);
+}
+.profile .grid {
+  stroke: var(--line);
+}
+.profile .cross {
+  stroke: var(--ink);
+}
+.profile .ground {
+  fill: var(--raise);
+}
+.profile .series {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.profile circle {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+/* The altimeter. */
+.altimeter {
+  position: absolute;
+  z-index: 3;
+  right: var(--gap);
+  top: 76px;
+  bottom: calc(var(--footer) + 8px);
+  max-height: 520px;
+  margin: auto 0;
+  width: 76px;
   box-sizing: border-box;
-  overflow: auto;
-  padding: 10px 12px;
-}
-.reopen {
-  top: 12px;
-  left: 12px;
-  padding: 4px;
-}
-.zoom {
-  right: 12px;
-  bottom: var(--above-footer);
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 4px;
+  align-items: center;
+  padding: 6px;
+  font-variant-numeric: tabular-nums;
 }
-footer {
+.compass .icon {
+  width: 26px;
+  height: 26px;
+  transform: rotate(var(--turn));
+}
+.dial {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin: 14px 0;
+  border-radius: 6px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.dial i {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 3;
+  right: 2px;
+  width: 6px;
+  height: 1px;
+  background: color-mix(in srgb, var(--dim) 55%, transparent);
+  color: var(--dim);
+  font: 11px/1px var(--figures);
+}
+.dial .tenfold {
+  width: 10px;
+  background: var(--ink);
+}
+.dial span {
+  position: absolute;
+  right: 15px;
+  white-space: nowrap;
+}
+.dial b {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  translate: 0 50%;
+  padding: 4px 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--surface);
+  font: 600 12px/1.35 var(--figures);
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 0 0 3px var(--surface);
+}
+@media (max-height: 520px) {
+  .dial i {
+    display: none;
+  }
+}
+
+/* The status bar lies on the globe itself. Always dark: the Cesium logo is made for that. */
+footer {
+  grid-area: globe;
+  align-self: end;
+  z-index: 1;
   display: flex;
   align-items: flex-end;
-  gap: 12px;
+  gap: 24px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 28px var(--gap) 8px;
+  color: #f5f6f7;
+  background: linear-gradient(transparent, #000000b8 60%);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;
 }
 .readout {
   display: flex;
-  gap: 16px;
-  margin: 0 0 10px 12px;
-  padding: 6px 12px;
-  border-radius: 10px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
-  pointer-events: auto;
+  gap: 20px;
+  color: #d3d6da;
 }
-.readout {
-  color: var(--dim);
-}
-.readout b {
-  color: var(--ink);
+.readout b,
+.scale b {
+  color: #fff;
   font-weight: 600;
-}
-.eye-altitude {
-  min-width: 17ch;
 }
 .coords {
   min-width: 23ch;
 }
-.compass .icon {
-  transform: rotate(var(--turn));
+/* Its length is a round distance in the middle of the map. */
+.scale {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-width: 160px;
 }
-/* Always dark: the Cesium ion logo and credit links are made for a dark background. */
+.scale span {
+  height: 5px;
+  border: solid #fff;
+  border-width: 0 1.5px 1.5px;
+}
 .credits {
   margin-left: auto;
   min-width: 0;
-  padding: 2px 10px;
-  border-top-left-radius: 8px;
-  background: #070f24e6;
-  color: #e9e6dc;
+  max-width: 720px;
+  color: #d3d6da;
   white-space: normal;
   text-align: right;
   font-size: 11px;
@@ -434,106 +626,69 @@ footer {
   text-shadow: none;
 }
 footer a {
-  color: #f5d78e !important;
+  color: #fff !important;
 }
 .notices {
   position: absolute;
-  top: 64px;
-  left: 304px;
-  z-index: 2;
-  max-width: min(480px, calc(100% - 316px));
+  bottom: calc(var(--footer) + 8px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 4;
+  width: max-content;
+  max-width: min(560px, calc(100% - 32px));
   display: grid;
-  gap: 4px;
+  justify-items: center;
+  gap: 8px;
 }
 .notices > div {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
+  padding: 8px 8px 8px 16px;
+  min-height: 36px;
+  transition: translate 0.3s var(--glide), opacity 0.2s;
+  @starting-style {
+    translate: 0 12px;
+    opacity: 0;
+  }
 }
 
-/* A rail of icons with one panel, and the status bar along the bottom. */
+/* A rail of icons with one panel, against the side of the window. */
 .rail-layout #root {
-  display: grid;
-  grid-template: 'rail side globe' minmax(0, 1fr) 'status status status' auto / auto auto minmax(0, 1fr);
-}
-.rail-layout main {
-  grid-area: globe;
-  position: relative;
-  min-height: 0;
+  grid-template: 'rail side globe' minmax(0, 1fr) / auto auto minmax(0, 1fr);
 }
 .rail {
   grid-area: rail;
+  z-index: 6;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  width: 56px;
-  padding: 8px 0;
-  border-right: 1px solid var(--line);
+  gap: 4px;
+  width: 60px;
+  padding: 12px 0;
+  background: var(--surface);
 }
 .rail img {
-  width: 36px;
-  height: 36px;
-  margin-bottom: 8px;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 12px;
 }
 .rail .icon-button {
   width: 40px;
   height: 40px;
-}
-.rail .icon {
-  width: 22px;
-  height: 22px;
+  border-radius: 12px;
 }
 .rail .last {
   margin-top: auto;
 }
 .rail-layout aside {
   grid-area: side;
-  position: static;
-  width: 280px;
-  max-height: none;
-  min-height: 0;
-  border-radius: 0;
-  box-shadow: none;
-  border-right: 1px solid var(--line);
-}
-.rail-layout nav {
-  position: relative;
-  grid-area: globe;
-  justify-self: center;
-  align-self: start;
-  left: auto;
-}
-/* Here the status bar is not over the globe. */
-.rail-layout {
-  --above-footer: 12px;
-}
-.rail-layout footer {
-  grid-area: status;
-  position: static;
-  align-items: center;
-  border-top: 1px solid var(--line);
-  background: var(--panel);
-  pointer-events: auto;
-}
-.rail-layout .readout {
-  margin: 0;
-  padding: 6px 12px;
-  background: none;
-  box-shadow: none;
-}
-.rail-layout .credits {
   align-self: stretch;
+  max-height: none;
+  margin: 0;
   border-radius: 0;
-}
-.rail-layout .notices {
-  left: 12px;
-  max-width: min(480px, calc(100% - 24px));
+  box-shadow: inset 1px 0 var(--line);
 }
 
 /* Full screen keeps the status bar: the sources require their credits on screen. */
@@ -543,48 +698,74 @@ footer a {
 .full .corner,
 .full .reopen,
 .full .layers-card,
-.full .zoom {
+.full .altimeter,
+.full .bar:not(:has(> section)) {
   display: none;
 }
-.full .notices {
-  top: 8px;
-  left: 8px;
-}
 .full.rail-layout #root {
-  grid-template: 'globe' minmax(0, 1fr) 'status' auto / minmax(0, 1fr);
-}
-.leave-full {
-  justify-self: start;
-  opacity: 0.8;
+  grid-template: 'globe' minmax(0, 1fr) / minmax(0, 1fr);
 }
 
 /* Search, places and layers. */
+/* Results leave room for the places below them. */
+html:not(.rail-layout) .search {
+  max-height: 42vh;
+  overflow: auto;
+  border-radius: 12px;
+}
 .search form {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   padding-left: 10px;
-  border-radius: 10px;
-  background: var(--control);
+  border-radius: 12px;
+  background: var(--raise);
+}
+.search form img {
+  width: 26px;
+  height: 26px;
+  margin-left: -3px;
+}
+.search form:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
 }
 .search form input {
   background: none;
-  padding: 8px 8px 8px 0;
+  outline: 0;
+  padding: 11px 8px;
+}
+.search > p,
+.search h4 {
+  margin-left: 10px;
+  margin-right: 10px;
 }
 .result {
   width: 100%;
   display: flex;
+  align-items: flex-start;
   gap: 8px;
-  padding: 5px 4px;
+  padding: 6px 10px;
   background: none;
   text-align: left;
+  font-weight: 400;
 }
-.result:hover {
-  background: var(--control);
+.result:hover:not(:disabled) {
+  background: var(--raise);
 }
 .result .icon {
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
+}
+/* World search gives full addresses; two lines tell them apart, the rest is in the title. */
+.result span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 .in-maps {
   width: 100%;
@@ -593,135 +774,94 @@ footer a {
 .panel-head {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 0;
+  min-height: 40px;
 }
 .panel-head h2 {
   margin-right: auto;
-}
-.places .actions {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 6px;
-  padding-top: 6px;
-  border-top: 1px solid var(--line);
-}
-.layer {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 34px;
-}
-.layer span {
-  flex: 1;
-}
-.layer input {
-  appearance: none;
-  flex: none;
-  position: relative;
-  width: 32px;
-  height: 18px;
-  margin: 0;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--dim) 45%, transparent);
-}
-.layer input::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--panel);
-}
-.layer input:checked {
-  background: var(--accent);
-}
-.layer input:checked::after {
-  left: 17px;
-}
-.layer input:disabled {
-  opacity: 0.4;
-}
-.segments {
-  display: flex;
-  gap: 3px;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--control);
-}
-.segments button {
-  position: relative;
-  flex: 1;
-  background: none;
-  color: var(--dim);
-}
-.segments button[aria-pressed='true'] {
-  background: var(--panel);
-  color: var(--ink);
-  box-shadow: none;
-}
-.segments button[aria-pressed='true']::after {
-  content: '';
-  position: absolute;
-  left: calc(50% - 2.5px);
-  bottom: -2.5px;
-  width: 5px;
-  height: 5px;
-  background: var(--accent);
-  transform: rotate(45deg);
-}
-.tree {
-  /* The rest of the panel and the status bar take 290 px. */
-  max-height: max(120px, calc(100vh - 290px));
-  overflow: auto;
-  margin-top: 4px;
-}
-.rail-layout .tree {
-  max-height: calc(100vh - 200px);
-}
-.row {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 30px;
-  border-radius: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
-.row:hover {
-  background: color-mix(in srgb, var(--control) 60%, transparent);
+aside .panel-head,
+.layers-card .panel-head {
+  padding-left: 10px;
 }
-.row.selected {
-  position: relative;
-  background: var(--control);
+.panel-head .icon-button {
+  width: 32px;
+  height: 32px;
 }
-.row.selected::before {
-  content: '';
-  position: absolute;
-  left: 3px;
-  width: 6px;
-  height: 6px;
-  background: var(--accent);
-  transform: rotate(45deg);
+.places-panel {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  margin-top: 4px;
 }
-.row button {
-  border: 0;
-  background: none;
-  padding: 0;
-}
-.row .icon {
-  width: 17px;
-  height: 17px;
-}
-.row .name {
+.places {
   flex: 1;
   min-width: 0;
   display: flex;
+  flex-direction: column;
+}
+.places > * {
+  flex: none;
+}
+.places > p {
+  margin: 4px 10px 10px;
+  color: var(--dim);
+}
+.tree {
+  flex: 0 1 auto;
+  min-height: 90px;
+  overflow: auto;
+}
+.row {
+  position: relative;
+  display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
+  height: 30px;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+.row:hover {
+  background: color-mix(in srgb, var(--raise) 65%, transparent);
+}
+.row.selected {
+  background: var(--raise);
+}
+.row button {
+  padding: 0;
+  background: none;
+  font-weight: 400;
+}
+.row button:hover:not(:disabled) {
+  background: none;
+}
+.row.selected .name {
+  font-weight: 600;
+}
+.row .icon {
+  width: 18px;
+  height: 18px;
+}
+/* The line takes the item's colour too, mixed so that it stays visible on the panel. */
+.row .name .icon {
+  color: color-mix(in srgb, var(--own, var(--ink)) 70%, var(--ink));
+}
+.row .name {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
   overflow: hidden;
   text-align: left;
   touch-action: none;
+}
+.row .name:active {
+  scale: none;
 }
 .row .text {
   overflow: hidden;
@@ -737,62 +877,174 @@ footer a {
   display: grid;
   place-items: center;
   flex: none;
-  width: 22px;
+  width: 24px;
   height: 26px;
 }
-.row .eye {
+.row .twisty {
+  width: 20px;
+  margin-left: 4px;
   color: var(--dim);
-  margin-right: 4px;
+}
+.row .eye {
+  margin-right: 6px;
+}
+/* What is shown is the rule: its eye waits for the pointer. What is hidden always says so. */
+.row .eye[aria-checked='true'],
+.row .icon-button[aria-label^='Remove'] {
+  opacity: 0;
+}
+.row:hover :is(.eye, .icon-button),
+.row.selected :is(.eye, .icon-button),
+.row :is(.eye, .icon-button):focus-visible {
+  opacity: 1 !important;
+}
+.row:has(.eye[aria-checked='false']) .name {
+  color: var(--dim);
+}
+.row.drop-before {
+  box-shadow: inset 0 2px var(--ink);
+}
+.row.drop-after {
+  box-shadow: inset 0 -2px var(--ink);
+}
+.row.drop-into {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.places .actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 6px 4px 0;
+  border-top: 1px solid var(--line);
+}
+.layers > :not(.panel-head) {
+  margin-left: 10px;
+  margin-right: 10px;
+}
+.layers {
+  padding-bottom: 8px;
+}
+.layers > .muted {
+  margin-top: 10px;
+}
+.layer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+}
+.layer span {
+  flex: 1;
+}
+.layer input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 36px;
+  height: 22px;
+  margin: 0;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--dim) 45%, transparent);
+  transition: background-color 0.16s;
+}
+.layer input::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface);
+  transition: translate 0.2s var(--glide);
+}
+.layer input:checked {
+  background: var(--ink);
+}
+.layer input:checked::after {
+  translate: 14px 0;
+}
+.layer input:disabled {
+  opacity: 0.35;
+}
+.segments {
+  display: flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--raise);
+}
+.segments button {
+  flex: 1;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: none;
+  color: var(--dim);
+}
+.segments button:hover:not(:disabled) {
+  color: var(--ink);
+}
+.segments button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--surface);
 }
 .problems {
-  opacity: 0.75;
   overflow-wrap: anywhere;
 }
 .screen-overlay {
   position: absolute;
   pointer-events: none;
 }
+
+/* What an item says, and its properties. */
 .balloon {
   position: absolute;
   z-index: 3;
-  top: 64px;
-  right: 12px;
-  width: 340px;
-  max-height: max(200px, calc(100% - 76px - var(--above-footer) - var(--zoom)));
+  top: 76px;
+  right: 100px;
+  width: 348px;
+  max-height: calc(100% - 84px - var(--footer));
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  border-radius: 14px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
+  transition: opacity 0.16s, translate 0.24s var(--glide);
+  @starting-style {
+    opacity: 0;
+    translate: 12px 0;
+  }
 }
-/* Panels over the globe share one head: title left, close right. */
 .balloon > .panel-head {
   flex: none;
-  padding: 6px 6px 2px 12px;
+  padding: 6px 8px 0 16px;
 }
 .balloon-note {
   margin: 0;
-  padding: 12px 44px 0 12px;
+  padding: 14px 48px 0 16px;
   opacity: 0.7;
 }
 .balloon-close {
   position: absolute;
   z-index: 1;
-  top: 6px;
-  right: 6px;
+  top: 10px;
+  right: 10px;
   display: flex;
-  padding: 5px;
+  padding: 6px;
+}
+/* The balloon's own colour, so text scrolling under the button stays readable. */
+.balloon .balloon-close {
+  color: inherit;
+  background: inherit;
 }
 /* contain keeps content from a file inside its box, whatever its styles say. */
 .balloon-body {
   contain: paint;
   overflow: auto;
-  padding: 0 12px 12px;
+  padding: 0 16px 16px;
   overflow-wrap: anywhere;
 }
 /* What a file says starts beside the close button, not under it. */
 .balloon-close ~ .balloon-body {
-  padding-top: 12px;
+  padding-top: 14px;
 }
 .balloon-close + .balloon-body::before {
   content: '';
@@ -801,8 +1053,9 @@ footer a {
   height: 26px;
 }
 .balloon-body > h3:first-child {
-  margin: 0 0 6px;
-  font-size: 15px;
+  margin: 0 0 4px;
+  font: 600 18px/1.3 var(--figures);
+  letter-spacing: -0.01em;
 }
 .balloon-body img {
   max-width: 100%;
@@ -810,240 +1063,149 @@ footer a {
 .buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  align-items: center;
+  gap: 6px;
 }
 .buttons.end {
   gap: 8px;
-  align-items: center;
   justify-content: flex-end;
-}
-.row.drop-before {
-  box-shadow: inset 0 2px var(--accent);
-}
-.row.drop-after {
-  box-shadow: inset 0 -2px var(--accent);
-}
-.row.drop-into {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
 }
 .properties .balloon-body {
   display: grid;
-  gap: 6px;
-  padding-top: 4px;
+  gap: 8px;
+  padding-top: 6px;
 }
 .properties .buttons {
-  padding: 8px 12px;
+  padding: 12px 16px;
   border-top: 1px solid var(--line);
   justify-content: flex-end;
 }
 .field {
   display: grid;
-  grid-template-columns: 90px 1fr;
+  grid-template-columns: 96px 1fr;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
-.colour {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.properties .field > span:first-child {
+  color: var(--dim);
 }
 .field input,
 .field textarea,
 .field select {
   min-width: 0;
 }
-[hidden] {
-  display: none !important;
-}
-.ruler .help,
-.profile .help {
-  margin: 6px 0;
-  opacity: 0.75;
-}
-.ruler dl {
-  margin: 0 0 8px;
-  font-variant-numeric: tabular-nums;
-}
-.ruler dt {
-  color: var(--dim);
-}
-.ruler dd {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-}
-.ruler > .balloon-body > .buttons {
-  margin-top: 8px;
-}
-.profile {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  width: min(640px, calc(100% - 16px));
-  padding: 6px 10px;
-  box-sizing: border-box;
-  border-radius: 8px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
-  font-variant-numeric: tabular-nums;
-}
-.profile p {
-  margin: 4px 0;
-}
-.profile svg {
-  display: block;
-  width: 100%;
-  touch-action: none;
-}
-.profile text {
-  font-size: 11px;
-  fill: currentColor;
-  opacity: 0.7;
-}
-.profile .grid,
-.profile .cross {
-  stroke: currentColor;
-  stroke-opacity: 0.18;
-}
-.profile .cross {
-  stroke-opacity: 0.6;
-}
-.profile .series {
-  fill: none;
-  stroke: #2a78d6;
-  stroke: light-dark(#2a78d6, #3987e5);
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-.profile circle {
-  fill: #2a78d6;
-  fill: light-dark(#2a78d6, #3987e5);
-  stroke: var(--panel);
-  stroke-width: 2;
-}
-.timeline {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  width: min(380px, calc(100% - 16px));
-  padding: 6px 10px;
-  box-sizing: border-box;
-  border-radius: 8px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
-  font-variant-numeric: tabular-nums;
-}
-.timeline p {
-  margin: 4px 0;
-}
-.scrub {
+.colour {
   display: flex;
   align-items: center;
-  gap: 6px;
-}
-.scrub input {
-  flex: 1;
-  min-width: 0;
-}
-.tour-bar {
-  position: absolute;
-  top: 8px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(460px, calc(100% - 16px));
-  box-sizing: border-box;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
-}
-.tour-bar p {
-  margin: 4px 0 0;
-}
-
-/* Floating panels and the globe's own panels keep out of each other's way. */
-.profile {
-  left: 304px;
-  bottom: var(--above-footer);
-  width: min(640px, calc(100% - 368px));
-  border-radius: 14px;
-}
-.timeline {
-  right: 64px;
-  bottom: var(--above-footer);
-  border-radius: 14px;
-}
-.tour-bar {
-  top: 64px;
-  border-radius: 14px;
-}
-.rail-layout .profile {
-  left: 12px;
-  width: min(640px, calc(100% - 76px));
-}
-/* With the panel put away, its room is free. */
-html:not(.rail-layout) aside[hidden] ~ main .notices {
-  left: 12px;
-}
-html:not(.rail-layout, .full) aside[hidden] ~ main:not(:has(.timeline)) .profile {
-  left: 12px;
-  width: min(640px, calc(100% - 76px));
+  gap: 12px;
 }
 .markers {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px;
+  gap: 4px;
 }
 .markers button {
-  width: 34px;
-  height: 34px;
-  padding: 2px;
+  width: 38px;
+  height: 38px;
+  padding: 3px;
+}
+.markers button[aria-pressed='true'] {
+  outline: 2px solid var(--ink);
 }
 .markers img {
   width: 100%;
   height: 100%;
 }
-/* The layers card takes the right edge; panels of the globe move aside for it. */
+
+dialog {
+  width: min(500px, 90vw);
+  box-sizing: border-box;
+  padding: 20px;
+  color: var(--ink);
+  border: 0;
+  transition: opacity 0.16s, scale 0.24s var(--glide);
+  @starting-style {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+dialog > p {
+  margin: 0;
+  font-size: 15px;
+}
+dialog > p + .buttons {
+  margin-top: 20px;
+}
+dialog::backdrop {
+  background: #00000080;
+}
+.settings {
+  padding: 8px 12px 20px 20px;
+}
+.settings > :not(.panel-head) {
+  margin-right: 8px;
+}
+.settings .field {
+  grid-template-columns: 160px 1fr;
+  margin-block: 8px;
+}
+.settings h4 {
+  margin: 20px 0 6px;
+  font-size: 13px;
+}
+.settings .key {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 8px;
+}
+.settings .key .error {
+  grid-column: 1 / -1;
+}
+.settings label > input {
+  margin-top: 4px;
+}
+dialog pre {
+  max-height: 30vh;
+  overflow: auto;
+}
+
+/* The layers card takes the place beside the altimeter; the balloon moves aside for it. */
 .layers-card ~ main .balloon {
-  right: 304px;
+  right: 404px;
 }
-/* The balloon's own colour, so text scrolling under the button stays readable. */
-.balloon .balloon-close {
-  background: inherit;
-}
-/* World search gives full addresses; two lines tell them apart, the rest is in the title. */
-.result span {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-/* Side by side with the time slider (380 px) while there is room. */
-@media (min-width: 1100px) {
-  main:has(.timeline) .profile {
-    width: min(640px, calc(100% - 758px));
-  }
-  .rail-layout main:has(.timeline) .profile {
-    width: min(640px, calc(100% - 466px));
+/* Not enough room to stand in the middle: the bar fills what is left beside the panel. */
+@media (max-width: 1240px) {
+  html:not(.rail-layout) aside:not([hidden]) ~ .bar {
+    justify-self: start;
+    margin-left: 324px;
+    max-width: calc(100% - 324px - 116px);
   }
 }
-/* Too narrow for the tour next to a balloon: it goes to the bottom. */
-@media (max-width: 1220px) {
-  .tour-bar {
+@media (max-width: 1320px) {
+  .rail-layout .bar {
+    justify-self: start;
+    max-width: calc(100% - 32px);
+  }
+}
+/* An open bar and a balloon would meet: the balloon gives way. */
+@media (max-width: 1500px) {
+  .bar:has(> section) ~ main .balloon {
     top: auto;
-    bottom: var(--above-footer);
-    left: 304px;
-    width: min(460px, calc(100% - 368px));
-    transform: none;
+    bottom: calc(var(--footer) + 8px);
+    max-height: calc(100% - 300px - var(--footer));
   }
 }
-@media (max-width: 1520px) {
-  .rail-layout .tour-bar {
-    top: auto;
-    bottom: var(--above-footer);
-    left: 12px;
-    width: min(460px, calc(100% - 76px));
-    transform: none;
+@media (max-width: 1100px) {
+  .scale {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    transition: none !important;
   }
 }

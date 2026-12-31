@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { createRowMask } from '../geo/nlMask';
 import { strings } from '../strings';
 import { Icon } from './icons';
@@ -85,7 +85,7 @@ export function TimeSlider(props: {
 
   return (
     <section className="timeline" aria-label={strings.timeSlider}>
-      <PanelHead title={strings.timeSlider} onClose={props.onClose} />
+      <PanelHead title={chosen ? ('layer' in chosen ? chosen.label : chosen.date) : strings.now} onClose={props.onClose} />
       {!dutch && !hasEsriKey ? (
         <p>{strings.historyNeedsKey}</p>
       ) : (
@@ -95,11 +95,17 @@ export function TimeSlider(props: {
             <button aria-label={strings.earlier} disabled={index <= 0} onClick={() => go(index - 1)}>
               <Icon name="earlier" />
             </button>
-            <input type="range" aria-label={strings.imageryDate} min={0} max={steps.length} value={index} disabled={!steps.length} onChange={(e) => go(Number(e.target.value))} />
+            <input type="range" aria-label={strings.imageryDate} style={{ '--steps': Math.max(1, steps.length) } as CSSProperties} min={0} max={steps.length} value={index} disabled={!steps.length} onChange={(e) => go(Number(e.target.value))} />
             <button aria-label={strings.later} disabled={index >= steps.length} onClick={() => go(index + 1)}>
               <Icon name="later" />
             </button>
           </div>
+          {steps[0] && (
+            <p className="ends">
+              <span>{'label' in steps[0] ? steps[0].label : steps[0].date.slice(0, 4)}</span>
+              <span>{strings.now}</span>
+            </p>
+          )}
         </>
       )}
       {range && range[1] > range[0] && (
