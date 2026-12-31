@@ -100,3 +100,15 @@ A way out: when the window is resized and `isFullscreen()` is false while the pa
 - Its first view is the whole earth; the other two start over the Netherlands as before. This is read when the app starts.
 - Checked on Windows in the dev app: all three, the rail in light mode, ruler with profile, time slider, properties, drawing hint, full screen. Not checked: macOS, a narrow window, the tour bar in the first two layouts.
 
+
+### macOS check of the three layouts (2026-12-31, commit 83ecc67)
+
+- 242 tests and lint pass. Tested in a separate copy of the same source with its own bundle id, because the owner had Orbis open; the regular build is installed on the Mac.
+- Works: switching between all three with the ruler, profile and time slider open (nothing is lost); the scale bar and credits, also in other units; ruler line, elevation profile and time slider; `tour.kml` in all three (to its end in the black and white one); full screen and back; the layout is kept after a restart. The black and white one was also checked in light mode.
+- The colour field is a normal box again, in all three. The macOS colour picker opens, and the chosen colour shows on the globe and in Places.
+- Altitude dial: dragging up and down with the mouse, Page Up and the up arrow work, and the middle of the screen stays in place. Dragging with a real trackpad is left for the owner.
+- Bug: with a measurement on the globe and Settings open, Escape clears the measurement and leaves Settings open; a second Escape closes it. In `onKey` (`App.tsx`) the branch for `draw.current?.active` comes before the check on `typing`, which knows about `dialog`, and then calls `preventDefault`. Seen twice, in the black and white layout and just after switching to the rail.
+- Small: in the black and white layout "10,000 km" sticks out a little on the left of the dial.
+- Small, at the default window size: in the icon rail Properties and the balloon cover the right end of the tour bar, with its time and close button. Properties also covers part of the time slider there and in the floating panels.
+- Seen once: "Terrain could not be loaded from PDOK / AWS" while asking for a profile of 163 km. The cause was not looked into; it did not come back during the rest of the check.
+- Not tested: a narrow window, F11, light mode of the first two layouts, Esri keys. The icon frame and the green button were not tested again.

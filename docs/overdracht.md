@@ -20,7 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
-- [ ] Three layouts on `main` (Settings → Layout): `git switch main`, `git pull --rebase`, build the `.app`. In all three check the new status bar (scale bar, credits), sliders and colour fields in Properties, ruler with profile, time slider and a tour; switch between the three while something is open. In the black and white one also drag the altitude dial with mouse and trackpad. See the end of `phase-7.md`.
+- [x] Three layouts on `main` (Settings → Layout): `git switch main`, `git pull --rebase`, build the `.app`. In all three check the new status bar (scale bar, credits), sliders and colour fields in Properties, ruler with profile, time slider and a tour; switch between the three while something is open. In the black and white one also drag the altitude dial with mouse and trackpad. See the end of `phase-7.md`.
 - [x] New design with two layouts and own markers (for 0.3.0): `git pull --rebase`, build the `.app`. Check both layouts (Settings → Layout) in light and dark mode, the icon buttons and their names on hover, the eye toggles (also a partly shown folder), hiding and showing the panel, zoom and north buttons, full screen in both layouts, and Properties → Marker (pick one, save as .kmz, reopen). See the end of `phase-7.md`.
 - [x] Full screen (for 0.3.0): the toolbar button, F and Escape hide and bring back the toolbar and sidebar; the status bar with attribution stays. Also try F11 and the green window button.
 - [x] New logo and colours (for 0.3.0): `git pull --rebase`, build the `.app`; check the Dock and Finder icon, the logo in the sidebar and the colours in light and dark mode.
@@ -35,6 +35,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - [x] Release 0.2.0: `git pull --rebase`, `npm ci`, build the universal `.dmg` (see "Releases" in the README), install from it and check that it starts and plays `tests/fixtures/tour.kml`. Give the owner the `.dmg` for the draft release `v0.2.0`.
 - [x] `git pull --rebase`, build: no wall at Lauterbrunnen (46.59, 7.908, tilted, about 3 km); drag a path point and press Done at once, the map must stay still. Also look at the seam south of the Vaalserberg (`phase-1.md`).
 - [x] Phase 7, tours (see `phase-7.md`): `git pull --rebase`, build, open `tests/fixtures/tour.kml`, press ▶ and check what `phase-7.md` lists; also with trackpad pinch and scroll (they must pause the tour). Pinch is left for the owner, below.
+- [ ] Owner, by hand: drag the altitude dial (black and white layout) with the trackpad.
 - [ ] Owner, by hand: with `timezone_clock.kml` open, zoom out with the trackpad or mouse wheel; the place under the pointer must stay there.
 - [ ] Owner, by hand: pinch on the trackpad while a tour plays (it must pause); drag a path point with the trackpad and wait a few seconds before Done (the map must stay still).
 - [x] Phase 6 (see `phase-6.md` and "Releases" in the README): `git pull --rebase`, `npm ci`, build the universal `.dmg`. Install from it, check that it starts, that double-clicking a KML opens it, and whether a stored key and My Places survive. Tell the owner where the `.dmg` is, for the release.
@@ -68,7 +69,9 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - [x] Add a macOS results section to `phase-0.md` next to the Windows one, including what the owner noticed (stutter, fan, memory).
 
 **PC chat**
-- [ ] Colour field in Properties is a thin line on macOS. Given a fixed size; waits for the Mac check.
+- [ ] Escape in Settings clears a measurement and leaves Settings open. Cause at the end of `phase-7.md`.
+- [ ] Small layout points from the macOS check: the "10,000 km" label of the dial, and Properties over the tour bar and time slider. See the end of `phase-7.md`.
+- [x] Colour field in Properties is a thin line on macOS. Fixed; checked on the Mac.
 - [ ] macOS icon: grey frame at 48 and 64 px, caused by the 64 px image in `icon.icns`. See the end of `phase-7.md`.
 - [ ] Full screen: leaving with the green button or the View menu keeps the bars hidden. See the end of `phase-7.md`.
 - [ ] Release 0.3.0 (the owner says it is ready): after the fixes above, set the version, build the Windows installer and make the draft release `v0.3.0` on that commit. Then the Mac checks the fixes and builds the .dmg.
@@ -142,3 +145,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-31, PC: polished the new design on branch `Test-Fancy-Basic`, not on `main`; tested on Windows. Next: the owner's opinion, then a Mac check.
 - 2026-12-31, PC: a second, bolder design on branch `Test-Fancy-Max` (built on `Test-Fancy-Basic`), tested on Windows. Next: the owner chooses between the two.
 - 2026-12-31, PC: the black and white design is merged into `main` as a third layout; the other two have its status bar. Tested on Windows. Next: Mac check.
+- 2026-12-31, Mac: the three layouts, the altitude dial and the colour field work. One bug (Escape in Settings clears a measurement) and two small layout points. Version is still 0.2.1, so no .dmg built. Next: PC fixes these, the icon frame and the green button, then sets 0.3.0 and builds.
