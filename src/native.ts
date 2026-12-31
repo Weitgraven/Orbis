@@ -1,7 +1,7 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 
-export type KeyName = 'esri' | 'ion' | 'ors';
+export type KeyName = 'esri' | 'ion';
 
 export const getKey = (name: KeyName) =>
   isTauri() ? invoke<string | null>('get_key', { name }) : Promise.resolve(null);

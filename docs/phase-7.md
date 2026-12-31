@@ -113,20 +113,14 @@ A way out: when the window is resized and `isFullscreen()` is false while the pa
 - Seen once: "Terrain could not be loaded from PDOK / AWS" while asking for a profile of 163 km. The cause was not looked into; it did not come back during the rest of the check.
 - Not tested: a narrow window, F11, light mode of the first two layouts, Esri keys. The icon frame and the green button were not tested again.
 
-## Place names, routes and windows (2026-12-31, PC)
+## Place names and windows (2026-12-31, PC)
 
 - Layers → "Place names and borders": the Dutch names of the BRT inside the Netherlands, an OpenStreetMap overlay of EOX outside it (`src/sources/labels.ts`). On by default. 3D buildings can cover a name close up.
-- Ruler → Route: click start, stops and end (at most 25 points); car, bicycle or on foot; distance, time, elevation profile and "Save to My Places" (as a path). The request goes through Rust (`src-tauri/src/route.rs`), at most one per second. No typing of addresses and no turn-by-turn directions.
 - Every window over the globe can be dragged and stays there, also after closing it and in the next session; a double-click puts it back (`src/ui/movable.ts`). Dialogs (Settings, questions) stay in the middle.
 - The full screen button and F keep the panels; "Hide the interface" (H) hides them, in and out of full screen.
 - From the Mac check: Escape in Settings no longer clears a measurement; "10,000 km" fits on the dial; a covered tour bar can be dragged away.
-- Checked on Windows in the dev app: names in Utrecht, a bicycle route with profile, dragging ruler and profile, both sheets with a moved ruler, full screen, hiding the interface, Escape in Settings. Not checked: car and foot in the app, saving a route, names outside the Netherlands, macOS.
+- Checked on Windows in the dev app: names in Utrecht, dragging ruler and profile, both sheets with a moved ruler, full screen, hiding the interface, Escape in Settings. Not checked: macOS.
 
-## Routes through openrouteservice (2026-12-31, PC)
+A route planner was built the same day and removed again at the owner's wish (commits 3aa6e4b and after). A finished version is not coming back without a new request; a worldwide one needs an online service with a key or with permission.
 
-- Replaces the FOSSGIS server: only terms that could be read are used. Needs the user's own free key (Settings, kept in the keychain, read by Rust only).
-- Stops can be typed (address or coordinates); directions are listed under the route; Enter or a double click no longer drops a finished route.
-- Settings can be dragged. World place names stop close by instead of growing huge.
-- Checked on Windows: typed stops, the message without a key and with a refused key, dragging Settings, names over Paris. **Not checked: a real route with a valid key** (nobody has entered one), so also not the directions list in the app.
-- The owner chose next: routes computed by Orbis itself from downloaded road data.
-
+- Kept from that work: Settings can be dragged, world place names stop close by instead of growing huge, and EOX gets its link back.

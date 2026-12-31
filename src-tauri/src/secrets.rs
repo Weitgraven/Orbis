@@ -4,7 +4,7 @@ use keyring::{Entry, Error};
 const SERVICE: &str = "app.orbis.desktop";
 
 fn entry(name: &str) -> Result<Entry, String> {
-    if !matches!(name, "esri" | "ion" | "ors") {
+    if !matches!(name, "esri" | "ion") {
         return Err("unknown key name".into());
     }
     Entry::new(SERVICE, name).map_err(|e| e.to_string())

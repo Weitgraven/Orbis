@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { deleteKey, getKey, openLink, setKey, type KeyName } from '../native';
+import { deleteKey, getKey, setKey, type KeyName } from '../native';
 import type { Settings } from '../settings';
 import { strings } from '../strings';
 import { PanelHead } from './PanelHead';
@@ -85,13 +85,6 @@ export function SettingsDialog(props: {
       <h4>{strings.keys}</h4>
       <KeyField name="esri" label={strings.esriKey} onChange={props.onKeys} />
       <KeyField name="ion" label={strings.ionKey} onChange={props.onKeys} />
-      <KeyField name="ors" label={strings.orsKey} onChange={props.onKeys} />
-      <p className="muted">
-        {strings.orsKeyHelp}{' '}
-        <button type="button" className="link" onClick={() => openLink('https://account.heigit.org/signup')}>
-          {strings.orsSignUp}
-        </button>
-      </p>
       <label>
         {strings.nominatimUrl}
         <input value={url} onChange={(e) => setUrl(e.target.value)} onBlur={() => url.startsWith('https://') && props.change({ nominatimUrl: url })} />

@@ -57,28 +57,3 @@ describe('ruler', () => {
     expect(ring.length).toBeGreaterThan(36);
   });
 });
-
-describe('route', () => {
-  const via = { line: [[0, 0], [0.5, 0.2], [1, 0]] as [number, number][], distance: 130_000, duration: 5400 };
-  const picked = addPoint(addPoint(newRuler('route'), [0, 0]), [1, 0]);
-
-  it('takes as many points as the user wants', () => {
-    expect(picked.done).toBe(false);
-    expect(finishRuler(picked).done).toBe(true);
-  });
-
-  it('measures and draws the road, not the straight line', () => {
-    expect(results('route', picked.points, via)).toEqual({ length: 130_000, duration: 5400 });
-    expect(outline('route', picked.points, via)).toEqual(via.line);
-    expect(results('route', picked.points)).toEqual({});
-  });
-
-  it('keeps the road when the route is finished', () => {
-    expect(finishRuler({ ...picked, via }).via).toEqual(via);
-  });
-
-  it('forgets the road when the points change', () => {
-    expect(addPoint({ ...picked, via }, [2, 0]).via).toBeUndefined();
-    expect(removeLastPoint({ ...picked, via }).via).toBeUndefined();
-  });
-});

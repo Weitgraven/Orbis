@@ -979,18 +979,3 @@ button.danger {
   transform: none !important;
   z-index: 7 !important;
 }
-.travel {
-  margin: 8px 0;
-}
-button.link {
-  display: inline;
-  padding: 0;
-  border: 0;
-  background: none;
-  text-decoration: underline;
-}
-
-.ruler .stop input { width: 100%; box-sizing: border-box; margin: 4px 0; }
-.ruler .stop .result { display: block; width: 100%; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.ruler .steps { max-height: 180px; overflow-y: auto; margin: 6px 0; padding-left: 22px; font-size: 12px; }
-.ruler .steps li span + span { margin-left: 6px; }

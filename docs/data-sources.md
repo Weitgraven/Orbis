@@ -18,7 +18,6 @@ Checked against the live services on 2026-12-25. "Not verified" means exactly th
 | World search | Nominatim | none | ODbL + usage policy | n/a |
 | NL place names | PDOK BRT Achtergrondkaart, WMTS layer `labels` | none | CC BY 4.0 | n/a |
 | World place names and borders | EOX `overlay_bright_3857` | none | OpenStreetMap data, attribution (EOX and MapServer) | n/a |
-| Routes | openrouteservice (HeiGIT) | user's own free key | results CC BY-SA 4.0 | n/a |
 | 3D cities (phase 7) | Google Photorealistic 3D Tiles via ion | user's ion token | Google Maps Platform terms | ellipsoidal (not verified) |
 
 ## PDOK aerial photos
@@ -116,14 +115,6 @@ Checked 2026-12-26: tiles at `wayback.maptiles.arcgis.com/.../MapServer/tile/{re
 - PDOK: `https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/labels/EPSG:3857/{z}/{x}/{y}.png`, from the live capabilities. The older "Luchtfotolabels" service is gone (404).
 - EOX asks for a link back to EOX::Maps with the attribution; the credit on screen has it.
 - EOX: layer `overlay_bright_3857` from <https://tiles.maps.eox.at/wmts/1.0.0/WMTSCapabilities.xml>; tiles exist up to level 14 (z17 gives 404). The capabilities give the attribution; <https://maps.eox.at> offers the maps free with attribution.
-
-## Routes (checked 2026-12-31)
-
-- openrouteservice of HeiGIT. Terms: <https://account.heigit.org/info/tos>; free standard plan "free to use for everyone", 2000 directions a day and 40 a minute: <https://account.heigit.org/info/plans>; at most 50 waypoints: <https://giscience.github.io/openrouteservice/hosted-api-restrictions>.
-- `POST https://api.heigit.org/openrouteservice/v2/directions/{driving-car|cycling-regular|foot-walking}/geojson`, key in the `Authorization` header (answers 401 without one).
-- Attribution `© openrouteservice by HeiGIT | Data from OpenStreetMap`; results are CC BY-SA 4.0, so a saved route carries that line in its description.
-- Each user makes their own account and key. Orbis never ships one.
-- Not used any more: the OSRM server of FOSSGIS. Its full policy could not be read (bot protection).
 
 ## Google Photorealistic 3D Tiles (phase 7)
 
