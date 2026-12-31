@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Invented places and views, used by tools/capture_readme.mjs. -->
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Utrecht walk</name>
+<Style id="l"><LineStyle><color>ff00a5ff</color><width>5</width></LineStyle></Style>
+<Style id="a"><LineStyle><color>ffffcc00</color><width>3</width></LineStyle><PolyStyle><color>55ffcc00</color></PolyStyle></Style>
+<Style id="p"/>
+<Folder><name>Route</name>
+<Placemark><name>Station</name><styleUrl>#p</styleUrl><Point><coordinates>5.1110,52.0895,0</coordinates></Point></Placemark>
+<Placemark><name>Dom tower</name><styleUrl>#p</styleUrl><Point><coordinates>5.1213,52.0907,0</coordinates></Point></Placemark>
+<Placemark><name>Walk</name><styleUrl>#l</styleUrl><LineString><tessellate>1</tessellate><coordinates>5.111,52.0895,0 5.1157,52.0915,0 5.1188,52.0908,0 5.1213,52.0907,0 5.1232,52.0886,0 5.1262,52.0868,0 5.1286,52.0844,0</coordinates></LineString></Placemark>
+</Folder>
+<Placemark><name>Park</name><styleUrl>#a</styleUrl><Polygon><tessellate>1</tessellate><outerBoundaryIs><LinearRing><coordinates>5.1243,52.085,0 5.1301,52.0858,0 5.1312,52.0828,0 5.1262,52.0816,0 5.1243,52.085,0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+<Placemark><name>View: Europe</name><LookAt><longitude>8</longitude><latitude>46</latitude><altitude>0</altitude><heading>0</heading><tilt>0</tilt><range>11000000</range></LookAt></Placemark>
+<Placemark><name>View: Utrecht</name><LookAt><longitude>5.1205</longitude><latitude>52.0868</latitude><altitude>0</altitude><heading>0</heading><tilt>25</tilt><range>1500</range></LookAt></Placemark>
+<Placemark><name>View: Rotterdam</name><LookAt><longitude>4.482</longitude><latitude>51.917</latitude><altitude>0</altitude><heading>30</heading><tilt>65</tilt><range>1400</range></LookAt></Placemark>
+<Placemark><name>View: Lauterbrunnen</name><LookAt><longitude>7.9086</longitude><latitude>46.585</latitude><altitude>0</altitude><heading>170</heading><tilt>65</tilt><range>6000</range></LookAt></Placemark>
+</Document></kml>

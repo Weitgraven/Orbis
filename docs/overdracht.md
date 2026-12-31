@@ -120,3 +120,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-29, PC: the globe now draws only when needed (the owner saw 100% GPU on the Mac); measured on Windows. Next: Mac check.
 - 2026-12-29, Mac: idle GPU use fell from 38% to 0.4% with the zones and everything still updates. Zone fills are better, but small holes are left and tilted views show flat patches. Next: PC (`phase-2.md`).
 - 2026-12-30, PC: fills are now cut up from 30° instead of 60°; the flat patch in tilted views is gone on Windows. Next: Mac check.
+- 2026-12-31, PC: new README, made by `tools/make_readme.py` with screenshots from `tools/capture_readme.mjs`. Nothing for the Mac.
