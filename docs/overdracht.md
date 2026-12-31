@@ -20,8 +20,8 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
-- [ ] Full screen (for 0.3.0): the toolbar button, F and Escape hide and bring back the toolbar and sidebar; the status bar with attribution stays. Also try F11 and the green window button.
-- [ ] New logo and colours (for 0.3.0): `git pull --rebase`, build the `.app`; check the Dock and Finder icon, the logo in the sidebar and the colours in light and dark mode.
+- [x] Full screen (for 0.3.0): the toolbar button, F and Escape hide and bring back the toolbar and sidebar; the status bar with attribution stays. Also try F11 and the green window button.
+- [x] New logo and colours (for 0.3.0): `git pull --rebase`, build the `.app`; check the Dock and Finder icon, the logo in the sidebar and the colours in light and dark mode.
 - [x] Aerial photo on roofs (for 0.3.0): `git pull --rebase`, build from `main`; in Utrecht and Rotterdam the roofs show the photo and walls one colour, also after switching the photos off and on and with the time slider; say whether it stays smooth. See the end of `phase-1.md`.
 - [x] Release 0.2.1: after the zone check below passes, `git pull --rebase`, then `git checkout 66e7060` (the 0.2.1 commit; `main` is further), `npm ci`, build the universal `.dmg`, install it and check that it starts and plays `tests/fixtures/tour.kml`. Give the owner the `.dmg` for the draft release `v0.2.1`. Publishing waits for the owner. Afterwards `git checkout main`.
 - [x] `git pull --rebase`, build: with the zones on, play `tour.kml` to its end (no flat patch), and look again at the streaks and arcs you listed. See the end of `phase-2.md`.
@@ -66,6 +66,9 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - [x] Add a macOS results section to `phase-0.md` next to the Windows one, including what the owner noticed (stutter, fan, memory).
 
 **PC chat**
+- [ ] macOS icon: grey frame at 48 and 64 px, caused by the 64 px image in `icon.icns`. See the end of `phase-7.md`.
+- [ ] Full screen: leaving with the green button or the View menu keeps the bars hidden. See the end of `phase-7.md`.
+- [ ] Release 0.3.0 (the owner says it is ready): after the two fixes, set the version, build the Windows installer and make the draft release `v0.3.0` on that commit. Then the Mac checks the fixes and builds the .dmg.
 - [x] Zone fills in a tilted view: a flat patch of colour covers the ground further away (end of `tour.kml` with the zones on). See the end of `phase-2.md`. Check whether Windows shows it too.
 - [x] Zone fills on macOS: short streaks, a long thin arc and a dotted line are left. Views to look at are at the end of `phase-2.md`.
 - [x] Time zone clock: the zone fills are drawn in the wrong place, and zooming out over them moves the view sideways. See the macOS results at the end of `phase-2.md`. Check whether Windows shows it too, find the cause and fix it.
@@ -131,3 +134,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-31, Mac: 0.2.1 published for the owner, with both installers; tag `v0.2.1` is on 66e7060 and the downloads match. Next: 0.3.0.
 - 2026-12-31, PC: the owner's logo pack is in: app icons, sidebar logo, colours, README banner. Tested on Windows. Next: Mac check.
 - 2026-12-31, PC: full screen mode (button, F11 or F; Escape leaves), tested on Windows. Next: Mac check.
+- 2026-12-31, Mac: logo, colours and full screen work; two bugs found (icon frame, green button). The owner is ready for 0.3.0. Next: PC fixes both, then sets the version and builds.

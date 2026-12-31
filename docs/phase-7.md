@@ -29,3 +29,20 @@ Commit 5dfcdf0, the app built by the owner; 207 tests and lint pass. Driven by t
 Works: ▶ on the row, flying, the balloon, the tour's own pause, Play going on (changes after the pause wait for Play), pausing by scrolling and by dragging, Play after that, the end position, Start again, the slider, Escape. Euromast shows during the tour and is hidden again after closing. "Not played: SoundCue" shows. A Camera with roll 30 tilts the horizon (own test file).
 
 Not tested: trackpad pinch, × on the tour bar, a tour made by Google Earth Pro.
+
+## macOS check for 0.3.0: logo and full screen (2026-12-31, commit e90a04c)
+
+230 tests and lint pass.
+
+**Works:** the logo in the sidebar and the colours, in dark and in light mode (light tried with a start option for Orbis only). Full screen with the toolbar button and F; Escape, too, brings the window and the bars back. The status bar with the credits stays. An `f` typed in the search field stays a letter.
+
+**Bug 1: grey frame around the icon.** macOS 27 puts the icon in a grey square when it is drawn at 48 or 64 px, as in the Dock on a display that is not Retina. 16, 32 and 96 px and up are fine. Only the 64 px image in `icon.icns` (`ic12`) causes it: its blue square is 52 px wide. Tried on copies of the app, both cure it: leave that image out, or replace it with the 1024 px icon scaled down to 64 px (square 50 px wide). Leaving it out looks a little better.
+
+**Bug 2: the green button and View > Toggle Full Screen do not tell the page.**
+
+- Leaving full screen that way makes the window small, but the toolbar and sidebar stay hidden and "Leave full screen" stays. Escape brings them back, but only after a click on the globe.
+- Entering that way keeps the toolbar and sidebar, as a normal macOS window does. Fine as it is.
+
+A way out: when the window is resized and `isFullscreen()` is false while the page is in full screen, leave it there too. Not tried.
+
+**Not tested:** F11 (a key sent in the background does not reach the app; on a Mac it shows the desktop by default).
