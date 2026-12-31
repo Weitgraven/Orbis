@@ -83,4 +83,8 @@ PDOK sends JPEG only and paints places without a photo white, with a ragged almo
 
 The PDOK building tiles have no textures. The aerial photo that is on the ground is now draped over the buildings too (`Cesium3DTileset.imageryLayers`, experimental in Cesium), and upright faces get one plain colour (`src/sources/buildings.ts`). Unlit, so roofs are as bright as the ground. With the aerial photos switched off the buildings look as before. The time slider changes the roofs along with the ground.
 
-Checked on Windows: photos off and on, the year 2016, and the time for a frame in Utrecht (median 1.6 ms with, 1.8 ms without; one run). Not checked on macOS.
+Checked on Windows: photos off and on, the year 2016, and the time for a frame in Utrecht (median 1.6 ms with, 1.8 ms without; one run).
+
+Checked on macOS (2026-12-31, commit d476fa2): in Utrecht and Rotterdam the roofs show the photo and the walls one colour, also after switching the photos off and on and with the photos of 2021. Speed: GPU time per second while `tour.kml` flies from Utrecht to Rotterdam peaks at 37% to 38%, the same as in 0.2.1 without photos on the roofs; CPU is about the same too. Frame rate itself was not measured. At rest 0.9%.
+
+Two remarks, no bugs: the walls differ so little in shade that buildings behind each other run together in Rotterdam, more than in 0.2.1; and in the tilted Utrecht view a strip of the city further away has no buildings, with and without photos.

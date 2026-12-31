@@ -126,3 +126,11 @@ Updated without moving the mouse: tiles while loading, the network link, icons, 
 **Flat patch in tilted views (2026-12-30, PC).** Windows showed it too. A piece of the GMT +00:00 zone, 47° by 33° and so below the 60° limit, was painted on the ground near Utrecht, far from the zone. Finer triangles did not help; cutting it did. Fills are now cut up from 30°. Checked on Windows: in 80 tilted views at ten places, each fill that painted something belongs there (before: the stray one near Utrecht). Time per frame is the same.
 
 Of the streaks and arcs seen on macOS, none show over New Guinea, New Zealand or close above India in Windows. Left: a thin dark arc near the edge of the globe in the China and Russia views, and a few short dashes (India from 2,000 km, north of the Netherlands). Cutting from 20° made these worse, so they are not solved by cutting.
+
+**macOS check of the cut from 30° (2026-12-31, version 0.2.1, commit 66e7060).** The flat patch is gone: `tour.kml` with the zones on shows the ground everywhere, at the stop in Utrecht and at the end in Rotterdam. The streaks over New Guinea are gone too. Left, in the views listed above:
+
+- India from 5,000 km: a thin dark arc over China, shorter than before, and two short dashes.
+- Russia from 6,000 km: a dark arc near the right edge, and a dark line of two pieces right of the marker.
+- Australia from 6,000 km: the thin dotted line near New Zealand, and a dark arc at the lower right.
+
+Not looked at again: India from close by and the two dots north of the Netherlands.
