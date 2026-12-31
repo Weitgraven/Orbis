@@ -78,3 +78,9 @@ PDOK sends JPEG only and paints places without a photo white, with a ragged almo
 - Thin black lines showed in the terrain in the Alps on Windows while looking at it at an angle; cause not investigated.
 - Imagery date is not shown: the current sources give none.
 - The toolbar buttons are placeholders for later phases.
+
+## Aerial photo on the roofs (2026-12-31, PC)
+
+The PDOK building tiles have no textures. The aerial photo that is on the ground is now draped over the buildings too (`Cesium3DTileset.imageryLayers`, experimental in Cesium), and upright faces get one plain colour (`src/sources/buildings.ts`). Unlit, so roofs are as bright as the ground. With the aerial photos switched off the buildings look as before. The time slider changes the roofs along with the ground.
+
+Checked on Windows: photos off and on, the year 2016, and the time for a frame in Utrecht (median 1.6 ms with, 1.8 ms without; one run). Not checked on macOS.

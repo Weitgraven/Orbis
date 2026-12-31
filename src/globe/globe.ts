@@ -24,7 +24,7 @@ import type { Place } from '../search/results';
 import { resolutionScaleFor, type Settings } from '../settings';
 import { releases, years, type Spot } from '../time/fetch';
 import { stepFor } from '../time/history';
-import { pdokBuildings } from '../sources/buildings';
+import { pdokBuildings, skinBuildings } from '../sources/buildings';
 import { PDOK_CURRENT, eoxImagery, esriImagery, pdokImagery, waybackImagery } from '../sources/imagery';
 import { combinedTerrain, groundHeights, openGroundHeight } from '../sources/terrain';
 import type { ReportError } from '../sources/types';
@@ -45,6 +45,7 @@ export interface Status {
 export class Globe {
   readonly viewer: CesiumWidget;
   buildings?: Cesium3DTileset;
+  private roofsId?: string;
   /** Called with a feature id when something from a KML file is clicked. */
   onPick: (id: string) => void = () => {};
   /** True while clicks belong to drawing. */
@@ -205,6 +206,17 @@ export class Globe {
       }
     }
     if (this.buildings) this.buildings.show = showBuildings;
+    await this.skinBuildings(settings.showPhotos ? photos : undefined);
+  }
+
+  /** Lays the aerial photos that are on the ground over the roofs too. */
+  private async skinBuildings(photos?: string) {
+    if (!this.buildings || this.roofsId === photos) return;
+    // A layer belongs to one collection, so the buildings get their own.
+    const layer = photos ? new ImageryLayer(await pdokImagery(photos).create(this.onError)) : undefined;
+    if (this.viewer.isDestroyed()) return;
+    skinBuildings(this.buildings, layer);
+    this.roofsId = photos;
   }
 
   setTime(time?: string) {

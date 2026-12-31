@@ -34,7 +34,7 @@
 
 <p align="center">
   <img src="docs/readme/card_tour.svg" width="32%" alt="Tours. Play the tours in a KML file: flights, waits and balloons. No sound.">
-  <img src="docs/readme/card_buildings.svg" width="32%" alt="3D Netherlands. Aerial photos, terrain and buildings from PDOK. No key needed.">
+  <img src="docs/readme/card_buildings.svg" width="32%" alt="3D Netherlands. Aerial photos, terrain and buildings from PDOK, with the photo on the roofs. No key needed.">
   <img src="docs/readme/card_mountains.svg" width="32%" alt="The rest of the world. Sentinel-2 imagery from 2016 on open terrain. No account needed.">
 </p>
 
@@ -106,8 +106,9 @@ No key is needed. Under **Settings** you can add your own [Esri](https://locatio
 - Intel Macs have not been tried.
 - Tours made by Google Earth Pro itself have not been tried. Sound in tours is not played.
 - Scripts in balloons are not run; the balloon says so.
+- Dutch buildings: roofs show the aerial photo, walls have one plain colour (no open facade photos found). This uses a part of Cesium that it calls experimental.
 - Very large filled areas can show a thin dark arc or short streaks near the edge of the globe.
-- Fixes made after 0.2.0 are in the source but not yet in a download: less graphics processor use when idle, better fills for large areas, and hiding folder contents (`checkHideChildren`).
+- Fixes made after 0.2.0 are in the source but not yet in a download: less graphics processor use when idle, better fills for large areas, hiding folder contents (`checkHideChildren`), and aerial photos on building roofs.
 - Not planned: Street View, accounts, cloud sync, mobile and telemetry.
 
 Details per part: [viewer](docs/phase-1.md), [opening KML](docs/phase-2.md), [editing](docs/phase-3.md), [measuring](docs/phase-4.md), [time slider](docs/phase-5.md), [releases](docs/phase-6.md), [tours](docs/phase-7.md).
