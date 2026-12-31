@@ -55,3 +55,16 @@ A way out: when the window is resized and `isFullscreen()` is false while the pa
 - Markers (`src/render/markers.ts`): the default pin is now Orbis' own, gold instead of yellow. Ten markers can be picked in Properties. A picked one is stored in the file as `files/orbis-<name>.png` with its hot spot, so other programs show it too; a `.kml` is then saved as `.kmz`. The same picture is stored once.
 - Checked on Windows in the dev app: both layouts, light mode in the rail layout, markers Flag and Viewpoint on the globe, hiding the panel, the ruler, time slider, tour bar and full screen. Not checked: macOS, saving and reopening a file with a marker by hand, a narrow window, tooltips on hover, search results in the new panel.
 
+### macOS check (2026-12-31, commit fabbae1)
+
+236 tests and lint pass; the built app was used.
+
+**Works:** both layouts in dark and light mode, and the chosen layout is kept after a restart. Names of the buttons show next to them. The eyes, with a partly shown folder: first click shows all, the next hides all. Hiding and showing the panel, zoom and north up in a tilted view, the layers card, search results in the rail, ruler and time slider opening and closing. Full screen with the button in both layouts, and back with "Leave full screen" and Escape. Flag and Viewpoint picked, saved as `.kmz`, reopened: same markers and colour, and Properties shows the picked one. The file holds `files/orbis-flag.png` and `files/orbis-camera.png`.
+
+**To fix, small:** the colour field in Properties (Icon colour) is a thin line on macOS instead of a filled box, in dark and light mode. It is hard to see and does not look like something to click. Probably the padding of the general input style; not tried.
+
+**Seen, no need to fix:** Properties covers the north and zoom buttons at the default window size; the pole of the Flag marker is hard to see in the dark picker; a placemark with the default pin has no marker selected in Properties.
+
+**Still open from the check above:** `src-tauri` did not change and the full screen code neither, so the grey icon frame and the green button are as they were.
+
+**Not tested:** a narrow window, the tour bar in the new design.
