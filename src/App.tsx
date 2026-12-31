@@ -22,10 +22,11 @@ import { screenOverlayStyle } from './kml/screenOverlay';
 import { desktopIO } from './library/io';
 import { Library } from './library/library';
 import { DocumentLayer } from './render/layer';
-import { getKey, openLink } from './native';
+import { getKey, openLink, setWindowFullScreen } from './native';
 import { parseSettings, type Settings } from './settings';
 import { runBenchmark } from './spike/benchmark';
 import { strings } from './strings';
+import { isFullScreenKey } from './ui/fullScreen';
 import { Ask, type Question } from './ui/Ask';
 import { Balloon } from './ui/Balloon';
 import { SettingsDialog } from './ui/SettingsDialog';
@@ -59,6 +60,8 @@ export function App() {
   const [profile, setProfile] = useState<LonLat[]>();
   const draw = useRef<Draw>(null);
   const [slider, setSlider] = useState(false);
+  /** Only the globe and the status bar, over the whole screen. */
+  const [full, setFull] = useState(false);
   const [loading, setLoading] = useState(false);
   /** A just made item: cancelling its properties takes it away again. */
   const fresh = useRef<string>(undefined);
@@ -275,6 +278,12 @@ export function App() {
     };
   }, [ready]);
 
+  function toggleFullScreen(on = !full) {
+    setFull(on);
+    document.documentElement.classList.toggle('full', on);
+    setWindowFullScreen(on);
+  }
+
   // Keyboard shortcuts read the latest state through this.
   const onKey = useRef<(event: KeyboardEvent) => void>(() => {});
   onKey.current = (event) => {
@@ -287,7 +296,9 @@ export function App() {
       else if (key === 'backspace' && !typing) draw.current.removeLast();
       else return;
     } else if (typing) return;
+    else if (isFullScreenKey(event)) toggleFullScreen();
     else if (key === 'escape' && tour) setTour(undefined);
+    else if (key === 'escape' && full && !editing) toggleFullScreen(false);
     else if (key === 'escape') cancelEditing();
     else if (command && key === 'z') void (event.shiftKey ? library?.redo() : library?.undo());
     else if (command && key === 'y') void library?.redo();
@@ -498,11 +509,19 @@ export function App() {
         <button disabled={!ready} aria-pressed={slider} onClick={() => (slider ? closeSlider() : setSlider(true))}>
           {strings.timeSlider}
         </button>
+        <button title="F11 / F" onClick={() => toggleFullScreen(true)}>
+          {strings.fullScreen}
+        </button>
       </nav>
       <main>
         <div ref={container} className="globe" />
         {library?.screens().map((s) => <img key={s.id} className="screen-overlay" alt="" src={s.url} style={screenOverlayStyle(s.screen)} />)}
         <div className="notices">
+          {full && (
+            <button className="leave-full" title="F11 / F / Esc" onClick={() => toggleFullScreen(false)}>
+              {strings.leaveFullScreen}
+            </button>
+          )}
           {opening && <div>{strings.opening}</div>}
           {hint && (
             <div>

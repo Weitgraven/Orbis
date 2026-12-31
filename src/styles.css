@@ -298,6 +298,18 @@ footer a {
 .field select {
   min-width: 0;
 }
+/* Full screen keeps the status bar: the sources require their credits on screen. */
+.full #root {
+  grid-template: 'globe' 1fr 'status' auto / 1fr;
+}
+.full aside,
+.full nav {
+  display: none;
+}
+.leave-full {
+  justify-self: start;
+  opacity: 0.8;
+}
 [hidden] {
   display: none !important;
 }

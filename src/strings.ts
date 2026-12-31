@@ -144,6 +144,8 @@ export const strings = {
   measuredArea: 'Measured area',
   measuredCircle: 'Measured circle',
   timeSlider: 'Time slider',
+  fullScreen: 'Full screen',
+  leaveFullScreen: 'Leave full screen',
   tour: 'Tour',
   playTour: 'Play tour',
   play: 'Play',

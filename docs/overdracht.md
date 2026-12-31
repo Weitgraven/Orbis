@@ -20,6 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
+- [ ] Full screen (for 0.3.0): the toolbar button, F and Escape hide and bring back the toolbar and sidebar; the status bar with attribution stays. Also try F11 and the green window button.
 - [ ] New logo and colours (for 0.3.0): `git pull --rebase`, build the `.app`; check the Dock and Finder icon, the logo in the sidebar and the colours in light and dark mode.
 - [x] Aerial photo on roofs (for 0.3.0): `git pull --rebase`, build from `main`; in Utrecht and Rotterdam the roofs show the photo and walls one colour, also after switching the photos off and on and with the time slider; say whether it stays smooth. See the end of `phase-1.md`.
 - [x] Release 0.2.1: after the zone check below passes, `git pull --rebase`, then `git checkout 66e7060` (the 0.2.1 commit; `main` is further), `npm ci`, build the universal `.dmg`, install it and check that it starts and plays `tests/fixtures/tour.kml`. Give the owner the `.dmg` for the draft release `v0.2.1`. Publishing waits for the owner. Afterwards `git checkout main`.
@@ -129,3 +130,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-31, Mac: flat patch gone, thin arcs and a dotted line left at the edge of the globe. 0.2.1 .dmg built from 66e7060, installed, plays the tour (SHA-256 `7fba281a…6814`). Photo on roofs works and costs no extra GPU time. Next: owner adds the .dmg to the draft release `v0.2.1` and publishes.
 - 2026-12-31, Mac: 0.2.1 published for the owner, with both installers; tag `v0.2.1` is on 66e7060 and the downloads match. Next: 0.3.0.
 - 2026-12-31, PC: the owner's logo pack is in: app icons, sidebar logo, colours, README banner. Tested on Windows. Next: Mac check.
+- 2026-12-31, PC: full screen mode (button, F11 or F; Escape leaves), tested on Windows. Next: Mac check.
