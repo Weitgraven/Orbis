@@ -96,6 +96,10 @@ function setStyle(element: Element, style: Style) {
   if (icon) {
     write('IconStyle', { color: icon.color && kmlColor(icon.color), scale: icon.scale, heading: icon.heading });
     if (icon.href !== undefined) setText(ensure(ensure(inline, 'IconStyle'), 'Icon'), 'href', icon.href);
+    if (icon.hotSpot) {
+      const spot = ensure(ensure(inline, 'IconStyle'), 'hotSpot');
+      for (const [name, value] of Object.entries(icon.hotSpot)) spot.setAttribute(name, String(value));
+    }
   }
   if (label) write('LabelStyle', { color: label.color && kmlColor(label.color), scale: label.scale });
   if (line) write('LineStyle', { color: line.color && kmlColor(line.color), width: line.width });

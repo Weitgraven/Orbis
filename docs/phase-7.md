@@ -46,3 +46,12 @@ Not tested: trackpad pinch, × on the tour bar, a tour made by Google Earth Pro.
 A way out: when the window is resized and `isFullscreen()` is false while the page is in full screen, leave it there too. Not tried.
 
 **Not tested:** F11 (a key sent in the background does not reach the app; on a Mac it shows the desktop by default).
+
+## New design, two layouts and own markers (2026-12-31, PC)
+
+- Chosen by the owner: flat panels in the logo colours, icon buttons, own icons (`src/ui/icons.tsx`), and both mocked layouts, selectable in Settings → Layout: floating panels (default) or an icon rail.
+- New on the globe: north up, zoom in and zoom out buttons.
+- Visibility is an eye instead of a checkbox; a partly shown folder has its own sign.
+- Markers (`src/render/markers.ts`): the default pin is now Orbis' own, gold instead of yellow. Ten markers can be picked in Properties. A picked one is stored in the file as `files/orbis-<name>.png` with its hot spot, so other programs show it too; a `.kml` is then saved as `.kmz`. The same picture is stored once.
+- Checked on Windows in the dev app: both layouts, light mode in the rail layout, markers Flag and Viewpoint on the globe, hiding the panel, the ruler, time slider, tour bar and full screen. Not checked: macOS, saving and reopening a file with a marker by hand, a narrow window, tooltips on hover, search results in the new panel.
+

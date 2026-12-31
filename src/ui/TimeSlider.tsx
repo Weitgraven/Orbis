@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createRowMask } from '../geo/nlMask';
 import { strings } from '../strings';
+import { Icon } from './icons';
 import { releasesAt, takenAt, years, type Spot } from '../time/fetch';
 import { stepFor, type Release, type Year } from '../time/history';
 
@@ -86,7 +87,7 @@ export function TimeSlider(props: {
       <header>
         <strong>{strings.timeSlider}</strong>
         <button aria-label={strings.close} onClick={props.onClose}>
-          ×
+          <Icon name="close" />
         </button>
       </header>
       {!dutch && !hasEsriKey ? (
@@ -96,11 +97,11 @@ export function TimeSlider(props: {
           <p aria-live="polite">{loading ? strings.lookingForDates : props.busy ? `${label} · ${strings.loadingMap}` : label}</p>
           <div className="scrub">
             <button aria-label={strings.earlier} disabled={index <= 0} onClick={() => go(index - 1)}>
-              ‹
+              <Icon name="earlier" />
             </button>
             <input type="range" aria-label={strings.imageryDate} min={0} max={steps.length} value={index} disabled={!steps.length} onChange={(e) => go(Number(e.target.value))} />
             <button aria-label={strings.later} disabled={index >= steps.length} onClick={() => go(index + 1)}>
-              ›
+              <Icon name="later" />
             </button>
           </div>
         </>

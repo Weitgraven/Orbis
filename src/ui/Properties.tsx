@@ -3,9 +3,15 @@ import { UnitsSelect } from './UnitsSelect';
 import { useRef, useState, type ReactNode } from 'react';
 import type { Props } from '../kml/edit';
 import type { AltitudeMode, Feature, FullStyle, Geometry, Rgba } from '../kml/model';
+import { dataUrlBytes, drawMarker, markerFile, markerOf, MARKERS, type Marker } from '../render/markers';
 import { strings } from '../strings';
 
 const hex = (c: Rgba) => `#${c.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+let pictures: string[] | undefined;
+/** White bodies: the icon colour tints them, here and in other programs. */
+const markerPictures = () => (pictures ??= MARKERS.map((m) => drawMarker(m, '#ffffff')));
+const GOLD: Rgba = [217, 164, 65, 255];
+
 const rgba = (value: string, alpha: number): Rgba => [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16)).concat(alpha) as Rgba;
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -37,6 +43,9 @@ export function Properties(props: {
   const [shape, setShape] = useState(geometry);
   const [shapeChanged, setShapeChanged] = useState(false);
   const [error, setError] = useState('');
+  const [marker, setMarker] = useState(() => markerOf(style.icon.href));
+  /** Chosen here; its picture is stored only on OK. */
+  const picked = useRef<Marker>(undefined);
 
   const set = (patch: Props) => (changed.current = { ...changed.current, ...patch });
   const setStyle = <K extends 'icon' | 'label' | 'line' | 'poly'>(part: K, patch: object) =>
@@ -72,6 +81,20 @@ export function Properties(props: {
   const hasIcon = kind === 'point';
   const hasLine = kind === 'line' || kind === 'polygon';
 
+  async function apply() {
+    const chosen = picked.current;
+    if (chosen) {
+      const picture = dataUrlBytes(markerPictures()[MARKERS.indexOf(chosen)]!);
+      const href = await props.onIcon(new File([picture], markerFile(chosen.name), { type: 'image/png' }));
+      if (!href) return setError(strings.imageFailed);
+      setStyle('icon', { href, hotSpot: chosen.hotSpot });
+      // Without a colour of its own a marker would be white.
+      const color = changed.current.style?.icon?.color ?? style.icon.color;
+      if (color.every((v) => v === 255)) setStyle('icon', { color: GOLD });
+    }
+    props.onApply(changed.current, shapeChanged ? shape : undefined);
+  }
+
   return (
     <form
       className="balloon properties"
@@ -79,7 +102,7 @@ export function Properties(props: {
       onKeyDown={(event) => event.key === 'Escape' && props.onClose()}
       onSubmit={(event) => {
         event.preventDefault();
-        props.onApply(changed.current, shapeChanged ? shape : undefined);
+        void apply();
       }}
     >
       <div className="balloon-body">
@@ -135,6 +158,27 @@ export function Properties(props: {
 
         {hasIcon && (
           <>
+            <div className="field">
+              <span>{strings.marker}</span>
+              <div className="markers">
+                {MARKERS.map((m, i) => (
+                  <button
+                    key={m.name}
+                    type="button"
+                    aria-label={strings.markers[m.name]}
+                    title={strings.markers[m.name]}
+                    aria-pressed={marker === m.name}
+                    onClick={() => {
+                      picked.current = m;
+                      setMarker(m.name);
+                    }}
+                  >
+                    <img alt="" src={markerPictures()[i]} />
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="muted">{strings.markerNote}</p>
             {colour('icon', strings.iconColour)}
             {number(strings.iconScale, style.icon.scale, (v) => setStyle('icon', { scale: v }), '0.1')}
             <Field label={strings.iconImage}>
@@ -143,7 +187,10 @@ export function Properties(props: {
                 accept="image/png,image/jpeg,image/gif,image/webp"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
-                  if (file) void props.onIcon(file).then((href) => (href ? setStyle('icon', { href }) : setError(strings.imageFailed)));
+                  if (!file) return;
+                  picked.current = undefined;
+                  setMarker(undefined);
+                  void props.onIcon(file).then((href) => (href ? setStyle('icon', { href }) : setError(strings.imageFailed)));
                 }}
               />
             </Field>

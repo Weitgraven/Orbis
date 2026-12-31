@@ -329,7 +329,7 @@ export class DocumentLayer {
         position,
         heightReference,
         // A chosen colour tints a white pin; without one it is yellow.
-        image: pin(builtin ?? (tint.every((v) => v === 255) ? [255, 214, 10, 255] : [255, 255, 255, 255])),
+        image: pin(builtin ?? (tint.every((v) => v === 255) ? [217, 164, 65, 255] : [255, 255, 255, 255])),
         color: color(tint),
         width: size,
         height: size,

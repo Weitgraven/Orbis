@@ -64,6 +64,13 @@ export function SettingsDialog(props: {
           <option value={2}>{strings.sharpness2}</option>
         </select>
       </label>
+      <label>
+        {strings.layout}
+        <select value={props.settings.layout} onChange={(e) => props.change({ layout: e.target.value as Settings['layout'] })}>
+          <option value="float">{strings.layoutFloat}</option>
+          <option value="rail">{strings.layoutRail}</option>
+        </select>
+      </label>
       <UnitsSelect value={props.settings.units} onChange={(units) => props.change({ units })} />
       <h4>{strings.keys}</h4>
       <KeyField name="esri" label={strings.esriKey} onChange={props.onKeys} />

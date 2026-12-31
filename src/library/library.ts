@@ -298,7 +298,12 @@ export class Library {
     if (!entry || entry.parent) return undefined;
     const safe = name.replace(/[^\w.-]+/g, '_');
     let href = `files/${safe}`;
-    for (let n = 2; entry.source.files.has(href); n++) href = `files/${n}-${safe}`;
+    for (let n = 2; entry.source.files.has(href); n++) {
+      // The same picture chosen again is stored once.
+      const held = entry.source.files.get(href)!;
+      if (held.length === bytes.length && held.every((byte, i) => byte === bytes[i])) return href;
+      href = `files/${n}-${safe}`;
+    }
     entry.source.files.set(href, bytes);
     entry.added.add(href);
     return href;

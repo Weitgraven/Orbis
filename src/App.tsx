@@ -29,6 +29,7 @@ import { strings } from './strings';
 import { isFullScreenKey } from './ui/fullScreen';
 import { Ask, type Question } from './ui/Ask';
 import { Balloon } from './ui/Balloon';
+import { IconButton } from './ui/IconButton';
 import { SettingsDialog } from './ui/SettingsDialog';
 import type { Action } from './ui/Places';
 import { Properties } from './ui/Properties';
@@ -284,6 +285,10 @@ export function App() {
     setWindowFullScreen(on);
   }
 
+  useEffect(() => {
+    document.documentElement.classList.toggle('rail-layout', settings.layout === 'rail');
+  }, [settings.layout]);
+
   // Keyboard shortcuts read the latest state through this.
   const onKey = useRef<(event: KeyboardEvent) => void>(() => {});
   onKey.current = (event) => {
@@ -476,15 +481,13 @@ export function App() {
       <nav>
         {(
           [
-            [strings.placemark, () => newShape('point')],
-            [strings.path, () => newShape('line')],
-            [strings.polygon, () => newShape('polygon')],
-            [strings.overlay, () => imageInput.current!.click()],
+            ['placemark', strings.placemark, () => newShape('point')],
+            ['path', strings.path, () => newShape('line')],
+            ['polygon', strings.polygon, () => newShape('polygon')],
+            ['overlay', strings.overlay, () => imageInput.current!.click()],
           ] as const
-        ).map(([label, start]) => (
-          <button key={label} disabled={!library} onClick={start}>
-            {label}
-          </button>
+        ).map(([icon, label, start]) => (
+          <IconButton tip key={icon} icon={icon} label={label} disabled={!library} onClick={start} />
         ))}
         <input
           ref={imageInput}
@@ -497,24 +500,22 @@ export function App() {
             if (file) void newOverlay(file).catch(failed(strings.imageFailed));
           }}
         />
-        <button disabled={!library?.canUndo} onClick={() => void library?.undo()}>
-          {strings.undo}
-        </button>
-        <button disabled={!library?.canRedo} onClick={() => void library?.redo()}>
-          {strings.redo}
-        </button>
-        <button disabled={!ready} aria-pressed={!!ruler} onClick={() => (ruler ? stopDrawing() : measure('line'))}>
-          {strings.ruler}
-        </button>
-        <button disabled={!ready} aria-pressed={slider} onClick={() => (slider ? closeSlider() : setSlider(true))}>
-          {strings.timeSlider}
-        </button>
-        <button title="F11 / F" onClick={() => toggleFullScreen(true)}>
-          {strings.fullScreen}
-        </button>
+        <span className="divider" />
+        <IconButton tip icon="undo" label={strings.undo} disabled={!library?.canUndo} onClick={() => void library?.undo()} />
+        <IconButton tip icon="redo" label={strings.redo} disabled={!library?.canRedo} onClick={() => void library?.redo()} />
+        <span className="divider" />
+        <IconButton tip icon="ruler" label={strings.ruler} disabled={!ready} aria-pressed={!!ruler} onClick={() => (ruler ? stopDrawing() : measure('line'))} />
+        <IconButton tip icon="time" label={strings.timeSlider} disabled={!ready} aria-pressed={slider} onClick={() => (slider ? closeSlider() : setSlider(true))} />
+        <span className="divider" />
+        <IconButton tip icon="fullScreen" label={`${strings.fullScreen} (F11)`} onClick={() => toggleFullScreen(true)} />
       </nav>
       <main>
         <div ref={container} className="globe" />
+        <div className="zoom">
+          <IconButton tip icon="north" label={`${strings.northUp} (N)`} disabled={!ready} onClick={() => ready?.northUp()} />
+          <IconButton tip icon="zoomIn" label={strings.zoomIn} disabled={!ready} onClick={() => ready?.zoom(1)} />
+          <IconButton tip icon="zoomOut" label={strings.zoomOut} disabled={!ready} onClick={() => ready?.zoom(-1)} />
+        </div>
         {library?.screens().map((s) => <img key={s.id} className="screen-overlay" alt="" src={s.url} style={screenOverlayStyle(s.screen)} />)}
         <div className="notices">
           {full && (
@@ -613,11 +614,13 @@ export function App() {
         )}
       </main>
       <footer>
-        <span className="coords">{status.lat !== undefined && formatLatLon(status.lat, status.lon!)}</span>
-        <span>{status.elevation !== undefined && `${strings.elevation} ${formatHeight(status.elevation, units)}`}</span>
-        <span>{`${strings.eyeAltitude} ${formatAltitude(status.eyeAltitude, units)}`}</span>
-        {imageryLabel && <span>{imageryLabel}</span>}
-        {loading && <span aria-live="polite">{strings.loadingMap}</span>}
+        <div className="readout">
+          <span className="coords">{status.lat !== undefined && formatLatLon(status.lat, status.lon!)}</span>
+          <span>{status.elevation !== undefined && `${strings.elevation} ${formatHeight(status.elevation, units)}`}</span>
+          <span>{`${strings.eyeAltitude} ${formatAltitude(status.eyeAltitude, units)}`}</span>
+          {imageryLabel && <span>{imageryLabel}</span>}
+          {loading && <span aria-live="polite">{strings.loadingMap}</span>}
+        </div>
         <div ref={credits} className="credits" />
       </footer>
       {question && <Ask question={question} onClose={() => setQuestion(undefined)} />}

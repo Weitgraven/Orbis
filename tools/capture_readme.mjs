@@ -39,7 +39,7 @@ async function press(label, scope = 'body', event = 'click') {
   if (!found) throw new Error(`No button "${label}" in ${scope}`);
   await sleep(500);
 }
-const closeBalloon = () => js(`[...document.querySelectorAll('main .balloon button')].find((b) => b.textContent === '×')?.click()`);
+const closeBalloon = () => js(`document.querySelector('main .balloon-close')?.click()`);
 const go = async (name, wait = 9000) => {
   await press(`View: ${name}`, '.tree', 'dblclick');
   await closeBalloon();

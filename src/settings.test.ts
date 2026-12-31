@@ -30,3 +30,11 @@ describe('the units setting', () => {
     expect(parseSettings('{"units":"furlongs"}').units).toBe('metric');
   });
 });
+
+describe('layout setting', () => {
+  it('floats by default and keeps a stored rail choice', () => {
+    expect(parseSettings(null).layout).toBe('float');
+    expect(parseSettings('{"layout":"rail"}').layout).toBe('rail');
+    expect(parseSettings('{"layout":"other"}').layout).toBe('float');
+  });
+});

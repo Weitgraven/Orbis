@@ -20,6 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
+- [ ] New design with two layouts and own markers (for 0.3.0): `git pull --rebase`, build the `.app`. Check both layouts (Settings → Layout) in light and dark mode, the icon buttons and their names on hover, the eye toggles (also a partly shown folder), hiding and showing the panel, zoom and north buttons, full screen in both layouts, and Properties → Marker (pick one, save as .kmz, reopen). See the end of `phase-7.md`.
 - [x] Full screen (for 0.3.0): the toolbar button, F and Escape hide and bring back the toolbar and sidebar; the status bar with attribution stays. Also try F11 and the green window button.
 - [x] New logo and colours (for 0.3.0): `git pull --rebase`, build the `.app`; check the Dock and Finder icon, the logo in the sidebar and the colours in light and dark mode.
 - [x] Aerial photo on roofs (for 0.3.0): `git pull --rebase`, build from `main`; in Utrecht and Rotterdam the roofs show the photo and walls one colour, also after switching the photos off and on and with the time slider; say whether it stays smooth. See the end of `phase-1.md`.

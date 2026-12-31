@@ -323,6 +323,19 @@ export class Globe {
     camera.lookAtTransform(Matrix4.IDENTITY);
   }
 
+  northUp() {
+    this.orient(false);
+  }
+
+  /** One step closer (1) or further away (-1), along the line of sight. */
+  zoom(direction: 1 | -1) {
+    const camera = this.viewer.camera;
+    const at = camera.positionCartographic;
+    const above = Math.max(at.height - (this.viewer.scene.globe.getHeight(at) ?? 0), 20);
+    if (direction > 0) camera.zoomIn(above * 0.4);
+    else camera.zoomOut(above * 0.65);
+  }
+
   private readonly onKey = (event: KeyboardEvent) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if ((event.target as HTMLElement).closest('input, textarea, select, dialog')) return;

@@ -1,35 +1,38 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Feature } from '../kml/model';
 import { checkState } from '../kml/tree';
 import type { Library } from '../library/library';
 import { ancestors, visibleRows } from '../library/rows';
 import { strings } from '../strings';
+import { IconButton } from './IconButton';
+import { Icon, type IconName } from './icons';
 
-const ROW = 22;
+const ROW = 30;
 const LABELS = { folder: strings.newFolder, save: strings.saveFile, saveAs: strings.saveAs, properties: strings.properties, copy: strings.copy, paste: strings.paste, delete: strings.delete };
-const ICONS: Partial<Record<Feature['kind'], string>> = {
-  document: '🗎',
-  folder: '📁',
-  groundOverlay: '▦',
-  screenOverlay: '▣',
-  networkLink: '🔗',
-  tour: '🎬',
-  unsupported: '?',
+const ACTION_ICONS = { folder: 'newFolder', save: 'save', saveAs: 'saveAs', properties: 'properties', copy: 'copy', paste: 'paste', delete: 'delete' } as const;
+const KINDS: Partial<Record<Feature['kind'], IconName>> = {
+  document: 'file',
+  folder: 'folder',
+  groundOverlay: 'overlay',
+  screenOverlay: 'screen',
+  networkLink: 'link',
+  tour: 'tour',
 };
 
-const icon = (feature: Feature) => {
-  if (feature.kind !== 'placemark') return ICONS[feature.kind] ?? '';
+const icon = (feature: Feature): IconName => {
+  if (feature.kind !== 'placemark') return KINDS[feature.kind] ?? 'unknown';
   const type = feature.geometry?.type;
-  return type === 'line' || type === 'track' ? '〰' : type === 'polygon' ? '⬠' : type === 'multi' ? '❖' : '📍';
+  return type === 'line' || type === 'track' ? 'path' : type === 'polygon' ? 'polygon' : type === 'multi' ? 'multi' : 'placemark';
 };
 
-function Check({ feature, onChange }: { feature: Feature; onChange: (visible: boolean) => void }) {
-  const box = useRef<HTMLInputElement>(null);
+/** Shows or hides an item; a folder of which only part is shown has its own sign. */
+function Eye({ feature, onChange }: { feature: Feature; onChange: (visible: boolean) => void }) {
   const state = checkState(feature);
-  useEffect(() => {
-    box.current!.indeterminate = state === 'mixed';
-  }, [state]);
-  return <input ref={box} type="checkbox" aria-label={feature.name} checked={state === 'on'} onChange={() => onChange(state !== 'on')} />;
+  return (
+    <button type="button" className="eye" role="checkbox" aria-checked={state === 'mixed' ? 'mixed' : state === 'on'} aria-label={feature.name || strings.unnamed} onClick={() => onChange(state !== 'on')}>
+      <Icon name={state === 'mixed' ? 'partly' : state === 'on' ? 'visible' : 'hidden'} />
+    </button>
+  );
 }
 
 export type Action = 'folder' | 'save' | 'saveAs' | 'properties' | 'copy' | 'paste' | 'delete' | 'close';
@@ -50,6 +53,8 @@ export function Places(props: {
   onAction: (action: Action, id?: string) => void;
   onMove: (id: string, target: string, where: 'into' | 'before' | 'after') => void;
   onPlay: (feature: Feature) => void;
+  /** Where the panel can be put away. */
+  onCollapse?: () => void;
 }) {
   const { library } = props;
   const [open, setOpen] = useState(() => new Set<string>());
@@ -99,17 +104,25 @@ export function Places(props: {
     setOpen(next);
   };
 
+  const action = (name: keyof typeof LABELS) => (
+    <IconButton
+      key={name}
+      icon={ACTION_ICONS[name]}
+      label={LABELS[name]}
+      disabled={!props.selected || (name === 'paste' && !library?.canPaste) || (!['save', 'saveAs', 'copy'].includes(name) && !library?.editable(props.selected))}
+      onClick={() => props.onAction(name, props.selected)}
+    />
+  );
+
   return (
-    <details open className="places">
-      <summary>{strings.places}</summary>
-      <div className="buttons">
-        <button onClick={props.onOpen}>{strings.open}</button>
-        {(['folder', 'save', 'saveAs', 'properties', 'copy', 'paste', 'delete'] as const).map((action) => (
-          <button key={action} disabled={!props.selected || (action === 'paste' && !library?.canPaste) || (!['save', 'saveAs', 'copy'].includes(action) && !library?.editable(props.selected))} onClick={() => props.onAction(action, props.selected)}>
-            {LABELS[action]}
-          </button>
-        ))}
-      </div>
+    <section className="places">
+      <header className="panel-head">
+        <h2>{strings.places}</h2>
+        <IconButton icon="open" label={strings.open} onClick={props.onOpen} />
+        {action('folder')}
+        {action('save')}
+        {props.onCollapse && <IconButton icon="collapse" label={strings.hidePanel} onClick={props.onCollapse} />}
+      </header>
       {!rows.length && <p>{strings.placesEmpty}</p>}
       {roots.map((root) => {
         const problems = library!.problems(root.id);
@@ -135,9 +148,8 @@ export function Places(props: {
                   style={{ paddingLeft: depth * 14 }}
                 >
                   <button className="twisty" aria-label={strings.expand} style={{ visibility: feature.children.length && !feature.hideChildren ? 'visible' : 'hidden' }} onClick={() => toggle(feature.id)}>
-                    {open.has(feature.id) ? '▾' : '▸'}
+                    <Icon name={open.has(feature.id) ? 'opened' : 'closed'} />
                   </button>
-                  <Check feature={feature} onChange={(visible) => library!.setVisible(feature.id, visible)} />
                   <button
                     className="name"
                     title={feature.snippet ?? feature.name}
@@ -167,25 +179,20 @@ export function Places(props: {
                       if (held && target) props.onMove(held.id, target.id, target.where);
                     }}
                   >
-                    <span aria-hidden>{icon(feature)}</span> {feature.name || strings.unnamed}
+                    <Icon name={icon(feature)} />
+                    {feature.name || strings.unnamed}
                     {roots.includes(feature) && library!.dirty(feature.id) && feature !== roots[0] && <em> ({strings.unsavedMark})</em>}
                   </button>
-                  {feature.kind === 'tour' && (
-                    <button aria-label={strings.playTour} title={strings.playTour} onClick={() => props.onPlay(feature)}>
-                      ▶
-                    </button>
-                  )}
-                  {roots.indexOf(feature) > 0 && (
-                    <button aria-label={strings.close} title={strings.closeFile} onClick={() => props.onAction('close', feature.id)}>
-                      ×
-                    </button>
-                  )}
+                  {feature.kind === 'tour' && <IconButton icon="play" label={strings.playTour} onClick={() => props.onPlay(feature)} />}
+                  {roots.indexOf(feature) > 0 && <IconButton icon="close" label={strings.closeFile} onClick={() => props.onAction('close', feature.id)} />}
+                  <Eye feature={feature} onChange={(visible) => library!.setVisible(feature.id, visible)} />
                 </div>
               ))}
             </div>
           </div>
         </div>
       )}
-    </details>
+      <div className="actions">{(['properties', 'copy', 'paste', 'saveAs', 'delete'] as const).map(action)}</div>
+    </section>
   );
 }

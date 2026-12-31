@@ -64,12 +64,12 @@ def steps(name, items):
 
 
 CARDS = [
-    ('card_kml', crop('kml', (60, 90, 1100, 680)), 'KML and KMZ', 'Open, organise, edit and save. What Orbis cannot show, it keeps in the file.'),
-    ('card_measure', crop('measure', (0, 250, 760, 821)), 'Measure', 'Lines, paths, areas and circles, with an elevation profile.'),
-    ('card_time', crop('time', (500, 440, 1160, 821)), 'Time slider', 'Older Dutch aerial photos, and items with a date in your KML.'),
-    ('card_tour', crop('tour', (180, 0, 1160, 560)), 'Tours', 'Play the tours in a KML file: flights, waits and balloons. No sound.'),
-    ('card_buildings', f'{PICTURES}/buildings.jpg', '3D Netherlands', 'Aerial photos, terrain and buildings from PDOK, with the photo on the roofs. No key needed.'),
-    ('card_mountains', f'{PICTURES}/mountains.jpg', 'The rest of the world', 'Sentinel-2 imagery from 2016 on open terrain. No account needed.'),
+    ('card_kml', crop('kml', (310, 60, 1350, 650)), 'KML and KMZ', 'Open, organise, edit and save. What Orbis cannot show, it keeps in the file.'),
+    ('card_measure', crop('measure', (292, 310, 1202, 880)), 'Measure', 'Lines, paths, areas and circles, with an elevation profile.'),
+    ('card_time', crop('time', (760, 465, 1420, 846)), 'Time slider', 'Older Dutch aerial photos, and items with a date in your KML.'),
+    ('card_tour', crop('tour', (330, 40, 1310, 600)), 'Tours', 'Play the tours in a KML file: flights, waits and balloons. No sound.'),
+    ('card_buildings', crop('buildings', (300, 70, 1380, 834)), '3D Netherlands', 'Aerial photos, terrain and buildings from PDOK, with the photo on the roofs. No key needed.'),
+    ('card_mountains', crop('mountains', (300, 70, 1380, 834)), 'The rest of the world', 'Sentinel-2 imagery from 2016 on open terrain. No account needed.'),
 ]
 
 for name, label in [('btn_what', 'What it does'), ('btn_install', 'Install'), ('btn_controls', 'Controls'),
@@ -120,7 +120,7 @@ page = f"""<!-- Made by tools/make_readme.py. Change the text there, not here. -
 
 {kit.grid(BUTTONS, per=3, links=LINKS)}
 
-<img src="{PICTURES}/window.jpg" width="100%" alt="The Orbis window: Places and Layers on the left, and Utrecht with placemarks, a path and a polygon on Dutch aerial photos and 3D buildings">
+<img src="{PICTURES}/window.jpg" width="100%" alt="The Orbis window: floating Places panel and tool bar over Utrecht, with placemarks, a path and a polygon on Dutch aerial photos and 3D buildings">
 
 <p align="center"><sub>Orbis on Windows, with example places made up for this picture. Taken with <code>tools/capture_readme.mjs</code>.</sub></p>
 
@@ -166,6 +166,8 @@ No key is needed. Under **Settings** you can add your own [Esri](https://locatio
 | N | North up |
 | R | Look straight down, north up |
 | F11 or F | Full screen: only the globe and the status bar |
+| Settings → Layout | Floating panels, or a rail of icons with one panel |
+| Properties → Marker | Ten markers of Orbis' own, in any colour |
 | Enter | Finish a drawing |
 | Backspace while drawing | Take the last point back |
 | Escape | Stop drawing, close a tour, leave full screen or cancel editing |
@@ -195,7 +197,7 @@ No key is needed. Under **Settings** you can add your own [Esri](https://locatio
 - Scripts in balloons are not run; the balloon says so.
 - Dutch buildings: roofs show the aerial photo, walls have one plain colour (no open facade photos found). This uses a part of Cesium that it calls experimental.
 - Very large filled areas can show a thin dark arc or short streaks near the edge of the globe.
-- Fixes made after 0.2.0 are in the source but not yet in a download: less graphics processor use when idle, better fills for large areas, hiding folder contents (`checkHideChildren`), aerial photos on building roofs, the new logo and full screen.
+- Made after 0.2.1 and not yet in a download: aerial photos on building roofs, the new logo and design with two layouts, Orbis' own icons and map markers, and full screen.
 - Not planned: Street View, accounts, cloud sync, mobile and telemetry.
 
 Details per part: [viewer](docs/phase-1.md), [opening KML](docs/phase-2.md), [editing](docs/phase-3.md), [measuring](docs/phase-4.md), [time slider](docs/phase-5.md), [releases](docs/phase-6.md), [tours](docs/phase-7.md).

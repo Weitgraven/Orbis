@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { along, climb, formatHeight, formatLength, type LonLat, type Station, type Units } from '../geo/measure';
 import { strings } from '../strings';
+import { Icon } from './icons';
 
 const SAMPLES = 240;
 const WIDTH = 640;
@@ -109,7 +110,7 @@ export function Profile(props: {
       <header>
         <strong>{strings.profile}</strong>
         <button aria-label={strings.close} onClick={props.onClose}>
-          ×
+          <Icon name="close" />
         </button>
       </header>
       {body}

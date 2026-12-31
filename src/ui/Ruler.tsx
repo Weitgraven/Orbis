@@ -2,6 +2,7 @@ import { results, shownPoints, type Ruler, type RulerTool } from '../draw/ruler'
 import { formatArea, formatLength, type LonLat, type Units, type UnitsSetting } from '../geo/measure';
 import { UnitsSelect } from './UnitsSelect';
 import { strings } from '../strings';
+import { Icon } from './icons';
 
 const TOOLS: [RulerTool, string][] = [
   ['line', strings.line],
@@ -34,7 +35,7 @@ export function RulerPanel(props: {
   return (
     <section className="balloon ruler" aria-label={strings.ruler}>
       <button className="balloon-close" aria-label={strings.close} onClick={props.onClose}>
-        ×
+        <Icon name="close" />
       </button>
       <div className="balloon-body">
         <div className="buttons">

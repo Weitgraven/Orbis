@@ -9,6 +9,8 @@ export interface Settings {
   showTerrain: boolean;
   nominatimUrl: string;
   units: UnitsSetting;
+  /** Panels floating over the globe, or a rail of icons with one panel. */
+  layout: 'float' | 'rail';
 }
 
 export const defaultSettings: Settings = {
@@ -19,6 +21,7 @@ export const defaultSettings: Settings = {
   showTerrain: true,
   nominatimUrl: 'https://nominatim.openstreetmap.org',
   units: 'metric',
+  layout: 'float',
 };
 
 const valid: { [K in keyof Settings]: (value: unknown) => boolean } = {
@@ -28,6 +31,7 @@ const valid: { [K in keyof Settings]: (value: unknown) => boolean } = {
   showBuildings: (v) => typeof v === 'boolean',
   showTerrain: (v) => typeof v === 'boolean',
   nominatimUrl: (v) => typeof v === 'string' && v.startsWith('https://'),
+  layout: (v) => v === 'float' || v === 'rail',
   units: (v) => v === 'system' || v === 'metric' || v === 'imperial' || v === 'nautical',
 };
 

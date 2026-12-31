@@ -4,6 +4,7 @@ import { css } from '../render/pin';
 import { resolveStyle } from '../kml/styles';
 import type { Library } from '../library/library';
 import { strings } from '../strings';
+import { Icon } from './icons';
 
 export function Balloon({ library, id, version, onClose }: { library: Library; id: string; version: number; onClose: () => void }) {
   const body = useRef<HTMLDivElement>(null);
@@ -28,7 +29,7 @@ export function Balloon({ library, id, version, onClose }: { library: Library; i
       style={{ background: style?.bgColor && css(style.bgColor), color: style?.textColor && css(style.textColor) }}
     >
       <button className="balloon-close" aria-label={strings.close} onClick={onClose}>
-        ×
+        <Icon name="close" />
       </button>
       {scripted && <p className="balloon-note">{strings.scriptBlocked}</p>}
       {/* Sanitised above: nothing in it can run, submit or load by itself. */}

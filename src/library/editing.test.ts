@@ -144,3 +144,15 @@ describe('saving', () => {
     expect(text).not.toContain('<name>out</name>');
   });
 });
+
+describe('the same file twice', () => {
+  it('is stored once', async () => {
+    const { library } = setup();
+    await library.openPlaces();
+    const places = root(library, 0).id;
+    const bytes = new Uint8Array([1, 2, 3]);
+    const first = library.addFile(places, 'orbis-star.png', bytes);
+    expect(library.addFile(places, 'orbis-star.png', bytes.slice())).toBe(first);
+    expect(library.addFile(places, 'orbis-star.png', new Uint8Array([4]))).not.toBe(first);
+  });
+});

@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { APP_NAME } from '../config';
 import { parseCoordinates, formatLatLon } from '../geo/coords';
 import { openLink } from '../native';
@@ -6,16 +6,9 @@ import type { Place } from '../search/results';
 import { searchNetherlands, searchWorld } from '../search/search';
 import type { Settings } from '../settings';
 import { strings } from '../strings';
+import { IconButton } from './IconButton';
+import { Icon, type IconName } from './icons';
 import { Places } from './Places';
-
-function Panel({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <details open>
-      <summary>{title}</summary>
-      {children}
-    </details>
-  );
-}
 
 interface Group {
   title: string;
@@ -55,13 +48,14 @@ function Search({ settings, onGo }: { settings: Settings; onGo: (place: Place) =
   }
 
   return (
-    <Panel title={strings.search}>
+    <section className="search">
       <form
         onSubmit={(event) => {
           event.preventDefault();
           void submit();
         }}
       >
+        <Icon name="search" />
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={strings.searchHint} aria-label={strings.search} />
       </form>
       {busy && <p>{strings.searching}</p>}
@@ -84,37 +78,45 @@ function Search({ settings, onGo }: { settings: Settings; onGo: (place: Place) =
           {strings.openInMaps}
         </button>
       )}
-    </Panel>
+    </section>
   );
 }
 
 function Layers({ settings, hasEsriKey, change }: { settings: Settings; hasEsriKey: boolean; change: (patch: Partial<Settings>) => void }) {
-  const toggle = (key: 'showPhotos' | 'showBuildings' | 'showTerrain', label: string, disabled = false) => (
-    <label>
-      <input type="checkbox" checked={settings[key] && !disabled} disabled={disabled} onChange={(e) => change({ [key]: e.target.checked })} />
-      {label}
+  const toggle = (icon: IconName, key: 'showPhotos' | 'showBuildings' | 'showTerrain', label: string, disabled = false) => (
+    <label className="layer">
+      <Icon name={icon} />
+      <span>{label}</span>
+      <input type="checkbox" role="switch" checked={settings[key] && !disabled} disabled={disabled} onChange={(e) => change({ [key]: e.target.checked })} />
     </label>
   );
+  const esri = settings.worldImagery === 'esri' && hasEsriKey;
   return (
-    <Panel title={strings.layers}>
-      {toggle('showPhotos', strings.photos)}
-      {toggle('showBuildings', strings.buildings, !settings.showTerrain)}
-      {toggle('showTerrain', strings.terrain)}
-      {!settings.showTerrain && <p>{strings.buildingsNeedTerrain}</p>}
-      <h4>{strings.worldImagery}</h4>
-      <label>
-        <input type="radio" name="world" checked={settings.worldImagery === 'eox' || !hasEsriKey} onChange={() => change({ worldImagery: 'eox' })} />
-        {strings.eox}
-      </label>
-      <label>
-        <input type="radio" name="world" checked={settings.worldImagery === 'esri' && hasEsriKey} disabled={!hasEsriKey} onChange={() => change({ worldImagery: 'esri' })} />
-        {strings.esri}
-      </label>
-      {!hasEsriKey && <p>{strings.needsEsriKey}</p>}
-    </Panel>
+    <section>
+      <header className="panel-head">
+        <h2>{strings.layers}</h2>
+      </header>
+      {toggle('photos', 'showPhotos', strings.photos)}
+      {toggle('buildings', 'showBuildings', strings.buildings, !settings.showTerrain)}
+      {toggle('terrain', 'showTerrain', strings.terrain)}
+      {!settings.showTerrain && <p className="muted">{strings.buildingsNeedTerrain}</p>}
+      <p className="muted">{strings.worldImagery}</p>
+      <div className="segments">
+        <button aria-pressed={!esri} onClick={() => change({ worldImagery: 'eox' })}>
+          {strings.eox}
+        </button>
+        <button aria-pressed={esri} disabled={!hasEsriKey} onClick={() => change({ worldImagery: 'esri' })}>
+          {strings.esri}
+        </button>
+      </div>
+      {!hasEsriKey && <p className="muted">{strings.needsEsriKey}</p>}
+    </section>
   );
 }
 
+type Section = 'search' | 'places' | 'layers';
+
+/** Search, places and layers, as floating panels or behind a rail of icons. */
 export function Sidebar(props: {
   settings: Settings;
   hasEsriKey: boolean;
@@ -123,18 +125,55 @@ export function Sidebar(props: {
   onSettings: () => void;
   places: ComponentProps<typeof Places>;
 }) {
+  const rail = props.settings.layout === 'rail';
+  /** The rail shows one panel, or none. */
+  const [section, setSection] = useState<Section | undefined>('places');
+  const [collapsed, setCollapsed] = useState(false);
+  const [layersOpen, setLayersOpen] = useState(false);
+  const layers = <Layers settings={props.settings} hasEsriKey={props.hasEsriKey} change={props.change} />;
+  const tab = (name: Section, label: string) => (
+    <IconButton tip icon={name} label={label} aria-pressed={section === name} onClick={() => setSection(section === name ? undefined : name)} />
+  );
+
   return (
-    <aside>
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcSet="/logo-dark.png" />
-        <img className="brand" src="/logo-light.png" alt={APP_NAME} />
-      </picture>
-      <Search settings={props.settings} onGo={props.onGo} />
-      <Places {...props.places} />
-      <Layers settings={props.settings} hasEsriKey={props.hasEsriKey} change={props.change} />
-      <button className="settings-button" onClick={props.onSettings}>
-        {strings.settings}
-      </button>
-    </aside>
+    <>
+      {rail && (
+        <div className="rail">
+          <img src="/favicon.png" alt={APP_NAME} />
+          {tab('search', strings.search)}
+          {tab('places', strings.places)}
+          {tab('layers', strings.layers)}
+          <IconButton tip className="last" icon="settings" label={strings.settings} onClick={props.onSettings} />
+        </div>
+      )}
+      {!rail && (
+        <div className="corner">
+          <IconButton tip icon="layers" label={strings.layers} aria-pressed={layersOpen} onClick={() => setLayersOpen(!layersOpen)} />
+          <IconButton tip icon="settings" label={strings.settings} onClick={props.onSettings} />
+        </div>
+      )}
+      {!rail && collapsed && (
+        <div className="reopen">
+          <IconButton tip icon="places" label={strings.showPanel} onClick={() => setCollapsed(false)} />
+        </div>
+      )}
+      {/* Search and places stay mounted when hidden: they keep their results and open folders. */}
+      <aside hidden={rail ? !section : collapsed}>
+        {!rail && (
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcSet="/logo-dark.png" />
+            <img className="brand" src="/logo-light.png" alt={APP_NAME} />
+          </picture>
+        )}
+        <div hidden={rail && section !== 'search'}>
+          <Search settings={props.settings} onGo={props.onGo} />
+        </div>
+        <div className="places-panel" hidden={rail && section !== 'places'}>
+          <Places {...props.places} onCollapse={rail ? undefined : () => setCollapsed(true)} />
+        </div>
+        {rail && section === 'layers' && layers}
+      </aside>
+      {!rail && layersOpen && <div className="layers-card">{layers}</div>}
+    </>
   );
 }

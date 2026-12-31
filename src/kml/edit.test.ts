@@ -126,3 +126,13 @@ describe('copy and paste', () => {
     expect(packed.get('files/i.png')).toEqual(strToU8('old'));
   });
 });
+
+describe('marker hotspot', () => {
+  it('writes where the marker touches the ground', () => {
+    const doc = createDocument('d');
+    const element = createPlacemark(doc, 'p', { type: 'point', position: [5, 52, 0], altitudeMode: 'clampToGround', extrude: false });
+    setProps(element, { style: { icon: { href: 'files/orbis-flag.png', hotSpot: { x: 0.25, y: 0, xunits: 'fraction', yunits: 'fraction' } } } });
+    const spot = element.getElementsByTagName('hotSpot')[0]!;
+    expect([spot.getAttribute('x'), spot.getAttribute('y'), spot.getAttribute('xunits'), spot.getAttribute('yunits')]).toEqual(['0.25', '0', 'fraction', 'fraction']);
+  });
+});
