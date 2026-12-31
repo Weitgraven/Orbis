@@ -126,3 +126,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-31, PC: version 0.2.1; Windows installer built (starts and plays the tour) and in a draft release. Next: Mac checks the zones and builds the .dmg, then the owner publishes.
 - 2026-12-31, PC: aerial photo on building roofs merged into `main` for 0.3.0; tested on Windows. Next: Mac check. The 0.2.1 .dmg must be built from commit 66e7060.
 - 2026-12-31, Mac: flat patch gone, thin arcs and a dotted line left at the edge of the globe. 0.2.1 .dmg built from 66e7060, installed, plays the tour (SHA-256 `7fba281a…6814`). Photo on roofs works and costs no extra GPU time. Next: owner adds the .dmg to the draft release `v0.2.1` and publishes.
+- 2026-12-31, Mac: 0.2.1 published for the owner, with both installers; tag `v0.2.1` is on 66e7060 and the downloads match. Next: 0.3.0.
