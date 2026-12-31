@@ -1,6 +1,6 @@
 <!-- Made by tools/make_readme.py. Change the text there, not here. -->
 
-<h1><img src="docs/readme/hero.svg" width="100%" alt="Orbis: the Earth seen from space in the app. Sentinel-2 cloudless by EOX (contains modified Copernicus Sentinel data 2016)."></h1>
+<h1><img src="docs/pictures/banner.png" width="100%" alt="Orbis: a globe inside a gold compass ring, on a starry night sky"></h1>
 
 <p align="center">A desktop 3D globe for macOS and Windows, built around your KML and KMZ files.</p>
 
@@ -186,6 +186,7 @@ On GitHub, under **Releases → Draft a new release**, choose the tag `v<version
 
 | Data | Source | Licence |
 |---|---|---|
+| Logo | Earth picture from the example files of [three-globe](https://github.com/vasturiano/three-globe), presumably NASA imagery; coastlines from Natural Earth; lettering in Cinzel | NASA imagery not verified; public domain; SIL OFL |
 | Dutch aerial photos | Beeldmateriaal.nl via PDOK | CC BY 4.0 |
 | Dutch terrain and buildings | Kadaster, 3D Basisvoorziening | CC BY 4.0 |
 | Dutch border (`src/geo/nl-boundary.json`) | PDOK bestuurlijke gebieden | CC BY 4.0 |

@@ -16,19 +16,21 @@ from readme_kit import Kit
 VERSION = json.load(open('package.json', encoding='utf8'))['version']
 PICTURES = 'docs/pictures'
 
-# The colours of the app icon (public/icon.svg) and of the placemark pin.
-NAVY, CREAM, PIN = '#12355b', '#f2e9d8', '#ffc21f'
-kit = Kit(out='docs/readme', paper=NAVY, ink=CREAM, edge='#3d668f', accent=PIN, soft='#c3d2e3',
+# The colours of the logo (night blue, deep blue, gold, compass red).
+NIGHT, DEEP, GOLD, LIGHT, RED = '#070f24', '#10213f', '#d9a441', '#f5d78e', '#ef6a4c'
+kit = Kit(out='docs/readme', paper=DEEP, ink=LIGHT, edge='#6b5530', accent=GOLD, soft='#d6d9e3',
           font="'Segoe UI',Helvetica,Arial,sans-serif", font_files=['segoeui.ttf', 'arial.ttf', 'DejaVuSans.ttf'])
 
 
-def graticule(cx, cy, r, width=2.5):
-    """The globe from the app icon."""
-    style = f'fill="none" stroke="{CREAM}" stroke-width="{width}"'
-    dy = r * 0.5
-    dx = r * 0.866
-    return (f'<circle cx="{cx}" cy="{cy}" r="{r}" {style}/><ellipse cx="{cx}" cy="{cy}" rx="{r * 0.45}" ry="{r}" {style}/>'
-            f'<path d="M{cx - r} {cy}h{2 * r}M{cx - dx:.1f} {cy - dy}h{2 * dx:.1f}M{cx - dx:.1f} {cy + dy}h{2 * dx:.1f}" {style}/>')
+def compass(cx, cy, r):
+    """The ring and compass points of the logo, with north in red."""
+    points = ''
+    for i in range(8):
+        long, wide = (1.0, 0.13) if i % 2 == 0 else (0.82, 0.09)
+        points += (f'<path d="M{cx} {cy - r * long}L{cx + r * wide} {cy - r * 0.62}H{cx - r * wide}Z" '
+                   f'fill="{RED if i == 0 else GOLD}" transform="rotate({i * 45} {cx} {cy})"/>')
+    return (points + f'<circle cx="{cx}" cy="{cy}" r="{r * 0.66}" fill="{NIGHT}" stroke="{GOLD}" stroke-width="{r * 0.09}"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="{r * 0.36}" fill="#1f4470"/>')
 
 
 def crop(name, box):
@@ -38,20 +40,12 @@ def crop(name, box):
     return path
 
 
-def hero():
-    credit = 'Sentinel-2 cloudless by EOX (contains modified Copernicus Sentinel data 2016)'
-    body = (kit.photo(f'{PICTURES}/hero.jpg', 0, 0, 1200, 520) + kit.rect(40, 36, 330, 126, NAVY, 14)
-            + graticule(105, 99, 42, 3.5) + kit.text(170, 120, 'Orbis', 64, bold=True)
-            + kit.rect(0, 486, 1200, 34, NAVY) + kit.text(24, 508, credit, 16, kit.soft))
-    kit.save('hero', 1200, 520, body, f'Orbis: the Earth seen from space in the app. {credit}.')
-
-
 def button(name, label):
-    kit.button(name, label, deco=graticule(42, 38, 20))
+    kit.button(name, label, deco=compass(42, 38, 28))
 
 
 def head(name, label):
-    kit.head(name, label, deco=graticule(46, 46, 24))
+    kit.head(name, label, deco=compass(46, 46, 34))
     # The kit puts the text at x=60; move it past the globe.
     path = f'{kit.out}/{name}.svg'
     svg = open(path, encoding='utf8').read().replace('<text x="60.0"', '<text x="92.0"')
@@ -63,8 +57,8 @@ def steps(name, items):
     body = ''
     for i, (title, text) in enumerate(items):
         x = 44 + i * w
-        body += (f'<circle cx="{x + 24}" cy="48" r="22" fill="{PIN}"/>' + kit.text(x + 24, 57, str(i + 1), 26, NAVY, True, mid=True)
-                 + kit.text(x, 112, title, 28, PIN, True, max_w=w - 30) + kit.para(x, 146, text, w - 30))
+        body += (f'<circle cx="{x + 24}" cy="48" r="22" fill="{GOLD}"/>' + kit.text(x + 24, 57, str(i + 1), 26, NIGHT, True, mid=True)
+                 + kit.text(x, 112, title, 28, GOLD, True, max_w=w - 30) + kit.para(x, 146, text, w - 30))
     tall = max(len(kit.wrap(t, 20, w - 30)) for _, t in items)
     kit.save(name, 1200, 146 + tall * 27 + 12, body, ' '.join(f'{i + 1}. {a}: {b}' for i, (a, b) in enumerate(items)))
 
@@ -78,7 +72,6 @@ CARDS = [
     ('card_mountains', f'{PICTURES}/mountains.jpg', 'The rest of the world', 'Sentinel-2 imagery from 2016 on open terrain. No account needed.'),
 ]
 
-hero()
 for name, label in [('btn_what', 'What it does'), ('btn_install', 'Install'), ('btn_controls', 'Controls'),
                     ('btn_status', 'What works'), ('btn_build', 'Build it'), ('btn_data', 'Data and licence')]:
     button(name, label)
@@ -108,7 +101,7 @@ kit.columns('controls', [
     ('N', 'North up.'),
     ('R', 'Look straight down, north up.'),
 ])
-body = kit.rect(0, 0, 1200, 90, NAVY) + graticule(600, 45, 30)
+body = kit.rect(0, 0, 1200, 90, NIGHT) + compass(600, 45, 40)
 kit.save('footer', 1200, 90, body, 'Orbis')
 
 BUTTONS = ['btn_what', 'btn_install', 'btn_controls', 'btn_status', 'btn_build', 'btn_data']
@@ -121,7 +114,7 @@ def section(anchor, banner):
 
 page = f"""<!-- Made by tools/make_readme.py. Change the text there, not here. -->
 
-<h1>{kit.img('hero')}</h1>
+<h1><img src="{PICTURES}/banner.png" width="100%" alt="Orbis: a globe inside a gold compass ring, on a starry night sky"></h1>
 
 <p align="center">A desktop 3D globe for macOS and Windows, built around your KML and KMZ files.</p>
 
@@ -275,6 +268,7 @@ On GitHub, under **Releases → Draft a new release**, choose the tag `v<version
 
 | Data | Source | Licence |
 |---|---|---|
+| Logo | Earth picture from the example files of [three-globe](https://github.com/vasturiano/three-globe), presumably NASA imagery; coastlines from Natural Earth; lettering in Cinzel | NASA imagery not verified; public domain; SIL OFL |
 | Dutch aerial photos | Beeldmateriaal.nl via PDOK | CC BY 4.0 |
 | Dutch terrain and buildings | Kadaster, 3D Basisvoorziening | CC BY 4.0 |
 | Dutch border (`src/geo/nl-boundary.json`) | PDOK bestuurlijke gebieden | CC BY 4.0 |

@@ -1,13 +1,68 @@
+/* Colours of the logo: night blue, deep blue and gold. */
 :root {
   color-scheme: light dark;
   font: 13px system-ui, sans-serif;
+  --panel: #f7f4ec;
+  --control: #ffffff;
+  --ink: #10213f;
+  --accent: #a8761f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --panel: #070f24;
+    --control: #10213f;
+    --ink: #e9e6dc;
+    --accent: #d9a441;
+  }
+}
+button,
+input:not([type='checkbox'], [type='radio']),
+select,
+textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--control);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--panel));
+  border-radius: 4px;
+}
+button {
+  padding: 2px 8px;
+}
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+button:disabled {
+  opacity: 0.45;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  accent-color: var(--accent);
+}
+dialog {
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--accent);
+}
+summary {
+  color: var(--accent);
+}
+.brand {
+  display: block;
+  width: 190px;
+  height: auto;
+  margin: 2px auto 12px;
 }
 html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: Canvas;
-  color: CanvasText;
+  background: var(--panel);
+  color: var(--ink);
 }
 #root {
   height: 100%;
@@ -18,7 +73,7 @@ aside {
   grid-area: side;
   overflow: auto;
   padding: 8px;
-  border-right: 1px solid color-mix(in srgb, CanvasText 18%, Canvas);
+  border-right: 1px solid color-mix(in srgb, var(--ink) 18%, var(--panel));
 }
 nav {
   grid-area: tools;
@@ -48,7 +103,7 @@ main {
 .notices > div {
   padding: 6px 10px;
   border-radius: 6px;
-  background: Canvas;
+  background: var(--panel);
 }
 footer {
   grid-area: status;
@@ -126,11 +181,11 @@ dialog pre {
 }
 /* Always dark: the Cesium ion logo and credit links are made for a dark background. */
 footer {
-  background: #111;
-  color: #ddd;
+  background: #070f24;
+  color: #e9e6dc;
 }
 footer a {
-  color: #9cc8ff !important;
+  color: #f5d78e !important;
 }
 .tree {
   max-height: 45vh;
@@ -144,7 +199,7 @@ footer a {
   white-space: nowrap;
 }
 .row.selected {
-  background: color-mix(in srgb, Highlight 30%, Canvas);
+  background: color-mix(in srgb, var(--accent) 30%, var(--panel));
 }
 .row button {
   border: 0;
@@ -180,7 +235,7 @@ footer a {
   display: flex;
   flex-direction: column;
   border-radius: 8px;
-  background: Canvas;
+  background: var(--panel);
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
 }
 .balloon-note {
@@ -208,13 +263,13 @@ footer a {
   gap: 4px;
 }
 .row.drop-before {
-  box-shadow: inset 0 2px Highlight;
+  box-shadow: inset 0 2px var(--accent);
 }
 .row.drop-after {
-  box-shadow: inset 0 -2px Highlight;
+  box-shadow: inset 0 -2px var(--accent);
 }
 .row.drop-into {
-  outline: 2px solid Highlight;
+  outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 .row .name {
@@ -262,7 +317,7 @@ footer a {
   margin-top: 8px;
 }
 button[aria-pressed='true'] {
-  outline: 2px solid Highlight;
+  outline: 2px solid var(--accent);
 }
 .profile {
   position: absolute;
@@ -272,7 +327,7 @@ button[aria-pressed='true'] {
   padding: 6px 10px;
   box-sizing: border-box;
   border-radius: 8px;
-  background: Canvas;
+  background: var(--panel);
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
   font-variant-numeric: tabular-nums;
 }
@@ -311,7 +366,7 @@ button[aria-pressed='true'] {
 .profile circle {
   fill: #2a78d6;
   fill: light-dark(#2a78d6, #3987e5);
-  stroke: Canvas;
+  stroke: var(--panel);
   stroke-width: 2;
 }
 .timeline {
@@ -322,7 +377,7 @@ button[aria-pressed='true'] {
   padding: 6px 10px;
   box-sizing: border-box;
   border-radius: 8px;
-  background: Canvas;
+  background: var(--panel);
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
   font-variant-numeric: tabular-nums;
 }
@@ -350,7 +405,7 @@ button[aria-pressed='true'] {
   box-sizing: border-box;
   padding: 6px 10px;
   border-radius: 8px;
-  background: Canvas;
+  background: var(--panel);
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
 }
 .tour-bar header {

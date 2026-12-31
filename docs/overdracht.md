@@ -20,6 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
+- [ ] New logo and colours (for 0.3.0): `git pull --rebase`, build the `.app`; check the Dock and Finder icon, the logo in the sidebar and the colours in light and dark mode.
 - [x] Aerial photo on roofs (for 0.3.0): `git pull --rebase`, build from `main`; in Utrecht and Rotterdam the roofs show the photo and walls one colour, also after switching the photos off and on and with the time slider; say whether it stays smooth. See the end of `phase-1.md`.
 - [x] Release 0.2.1: after the zone check below passes, `git pull --rebase`, then `git checkout 66e7060` (the 0.2.1 commit; `main` is further), `npm ci`, build the universal `.dmg`, install it and check that it starts and plays `tests/fixtures/tour.kml`. Give the owner the `.dmg` for the draft release `v0.2.1`. Publishing waits for the owner. Afterwards `git checkout main`.
 - [x] `git pull --rebase`, build: with the zones on, play `tour.kml` to its end (no flat patch), and look again at the streaks and arcs you listed. See the end of `phase-2.md`.
@@ -127,3 +128,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-31, PC: aerial photo on building roofs merged into `main` for 0.3.0; tested on Windows. Next: Mac check. The 0.2.1 .dmg must be built from commit 66e7060.
 - 2026-12-31, Mac: flat patch gone, thin arcs and a dotted line left at the edge of the globe. 0.2.1 .dmg built from 66e7060, installed, plays the tour (SHA-256 `7fba281a…6814`). Photo on roofs works and costs no extra GPU time. Next: owner adds the .dmg to the draft release `v0.2.1` and publishes.
 - 2026-12-31, Mac: 0.2.1 published for the owner, with both installers; tag `v0.2.1` is on 66e7060 and the downloads match. Next: 0.3.0.
+- 2026-12-31, PC: the owner's logo pack is in: app icons, sidebar logo, colours, README banner. Tested on Windows. Next: Mac check.

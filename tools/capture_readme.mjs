@@ -39,16 +39,6 @@ async function press(label, scope = 'body', event = 'click') {
   if (!found) throw new Error(`No button "${label}" in ${scope}`);
   await sleep(500);
 }
-/** Shows or hides a whole file. */
-async function show(file, visible) {
-  const found = await js(`(() => {
-    const row = [...document.querySelectorAll('.tree .row')].find((r) => r.textContent.includes(${JSON.stringify(file)}));
-    const box = row?.querySelector('input[type=checkbox]');
-    if (box && box.checked !== ${visible}) box.click();
-    return !!box;
-  })()`);
-  if (!found) throw new Error(`No row for ${file}`);
-}
 const closeBalloon = () => js(`[...document.querySelectorAll('main .balloon button')].find((b) => b.textContent === '×')?.click()`);
 const go = async (name, wait = 9000) => {
   await press(`View: ${name}`, '.tree', 'dblclick');
@@ -111,11 +101,6 @@ const shots = {
     await sleep(6000);
     await shot('measure', area);
     await key('Escape', 27);
-  },
-  async hero() {
-    await show('Utrecht walk', false);
-    await go('Europe');
-    await shot('hero', await box());
   },
   async tour() {
     await press('Play tour', '.tree');

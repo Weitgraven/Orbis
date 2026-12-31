@@ -1,4 +1,5 @@
 import { useState, type ComponentProps, type ReactNode } from 'react';
+import { APP_NAME } from '../config';
 import { parseCoordinates, formatLatLon } from '../geo/coords';
 import { openLink } from '../native';
 import type { Place } from '../search/results';
@@ -124,6 +125,10 @@ export function Sidebar(props: {
 }) {
   return (
     <aside>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcSet="/logo-dark.png" />
+        <img className="brand" src="/logo-light.png" alt={APP_NAME} />
+      </picture>
       <Search settings={props.settings} onGo={props.onGo} />
       <Places {...props.places} />
       <Layers settings={props.settings} hasEsriKey={props.hasEsriKey} change={props.change} />
