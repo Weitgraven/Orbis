@@ -20,7 +20,7 @@
 
 <p align="center"><sub>Orbis on Windows, with example places made up for this picture. Taken with <code>tools/capture_readme.mjs</code>.</sub></p>
 
-<img src="docs/readme/facts.svg" width="100%" alt="Version 0.2.0: Early. Keep a copy of files you care about. macOS and Windows: Tested on Apple silicon Macs and on Windows. Intel Macs not tried. No key needed: Own Esri and Cesium keys are optional. Open source: MIT licence.">
+<img src="docs/readme/facts.svg" width="100%" alt="Version 0.2.1: Early. Keep a copy of files you care about. macOS and Windows: Tested on Apple silicon Macs and on Windows. Intel Macs not tried. No key needed: Own Esri and Cesium keys are optional. Open source: MIT licence.">
 
 <a id="what"></a>
 

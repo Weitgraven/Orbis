@@ -20,6 +20,7 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 ## Tasks
 
 **Mac chat**
+- [ ] Release 0.2.1: after the zone check below passes, `git pull --rebase`, `npm ci`, build the universal `.dmg`, install it and check that it starts and plays `tests/fixtures/tour.kml`. Give the owner the `.dmg` for the draft release `v0.2.1`. Publishing waits for the owner.
 - [ ] `git pull --rebase`, build: with the zones on, play `tour.kml` to its end (no flat patch), and look again at the streaks and arcs you listed. See the end of `phase-2.md`.
 - [x] `git pull --rebase`, build: GPU use must drop to nearly nothing a few seconds after you stop touching the app (check with and without `timezone_clock.kml`; report the numbers). Loading tiles, network links, icons, the time slider, drawing and a tour must still update the screen without moving the mouse. See the end of `phase-2.md`.
 - [x] `git pull --rebase`, build, open the owner's `timezone_clock.kml`: no holes or dotted lines in the zone fills, also over Australia, India and Russia, while turning the globe. Clicking a zone and switching the file off must still work. See the end of `phase-2.md`.
@@ -121,3 +122,4 @@ Two Claude Code chats work on this repo: one on the Windows PC, one on the Mac. 
 - 2026-12-29, Mac: idle GPU use fell from 38% to 0.4% with the zones and everything still updates. Zone fills are better, but small holes are left and tilted views show flat patches. Next: PC (`phase-2.md`).
 - 2026-12-30, PC: fills are now cut up from 30° instead of 60°; the flat patch in tilted views is gone on Windows. Next: Mac check.
 - 2026-12-31, PC: new README, made by `tools/make_readme.py` with screenshots from `tools/capture_readme.mjs`. Nothing for the Mac.
+- 2026-12-31, PC: version 0.2.1; Windows installer built (starts and plays the tour) and in a draft release. Next: Mac checks the zones and builds the .dmg, then the owner publishes.
