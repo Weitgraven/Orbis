@@ -30,7 +30,20 @@
       "../LICENSE": "LICENSE.txt"
     },
     "macOS": {
-      "signingIdentity": "-"
+      "signingIdentity": "-",
+      "dmg": {
+        "background": "installer/dmg-background.png",
+        "windowSize": { "width": 660, "height": 400 },
+        "appPosition": { "x": 180, "y": 230 },
+        "applicationFolderPosition": { "x": 480, "y": 230 }
+      }
+    },
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "installer/setup-header.bmp",
+        "sidebarImage": "installer/setup-sidebar.bmp"
+      }
     },
     "icon": [
       "icons/32x32.png",

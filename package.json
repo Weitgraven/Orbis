@@ -1,7 +1,7 @@
 {
   "name": "orbis",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Open-source desktop 3D globe for macOS and Windows, focused on KML/KMZ. Built with Tauri and CesiumJS.",
   "license": "MIT",
   "type": "module",

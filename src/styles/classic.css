@@ -22,6 +22,21 @@
     --accent: #d9a441;
   }
 }
+/* Dragging a window must not select its text; what one may want to copy stays selectable. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.balloon-body,
+.readout,
+.ruler dd,
+.error,
+input,
+textarea,
+pre {
+  -webkit-user-select: text;
+  user-select: text;
+}
 button,
 input:not([type='checkbox'], [type='radio']),
 select,

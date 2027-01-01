@@ -23,7 +23,7 @@ import { screenOverlayStyle } from './kml/screenOverlay';
 import { desktopIO } from './library/io';
 import { Library } from './library/library';
 import { DocumentLayer } from './render/layer';
-import { getKey, openLink, setWindowFullScreen } from './native';
+import { getKey, onFullScreenLeft, openLink, setWindowFullScreen } from './native';
 import { parseSettings, STORAGE_KEY, type Settings } from './settings';
 import { runBenchmark } from './spike/benchmark';
 import { strings } from './strings';
@@ -290,6 +290,15 @@ export function App() {
     // Nothing stays hidden after leaving.
     if (!on) setBare(false);
   }
+
+  useEffect(
+    () =>
+      onFullScreenLeft(() => {
+        setFull(false);
+        setBare(false);
+      }),
+    [],
+  );
 
   useEffect(() => {
     document.documentElement.classList.toggle('bare', bare);

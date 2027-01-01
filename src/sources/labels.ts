@@ -1,6 +1,7 @@
 /** Place names over the imagery: the Dutch ones from the BRT, the rest of the world from OpenStreetMap. */
 import { Credit, Math as CesiumMath, Resource, UrlTemplateImageryProvider, type Request } from 'cesium';
 import { classifyRect } from '../geo/nlMask';
+import { labelCut } from './labelCut';
 import { clipToNetherlands, watch } from './imagery';
 import type { ImagerySource } from './types';
 
@@ -19,11 +20,11 @@ function labels(id: string, name: string, url: string, maximumLevel: number, att
         const r = provider.tilingScheme.tileXYToRectangle(x, y, level);
         const degrees = CesiumMath.toDegrees;
         const kind = classifyRect(degrees(r.west), degrees(r.south), degrees(r.east), degrees(r.north));
-        // Each source covers one side of the border, so no name is written twice.
-        if (kind === (dutch ? 'outside' : 'inside')) return Promise.resolve(blank);
+        const cut = labelCut(kind, level, dutch);
+        if (cut === 'none') return Promise.resolve(blank);
         const address = url.replace('{z}', `${level}`).replace('{x}', `${x}`).replace('{y}', `${y}`);
         const image = new Resource({ url: address, request }).fetchImage() as Promise<HTMLImageElement> | undefined;
-        return image?.then((img) => (kind === 'border' ? clipToNetherlands(img, x, y, level, !dutch) : img));
+        return image?.then((img) => (cut === 'clip' ? clipToNetherlands(img, x, y, level, !dutch) : img));
       };
       return watch(provider, name, onError);
     },
