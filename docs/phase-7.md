@@ -136,3 +136,12 @@ A route planner was built the same day and removed again at the owner's wish (co
 - Leaving full screen the macOS way (tried with Ctrl+Cmd+F) no longer hides anything, but Orbis still thinks it is full screen: the next click on the full screen button does nothing.
 - Small: the place of a window is shared by the layouts, while the black and white windows are wider. A ruler dragged to the right in the icon rail covered the top of the altitude dial there.
 - Not tested: the icon frame again, F11, light mode, a narrow window, dragging the balloon and the Layers card, double-click on the other windows, the trackpad.
+
+### macOS check of 0.3.0 (2027-01-01, commit 35673e5)
+
+247 tests and lint pass. The universal `.dmg` was built from this commit (SHA-256 `c62386cb…d860`), installed from the disk image and started; signature valid, Intel and Apple silicon. The rest was checked in a separate test copy with the same code.
+
+- Works: the styled disk image window (logo, arrow, both icons on the light part; looked at in a picture at normal density, the background file itself is 2x); no grey frame around the icon at 32, 48, 64, 128 and 256 px.
+- Works: names in the Netherlands at 300 and 745 km; H right after leaving full screen with F and with Ctrl+Cmd+F, and F after that; the full screen button works at once after Ctrl+Cmd+F; dragging the ruler selects no text in the floating panels and the icon rail.
+- Small, for later: at 300 km some Dutch names are cut off at the border and the coast ("Ensche", "Ven", "lkmaar"), because each source is clipped to its own side.
+- Not tested: the green button with the mouse, F11, light mode, the Intel part on an Intel Mac.
